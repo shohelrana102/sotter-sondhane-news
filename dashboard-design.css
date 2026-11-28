@@ -1,0 +1,21 @@
+/* Shared dashboard polish; keeps all existing IDs and form behavior intact */
+body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif!important;background:#f3f6f4!important;color:#1d3025!important}
+.admin-wrap,.wrap,.box{width:min(100% - 28px,1040px)!important;max-width:1040px!important;margin:26px auto!important}
+.admin-header,.wrap>.hero,.box{background:linear-gradient(120deg,#102f24,#1c6042)!important;color:#fff!important;border-radius:18px!important;box-shadow:0 12px 30px #173e2c18!important}
+.admin-header,.wrap>.hero{padding:28px!important;text-align:left!important}
+.admin-header h1,.wrap>.hero h1{font-size:clamp(23px,4vw,32px)!important;margin:0 0 6px!important}
+.admin-header p,.wrap>.hero p{color:#d9e7df!important;margin:0!important}
+.panel,.admin-wrap>.panel,.wrap .panel{background:#fff!important;border:1px solid #e1e9e3!important;border-radius:14px!important;padding:clamp(16px,3vw,24px)!important;margin:16px 0!important;box-shadow:0 5px 20px #173e2c0b!important}
+.panel h2{color:#183e2c!important;font-size:20px!important;margin-top:0!important}
+label{color:#30483a;font-weight:700}
+input,select,textarea{font-family:inherit!important;border:1px solid #d5e0d8!important;border-radius:9px!important;background:#fbfdfb!important;padding:12px!important;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #a8c9b2!important;border-color:#276d49!important}
+button,.button{border:0!important;border-radius:8px!important;background:#17613f!important;color:#fff!important;padding:10px 15px!important;font-family:inherit!important;font-weight:700!important;cursor:pointer}
+button:hover,.button:hover{filter:brightness(1.08)}
+.button.danger{background:#a83232!important}
+.button.outline{background:#edf4ef!important;color:#24563c!important;border:1px solid #d6e3d9!important}
+.admin-card,.news-item{border:1px solid #e0e8e2!important;border-radius:12px!important;padding:16px!important;background:#fff!important;margin:12px 0!important}
+.tabs{gap:8px!important}
+.tab.active{background:#102f24!important}
+a{color:#17613f}
+@media(max-width:650px){.admin-wrap,.wrap,.box{margin:12px auto!important}.admin-header,.wrap>.hero{padding:20px!important}.admin-header h1,.wrap>.hero h1{font-size:22px!important}.panel,.admin-wrap>.panel,.wrap .panel{padding:15px!important}button,.button{font-size:12px!important}}
