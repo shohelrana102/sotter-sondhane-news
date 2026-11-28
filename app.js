@@ -146,6 +146,35 @@ function addShareButtons(card, news) {
 }
 
 
+// YouTube Live সম্প্রচার দেখানো
+async function loadLiveStream() {
+  const section = document.querySelector("#liveSection");
+  const box = document.querySelector("#liveVideoBox");
+  if (!section || !box) return;
+  try {
+    const response = await fetch("/api/live-video", { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok || !result.live?.is_live || !/^[A-Za-z0-9_-]{11}$/.test(result.live.video_id || "")) {
+      section.hidden = true;
+      return;
+    }
+    box.innerHTML = "";
+    const heading = document.createElement("h3");
+    heading.textContent = result.live.title || "সরাসরি সম্প্রচার";
+    const frame = document.createElement("iframe");
+    frame.src = "https://www.youtube-nocookie.com/embed/" + result.live.video_id + "?autoplay=0";
+    frame.title = heading.textContent;
+    frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    frame.loading = "lazy";
+    frame.style.cssText = "display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#111;";
+    box.append(heading, frame);
+    section.hidden = false;
+  } catch {
+    section.hidden = true;
+  }
+}
+
 // প্রকাশিত সংবাদ লোড
 async function loadNews() {
   const list = document.querySelector("#newsList");
@@ -368,4 +397,4 @@ if (refresh) {
   refresh.addEventListener("click", loadNews);
 }
 
-loadNews();
+loadNews();\nloadLiveStream();
