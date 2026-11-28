@@ -864,3 +864,48 @@ function setupAdminPublishForm() {
     }
   });
 }
+
+
+// অ্যাডমিনের YouTube Live নিয়ন্ত্রণ
+async function liveRequest(payload) {
+  const { data, error } = await db.auth.getSession();
+  if (error) throw error;
+  const token = data.session?.access_token;
+  if (!token) throw new Error("অ্যাডমিন হিসেবে আবার লগইন করুন।");
+  const response = await fetch("/api/live-video", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token, "apikey": cfg.SUPABASE_ANON_KEY },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "লাইভ সেটিংস পরিবর্তন হয়নি।");
+  return result;
+}
+function setupLiveControl() {
+  const form = document.querySelector("#liveControlForm");
+  if (!form || form.dataset.ready) return;
+  form.dataset.ready = "1";
+  const msg = document.querySelector("#liveControlMsg");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    say(msg, "লাইভ প্রকাশ করা হচ্ছে...");
+    try {
+      const result = await liveRequest({ title: document.querySelector("#liveTitle").value, youtube_url: document.querySelector("#liveYoutubeUrl").value, is_live: true });
+      say(msg, result.message, "success");
+    } catch (error) { say(msg, error.message, "error"); }
+    finally { button.disabled = false; }
+  });
+  document.querySelector("#stopLive").addEventListener("click", async () => {
+    const button = document.querySelector("#stopLive");
+    if (!confirm("নিউজ পোর্টালে লাইভ সম্প্রচার বন্ধ করবেন?")) return;
+    button.disabled = true;
+    say(msg, "লাইভ বন্ধ করা হচ্ছে...");
+    try {
+      const result = await liveRequest({ is_live: false });
+      say(msg, result.message, "success");
+    } catch (error) { say(msg, error.message, "error"); }
+    finally { button.disabled = false; }
+  });
+}
