@@ -96,7 +96,42 @@
     [hidden] {
       display: none !important;
     }
-  </style>
+
+    /* Modern admin workspace */
+    body{font-family:"Noto Sans Bengali","Hind Siliguri","SolaimanLipi",Arial,sans-serif!important;background:#f3f6f4!important;color:#172b24!important}
+    .admin-wrap{width:min(1220px,94%)!important;max-width:1220px!important;margin:28px auto!important;padding:0 0 36px!important}
+    .admin-header{display:flex;align-items:center;justify-content:space-between;gap:18px;text-align:left!important;padding:25px 30px!important;border-radius:18px!important;background:radial-gradient(circle at 90% 10%,#ffffff20,transparent 25%),linear-gradient(115deg,#0e3023,#1b6545)!important;border-bottom:4px solid #d6a744;box-shadow:0 12px 30px #123c2b18}
+    .admin-header h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.4}
+    .admin-header p{margin:5px 0 0;color:#dcebe2}
+    .panel{border:1px solid #e1e8e3!important;border-radius:16px!important;padding:22px!important;margin:18px 0!important;box-shadow:0 8px 26px #123c2b0b!important}
+    #loginPanel{max-width:480px;margin:60px auto!important}
+    #dashboard>.panel:first-child{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;background:#fff}
+    #dashboard h2{color:#163e2c;font-size:21px;margin-top:0}
+    #dashboard label,#loginPanel label{display:block;font-weight:700;color:#31483b;margin:12px 0 6px}
+    #dashboard input,#dashboard textarea,#dashboard select,#loginPanel input{width:100%;box-sizing:border-box;padding:13px 14px;margin:7px 0 14px;border:1px solid #d5dfd8;border-radius:9px;background:#fbfdfb;font:inherit;color:#172b24}
+    #dashboard input:focus,#dashboard textarea:focus,#dashboard select:focus,#loginPanel input:focus{outline:3px solid #dcecdf;border-color:#28734e}
+    .button{border:0!important;border-radius:9px!important;padding:10px 16px!important;font-weight:800!important;cursor:pointer;transition:filter .2s,transform .2s}
+    .button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+    .button.outline{background:#eaf2ec!important;color:#185b3b!important;border:1px solid #cbded0!important}
+    .button.danger{background:#b42318!important;color:#fff!important}
+    .tabs{padding-bottom:12px;border-bottom:1px solid #e6ece7}
+    .tab{background:#edf2ee!important;color:#3e5146!important}
+    .tab.active{background:#143f2d!important;color:#fff!important}
+    .admin-card{border:1px solid #e1e8e3!important;border-radius:13px!important;padding:18px!important;margin:13px 0!important;background:#fff!important;box-shadow:0 4px 14px #123c2b08}
+    .admin-card h3{color:#173e2c;font-size:18px}
+    #requestSection,#reporterManagement,#safetyDeskSection{background:#fff!important;border:1px solid #e1e8e3;border-radius:16px;box-shadow:0 8px 26px #123c2b0b}
+    #adminNews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    #adminNews .admin-card{margin:0!important;min-width:0}
+    #loginMsg,#adminPublishMsg{overflow-wrap:anywhere}
+    [hidden]{display:none!important}
+    @media(max-width:700px){
+      .admin-wrap{width:92%!important;margin:15px auto!important}
+      .admin-header{display:block;padding:20px!important}
+      .panel{padding:16px!important}
+      #adminNews{grid-template-columns:1fr}
+      #dashboard>.panel:first-child{align-items:flex-start}
+    }
+\n  </style>
 </head>
 
 <body>
