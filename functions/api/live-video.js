@@ -14,7 +14,22 @@ export async function onRequest({ request, env }) {
       const result = await fetch(url + "/rest/v1/portal_live_stream?id=eq.1&select=id,title,video_id,is_live,updated_at", { headers });
       if (!result.ok) return reply({ error: "লাইভ তথ্য লোড করা যায়নি।" }, 500);
       const rows = await result.json();
-      return reply({ ok: true, live: rows[0] || { is_live: false, title: "", video_id: "" } });
+      const live = rows[0] || { is_live: false, title: "", video_id: "" };
+      // প্রকাশের ২৪ ঘণ্টা পর পোর্টালের লাইভ প্রদর্শন স্বয়ংক্রিয়ভাবে বন্ধ হবে।
+      // YouTube-এর মূল ভিডিওতে কোনো পরিবর্তন বা মুছে ফেলার অনুরোধ করা হয় না।
+      const publishedAt = Date.parse(live.updated_at || "");
+      const expired = live.is_live === true &&
+        Number.isFinite(publishedAt) &&
+        Date.now() - publishedAt >= 24 * 60 * 60 * 1000;
+      if (expired) {
+        live.is_live = false;
+        await fetch(url + "/rest/v1/portal_live_stream?id=eq.1", {
+          method: "PATCH",
+          headers: { ...headers, Prefer: "return=minimal" },
+          body: JSON.stringify({ is_live: false })
+        });
+      }
+      return reply({ ok: true, live });
     }
 
     const authorization = request.headers.get("Authorization") || "";
