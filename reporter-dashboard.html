@@ -19,6 +19,30 @@ button:disabled{opacity:.6}
 .status{font-weight:bold;color:#176b3a}
 .copy-warning{color:#c40000;font-weight:bold;background:#fff0f0;border:1px solid #efb4b4;padding:10px;border-radius:8px}
 [hidden]{display:none!important}
+
+/* Modern journalist workspace */
+body{font-family:"Noto Sans Bengali","Hind Siliguri","SolaimanLipi",Arial,sans-serif!important;background:#f3f6f4!important;color:#172b24}
+.wrap{width:min(1120px,94%)!important;max-width:1120px!important;margin:24px auto!important;padding:0 0 35px!important}
+.hero{position:relative;overflow:hidden;text-align:left!important;padding:clamp(24px,5vw,42px)!important;border-radius:19px!important;background:radial-gradient(circle at 90% 10%,#ffffff20,transparent 27%),linear-gradient(115deg,#0e3023,#1c6746)!important;border-bottom:4px solid #d6a744;box-shadow:0 13px 32px #123c2b18}
+.hero h1{font-size:clamp(24px,4vw,34px);margin:0}.hero h2{font-size:clamp(20px,3vw,26px);margin:5px 0}.hero p{color:#e2eee6}
+.panel{border:1px solid #e1e8e3;border-radius:16px!important;padding:clamp(17px,3vw,24px)!important;margin:16px 0!important;box-shadow:0 8px 24px #123c2b0b!important}
+.panel h2{color:#173e2c;font-size:21px;margin-top:0}
+#loginPanel,#resetPanel{max-width:540px;margin:28px auto!important}
+label{display:block;font-weight:700;color:#31483b;margin:12px 0 6px}
+input,textarea,select{font:inherit!important;border:1px solid #d5dfd8!important;border-radius:9px!important;background:#fbfdfb!important;padding:13px 14px!important}
+input:focus,textarea:focus,select:focus{outline:3px solid #e1eee4;border-color:#28734e!important}
+button{background:#176b43!important;border-radius:9px!important;padding:11px 16px!important;font-weight:800!important}
+button:disabled{opacity:.55}
+#portal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+#portal>.panel:first-child,#portal>#newsForm,#portal>.panel:last-child{grid-column:1/-1}
+.profile{gap:20px}
+.profile img{width:104px;height:104px;border:4px solid #e4eee7;box-shadow:0 5px 15px #123c2b16}
+.copy-warning{background:#fff5ed!important;border:1px solid #f1d0b5!important;border-left:4px solid #c56b2b!important;color:#91451d!important;border-radius:9px;padding:12px}
+.news-item{background:#fbfdfb;border:1px solid #e1e8e3;border-radius:12px;padding:16px;margin:12px 0}
+.status{display:inline-block;background:#eaf4ec;color:#176b43;padding:5px 10px;border-radius:20px}
+#loginMessage,#newsMessage,#profileMessage{overflow-wrap:anywhere}
+@media(max-width:700px){.wrap{margin:14px auto!important}#portal{display:block}.hero{border-radius:15px!important}.panel{padding:16px!important}}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -38,6 +62,15 @@ button:disabled{opacity:.6}
 <div class="profile"><img id="profilePhoto" alt="সাংবাদিকের ছবি"><div><h2 id="profileName"></h2><p id="profilePost"></p><p id="profileContact" class="muted"></p></div></div>
 <p id="profileAddress"></p><label>নতুন প্রোফাইল ছবি<input id="newProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="saveProfilePhoto" type="button">প্রোফাইল ছবি পরিবর্তন করুন</button><p id="profileMessage" role="status"></p><button id="logout" type="button">লগআউট</button>
 </section>
+<section class="panel" style="border:2px solid #176b3a;background:#f0faf3">
+<h2>🔴 লাইভ সংবাদ সম্প্রচার</h2>
+<p>YouTube অ্যাপ থেকে লাইভ সম্প্রচার শুরু করুন। সম্প্রচার Public করে লাইভ ভিডিওর লিংক অ্যাডমিনকে পাঠান। যাচাইয়ের পর অ্যাডমিন মূল নিউজ সাইটে লাইভ প্রকাশ করবেন। YouTube-এর Stream key কাউকে দেবেন না।</p>
+</section>
+<section class="panel" style="border:2px solid #d6a84b;background:#fffaf0">
+<h2>🛡️ সাংবাদিক সুরক্ষা ডেস্ক</h2>
+<p>হুমকি, হয়রানি, নিরাপত্তাজনিত ঝুঁকি বা আইনি সহায়তার প্রয়োজন হলে এখানে গোপনীয়ভাবে আবেদন জানান। আপনার অভিযোগ কেবল অনুমোদিত অ্যাডমিন পর্যালোচনা করবেন।</p>
+<a href="safety-desk.html" style="display:inline-block;background:#176b3a;color:white;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">অভিযোগ / সহায়তার আবেদন করুন</a>
+</section>
 <section class="panel">
 <h2>নতুন সংবাদ জমা দিন</h2>
 <p class="muted">আপনার সংবাদ অ্যাডমিন অনুমোদনের পর মূল ওয়েবসাইটে প্রকাশিত হবে।</p>
@@ -53,7 +86,7 @@ button:disabled{opacity:.6}
 </section>
 <section class="panel"><h2>আমার জমা দেওয়া সংবাদ</h2><div id="myNews">লোড হচ্ছে...</div></section>
 </section>
-<p style="text-align:center"><a href="/">মূল নিউজ পোর্টাল</a> · <a href="reporter.html">সাংবাদিক আবেদন</a></p>
+<p style="text-align:center"><a href="/">মূল নিউজ পোর্টাল</a> · <a href="reporter.html">সাংবাদিক আবেদন</a> · <a href="safety-desk.html">সাংবাদিক সুরক্ষা ডেস্ক</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
