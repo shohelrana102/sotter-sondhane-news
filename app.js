@@ -69,7 +69,8 @@ function addShareButtons(card, news) {
     "/news.html?id=" + encodeURIComponent(news.id);
 
   const title = news.title || "সত্যের সন্ধানে সব সময়";
-  const shareText = title + "\n" + url;
+  const shareText = title + "
+" + url;
 
   const shareBox = document.createElement("div");
   shareBox.className = "actions share-actions";
@@ -183,7 +184,13 @@ async function loadNews() {
 
     const h = document.createElement("h3");
     h.textContent = n.title || "শিরোনাম নেই";
-    card.appendChild(h);\n\n    const detailLink = document.createElement("a");\n    detailLink.href = "news.html?id=" + encodeURIComponent(n.id);\n    detailLink.textContent = "সম্পূর্ণ সংবাদ পড়ুন →";\n    detailLink.className = "news-detail-link";\n    card.appendChild(detailLink);
+    card.appendChild(h);
+
+    const detailLink = document.createElement("a");
+    detailLink.href = "news.html?id=" + encodeURIComponent(n.id);
+    detailLink.textContent = "সম্পূর্ণ সংবাদ পড়ুন →";
+    detailLink.className = "news-detail-link";
+    card.appendChild(detailLink);
 
     if (n.category) {
       const category = document.createElement("span");
