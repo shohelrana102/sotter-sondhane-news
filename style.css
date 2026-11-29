@@ -679,3 +679,16 @@ body.home-page{margin:0;background:#f4f6f4;color:#1d2a23;font-family:"Noto Sans 
  .footer-links{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.home-page *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Live TV homepage section */
+.home-page .live-tv-section{margin:30px auto;padding:22px;background:#102b22;color:#fff;border-radius:18px;box-shadow:0 12px 35px #102b2218}
+.live-tv-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:17px}
+.live-kicker{display:inline-flex;align-items:center;gap:8px;color:#e5c875;font-size:12px;font-weight:700;letter-spacing:.04em}
+.live-pulse{width:9px;height:9px;border-radius:50%;background:#e53935;box-shadow:0 0 0 5px #e5393522}
+.live-tv-heading h2{margin:5px 0;font-size:27px;color:#fff}.live-tv-heading p{margin:0;color:#bdcec3;font-size:13px}
+.live-status{background:#c62828;color:#fff;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:800;letter-spacing:.08em}
+.live-tv-frame{background:#030807;aspect-ratio:16/9;display:grid;place-items:center;border-radius:12px;overflow:hidden;border:1px solid #ffffff20}
+.live-placeholder{text-align:center;padding:20px;color:#fff}.live-play-icon{margin:0 auto 15px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#c62828;color:#fff;font-size:24px;padding-left:4px}
+.live-placeholder h3{font-size:22px;margin:0 0 8px}.live-placeholder p{color:#c3cfc8;font-size:13px;margin:0}
+.live-tv-note{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 15px;background:#1b3a2d;border-radius:10px;color:#d9e5dc;font-size:12px}.live-tv-note p{margin:0;flex:1}.live-tv-note a{color:#e5c875;font-weight:700;white-space:nowrap}
+@media(max-width:700px){.home-page .live-tv-section{padding:15px;margin-top:18px;border-radius:13px}.live-tv-heading h2{font-size:23px}.live-tv-heading p{font-size:11px}.live-tv-note{align-items:flex-start;flex-wrap:wrap}.live-tv-note p{flex-basis:100%}.live-placeholder h3{font-size:17px}.live-placeholder p{font-size:11px}}
