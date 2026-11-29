@@ -66,8 +66,7 @@ async function copyLink(url) {
 function addShareButtons(card, news) {
   const url =
     location.origin +
-    location.pathname +
-    "#news-" + encodeURIComponent(news.id);
+    "/news.html?id=" + encodeURIComponent(news.id);
 
   const title = news.title || "সত্যের সন্ধানে সব সময়";
   const shareText = title + "\n" + url;
@@ -184,7 +183,7 @@ async function loadNews() {
 
     const h = document.createElement("h3");
     h.textContent = n.title || "শিরোনাম নেই";
-    card.appendChild(h);
+    card.appendChild(h);\n\n    const detailLink = document.createElement("a");\n    detailLink.href = "news.html?id=" + encodeURIComponent(n.id);\n    detailLink.textContent = "সম্পূর্ণ সংবাদ পড়ুন →";\n    detailLink.className = "news-detail-link";\n    card.appendChild(detailLink);
 
     if (n.category) {
       const category = document.createElement("span");
