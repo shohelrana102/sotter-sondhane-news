@@ -692,3 +692,5 @@ body.home-page{margin:0;background:#f4f6f4;color:#1d2a23;font-family:"Noto Sans 
 .live-placeholder h3{font-size:22px;margin:0 0 8px}.live-placeholder p{color:#c3cfc8;font-size:13px;margin:0}
 .live-tv-note{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 15px;background:#1b3a2d;border-radius:10px;color:#d9e5dc;font-size:12px}.live-tv-note p{margin:0;flex:1}.live-tv-note a{color:#e5c875;font-weight:700;white-space:nowrap}
 @media(max-width:700px){.home-page .live-tv-section{padding:15px;margin-top:18px;border-radius:13px}.live-tv-heading h2{font-size:23px}.live-tv-heading p{font-size:11px}.live-tv-note{align-items:flex-start;flex-wrap:wrap}.live-tv-note p{flex-basis:100%}.live-placeholder h3{font-size:17px}.live-placeholder p{font-size:11px}}
+
+.home-page .news-detail-link{display:inline-block;margin:8px 0;color:#176b43;font-weight:800;text-decoration:none}.home-page .news-detail-link:hover{text-decoration:underline}
