@@ -201,12 +201,12 @@ async function loadReporters() {
       const detail = document.createElement("p");
       detail.style.whiteSpace = "pre-line";
       detail.textContent = "পদ: " + (r.reporter_post || "উল্লেখ নেই") +
-        "\\nমোবাইল: " + (r.phone || "নেই") +
-        "\\nইমেইল: " + (r.email || "নেই") +
-        "\\nঠিকানা: " + (r.address || "নেই") +
-        "\\nনাগরিকত্ব: " + (r.citizenship_country || "উল্লেখ নেই") +
-        "\\nপ্রবাসী: " + (r.is_expatriate === true ? "হ্যাঁ" : r.is_expatriate === false ? "না" : "উল্লেখ নেই") +
-        "\\nবর্তমান দেশ: " + (r.current_country || "উল্লেখ নেই");
+        "\nমোবাইল: " + (r.phone || "নেই") +
+        "\nইমেইল: " + (r.email || "নেই") +
+        "\nঠিকানা: " + (r.address || "নেই") +
+        "\nনাগরিকত্ব: " + (r.citizenship_country || "উল্লেখ নেই") +
+        "\nপ্রবাসী: " + (r.is_expatriate === true ? "হ্যাঁ" : r.is_expatriate === false ? "না" : "উল্লেখ নেই") +
+        "\nবর্তমান দেশ: " + (r.current_country || "উল্লেখ নেই");
       const state = document.createElement("p");
       state.textContent = r.can_submit === false ? "অবস্থা: সংবাদ জমা সাময়িক বন্ধ" : "অবস্থা: সংবাদ জমা চালু";
       state.style.color = r.can_submit === false ? "#b42318" : "#176b3a";
