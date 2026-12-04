@@ -71,6 +71,7 @@ async function enter() {
   createReporterManagementSection();
   loadReporters();
   loadAdmin();
+  setupLiveControls();
 }
 
 // লগইন অবস্থা
@@ -749,3 +750,5 @@ function setupAdminPublishForm() {
     }
   });
 }
+
+function setupLiveControls(){if(document.querySelector("#liveControlPanel"))return;const p=document.createElement("section");p.id="liveControlPanel";p.className="panel";p.innerHTML='<h2>🔴 Live TV নিয়ন্ত্রণ</h2><p>Facebook Page ও YouTube Channel-এর Public Live লিংক দিন। অন্তত একটি লিংক প্রয়োজন।</p><label>লাইভের শিরোনাম<input id="liveTitle" maxlength="160"></label><label>YouTube Live লিংক<input id="liveYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..."></label><label>Facebook Live লিংক<input id="liveFacebook" type="url" placeholder="https://www.facebook.com/..."></label><button class="button" id="publishLive" type="button">লাইভ পোর্টালে প্রকাশ করুন</button> <button class="button danger" id="endLive" type="button">লাইভ শেষ করুন</button><p id="liveControlMsg" role="status"></p><small>শেষ করার পর ২৪ ঘণ্টা পোর্টালে থাকবে; এরপর শুধু পোর্টাল থেকে লুকাবে। Facebook/YouTube-এর ভিডিও মুছবে না।</small>';dash.insertBefore(p,dash.firstChild.nextSibling);const msg=p.querySelector("#liveControlMsg");const send=async(payload)=>{const {data,error}=await db.auth.getSession();if(error)throw error;const token=data.session?.access_token;if(!token)throw Error("অ্যাডমিন লগইন করুন।");const r=await fetch("/api/live-video",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":cfg.SUPABASE_ANON_KEY},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw Error(d.error||"অনুরোধ সম্পন্ন হয়নি।");return d;};p.querySelector("#publishLive").onclick=async()=>{const b=p.querySelector("#publishLive");b.disabled=true;try{msg.textContent=(await send({action:"start",title:p.querySelector("#liveTitle").value,youtube_url:p.querySelector("#liveYoutube").value,facebook_url:p.querySelector("#liveFacebook").value})).message;}catch(e){msg.textContent="সমস্যা: "+e.message;}finally{b.disabled=false;}};p.querySelector("#endLive").onclick=async()=>{if(!confirm("লাইভ শেষ হিসেবে চিহ্নিত করবেন?"))return;const b=p.querySelector("#endLive");b.disabled=true;try{msg.textContent=(await send({action:"end"})).message;}catch(e){msg.textContent="সমস্যা: "+e.message;}finally{b.disabled=false;}};}
