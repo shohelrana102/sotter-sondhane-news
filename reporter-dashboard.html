@@ -44,6 +44,7 @@ button:disabled{opacity:.6}
 <p class="muted">আপনার সংবাদ অ্যাডমিন অনুমোদনের পর মূল ওয়েবসাইটে প্রকাশিত হবে।</p>
 <form id="newsForm">
 <p class="copy-warning">সতর্কতা: অন্য জায়গা থেকে কপি-পেস্ট করা যাবে না। সংবাদ নিজের ভাষায় লিখুন। কপি বা পুরোনো সংবাদের সঙ্গে বেশি মিল পেলে জমা বাতিল হবে।</p>
+<label>সংবাদের ক্যাটাগরি নির্বাচন করুন *<select name="category" required><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="খেলাধুলার খবর">খেলাধুলার খবর</option><option value="রাজনৈতিক খবর">রাজনৈতিক খবর</option><option value="আন্তর্জাতিক খবর">আন্তর্জাতিক খবর</option><option value="সড়ক দুর্ঘটনা">সড়ক দুর্ঘটনা</option><option value="আত্মহত্যা">আত্মহত্যা</option><option value="জনদুর্ভোগ">জনদুর্ভোগ</option><option value="সারাদেশে">সারাদেশে</option><option value="গল্প">গল্প</option><option value="কবিতা">কবিতা</option><option value="আইন-কানুন">আইন-কানুন</option><option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option><option value="অর্থনীতি">অর্থনীতি</option></select></label>
 <label>সংবাদের শিরোনাম<input name="title" required minlength="5" maxlength="180"></label>
 <label>সংবাদের ছবি লিংক (ছবি আপলোড না করলে দিন)<input name="image_url" type="url" placeholder="https://..."></label>
 <label>অথবা সংবাদ ছবি আপলোড করুন *<input name="image_file" id="newsImageFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG অথবা WEBP; সর্বোচ্চ ৫ MB। ছবি বাধ্যতামূলক।</small></label>
