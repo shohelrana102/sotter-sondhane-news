@@ -45,23 +45,17 @@ export async function onRequest({request,env}){
   if(title.length<5||title.length>180||body.length<20||body.length>12000)return reply({error:"শিরোনাম ও বিস্তারিত সঠিকভাবে লিখুন।"},400);
   if(video_url&&!/^https:\/\//i.test(video_url))return reply({error:"ভিডিওর লিংক https:// দিয়ে শুরু হতে হবে।"},400);
 
-  // পুরোনো, অপেক্ষমাণ ও প্রকাশিত সংবাদে একই/খুব কাছাকাছি লেখা খোঁজা
-  const oldRes=await fetch(url+"/rest/v1/news?select=title,body&order=created_at.desc&limit=1000",{headers});
-  if(!oldRes.ok)return reply({error:"কপি-নিউজ যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"},503);
+  // শুধু হুবহু একই শিরোনাম ও সম্পূর্ণ লেখা আটকানো হবে; নতুন তথ্যসহ প্রতিবেদন জমা দেওয়া যাবে।
+  const oldRes=await fetch(url+"/rest/v1/news?select=title,body,status&order=created_at.desc&limit=1000",{headers});
+  if(!oldRes.ok)return reply({error:"আগের সংবাদ যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"},503);
   const oldNews=await oldRes.json();
-  const normalize=s=>String(s||"").toLocaleLowerCase("bn").normalize("NFKC").replace(/[০-৯]/g,c=>"০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
-  const grams=s=>{const w=normalize(s).split(" ").filter(x=>x.length>1);const set=new Set();for(let i=0;i+2<w.length;i++)set.add(w.slice(i,i+3).join(" "));return set;};
-  const similarity=(a,b)=>{const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;let common=0;for(const x of A)if(B.has(x))common++;return common/(A.size+B.size-common);};
-  const incoming=normalize(title+" "+body);
-  const incomingTitle=normalize(title);
+  const normalizeExact=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("bn");
+  const incoming=normalizeExact(title+" "+body);
   for(const old of oldNews){
-   const previous=normalize((old.title||"")+" "+(old.body||""));
-   if(!previous)continue;
-   const titleMatch=incomingTitle.length>12&&normalize(old.title||"")===incomingTitle;
-   const exact=incoming.length>80&&(previous.includes(incoming)||incoming.includes(previous));
-   const score=similarity(title+" "+body,(old.title||"")+" "+(old.body||""));
-   if(titleMatch||exact||score>=0.62){
-    return reply({error:"কপি নিউজ! নিজের ভাষায় ও নিজস্ব তথ্য দিয়ে সংবাদ লিখুন। মিল পাওয়া সংবাদ জমা নেওয়া হয়নি।"},409);
+   if(String(old.status||"").toLowerCase()==="rejected")continue;
+   const previous=normalizeExact((old.title||"")+" "+(old.body||""));
+   if(previous&&previous===incoming){
+    return reply({error:"হুবহু একই শিরোনাম ও সম্পূর্ণ সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিতে পারবেন।"},409);
    }
   }
   let uploadedImagePath="";
@@ -78,7 +72,7 @@ export async function onRequest({request,env}){
   if(!insert.ok){
    const insertError=await insert.text();
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
-   if(insertError.includes("DUPLICATE_NEWS"))return reply({error:"একই বা কাছাকাছি সংবাদ ইতিমধ্যে জমা হয়েছে বা প্রকাশিত হয়েছে। তাই এটি গ্রহণ করা হয়নি। নতুন তথ্যসহ নিজস্ব প্রতিবেদন তৈরি করুন।"},409);
+   if(insertError.includes("DUPLICATE_NEWS"))return reply({error:"হুবহু একই সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিতে পারবেন।"},409);
    return reply({error:"সংবাদ জমা হয়নি। পরে আবার চেষ্টা করুন।"},400);
   }
   return reply({ok:true,message:"সংবাদ জমা হয়েছে।"});
