@@ -128,3 +128,29 @@ body:has(.admin-wrap),body:has(.wrap),body:has(.apply-wrap),body:has(.box){backg
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d9b45c!important;outline-offset:3px!important}
 @media(max-width:680px){.admin-wrap,.wrap,.apply-wrap,.box{width:min(100% - 22px,1120px)!important;margin:13px auto!important}.admin-header,.wrap>.hero,.apply-head{padding:23px 19px!important;border-radius:15px!important}.admin-wrap>.panel,.admin-wrap #dashboard>.panel,.admin-wrap #dashboard>section.panel,.wrap .panel,.apply-card{padding:16px!important;margin:12px 0!important}.admin-wrap .actions button,.wrap .actions button{flex:1 1 100%}.admin-wrap .tabs{display:grid;grid-template-columns:1fr 1fr}.admin-wrap .tab{width:100%}.profile{align-items:flex-start}.profile img{width:84px!important;height:84px!important}}
 @media(prefers-reduced-motion:reduce){.admin-wrap button,.wrap button,.apply-card button,.box button{transition:none!important}}
+
+/* Journalist workspace — newsroom-grade contributor experience */
+body:has(#newsForm){font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif!important;background:radial-gradient(circle at 8% 0%,#e8f1eb 0,transparent 34%),#f3f6f4!important;color:#20392b!important}
+body:has(#newsForm) .wrap{max-width:1040px!important;width:min(100% - 28px,1040px)!important;margin:26px auto!important}
+body:has(#newsForm) .hero{position:relative;overflow:hidden;text-align:left!important;padding:clamp(25px,5vw,44px)!important;border-radius:20px!important;background:linear-gradient(120deg,#102b21,#15553a 68%,#27734d)!important;box-shadow:0 18px 42px #163c291f!important;border:1px solid #ffffff20!important}
+body:has(#newsForm) .hero:after{content:"";position:absolute;right:-80px;top:-130px;width:280px;height:280px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06;pointer-events:none}
+body:has(#newsForm) .hero h1{font-size:clamp(24px,4vw,34px)!important;font-weight:800!important;margin:0 0 4px!important}
+body:has(#newsForm) .hero h2{font-size:clamp(18px,3vw,23px)!important;color:#f3cf79!important;margin:0 0 8px!important}
+body:has(#newsForm) .hero p{color:#d9e9df!important}
+body:has(#newsForm) .panel{background:#fff!important;border:1px solid #e0e9e2!important;border-radius:16px!important;padding:clamp(17px,3vw,28px)!important;margin:17px 0!important;box-shadow:0 8px 26px #173d290a!important}
+body:has(#newsForm) .panel h2{color:#173e2c!important;font-size:clamp(19px,2.6vw,24px)!important;font-weight:800!important;margin:0 0 12px!important}
+body:has(#newsForm) .panel label{display:block;color:#304a39!important;font-size:14px!important;font-weight:700!important;margin:14px 0!important}
+body:has(#newsForm) .panel input:not([type=file]),body:has(#newsForm) .panel textarea,body:has(#newsForm) .panel select{width:100%;box-sizing:border-box;min-height:47px;padding:12px 14px!important;margin-top:7px!important;border:1px solid #d6e2d9!important;border-radius:10px!important;background:#fbfdfb!important;font:inherit!important;color:#24392d!important}
+body:has(#newsForm) .panel textarea{min-height:190px;line-height:1.8}
+body:has(#newsForm) .panel input:focus,body:has(#newsForm) .panel textarea:focus,body:has(#newsForm) .panel select:focus{outline:3px solid #dcece1!important;border-color:#43835e!important}
+body:has(#newsForm) .panel button{min-height:44px;padding:11px 18px!important;border:0!important;border-radius:9px!important;background:linear-gradient(120deg,#17613f,#28784f)!important;color:white!important;font:inherit!important;font-weight:800!important;box-shadow:0 5px 14px #17613f20!important}
+body:has(#newsForm) .panel button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+body:has(#newsForm) .profile{padding:0 0 18px;border-bottom:1px solid #e8eee9}
+body:has(#newsForm) .profile img{width:104px!important;height:104px!important;border:4px solid #edf4ef!important}
+body:has(#newsForm) .copy-warning{background:#fff8e8!important;color:#77531a!important;border:1px solid #f0d99e!important;border-left:4px solid #d4a43c!important;border-radius:10px!important;padding:13px 15px!important;line-height:1.75}
+body:has(#newsForm) .news-item{border:1px solid #e1e9e3!important;border-radius:12px!important;padding:16px!important;margin:12px 0!important;background:#fcfefc!important}
+body:has(#newsForm) .status{display:inline-block;padding:5px 10px;border-radius:20px;background:#edf5ef;color:#17613f!important;font-size:12px}
+body:has(#newsForm) #newsMessage,body:has(#newsForm) #profileMessage{font-weight:700;line-height:1.7}
+body:has(#newsForm) main>p:last-child{text-align:center;padding:18px;color:#65766b}
+body:has(#newsForm) main>p:last-child a{color:#17613f;font-weight:700}
+@media(max-width:640px){body:has(#newsForm) .wrap{width:calc(100% - 18px)!important;margin:10px auto!important}body:has(#newsForm) .hero{border-radius:15px!important;padding:23px 18px!important}body:has(#newsForm) .panel{padding:15px!important;margin:12px 0!important}body:has(#newsForm) .profile img{width:82px!important;height:82px!important}}
