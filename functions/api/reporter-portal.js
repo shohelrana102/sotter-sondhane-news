@@ -73,7 +73,9 @@ export async function onRequest({request,env}){
   }
   const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
+   const insertError=await insert.text();
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
+   if(insertError.includes("DUPLICATE_NEWS"))return reply({error:"একই বা কাছাকাছি সংবাদ ইতিমধ্যে জমা হয়েছে বা প্রকাশিত হয়েছে। তাই এটি গ্রহণ করা হয়নি। নতুন তথ্যসহ নিজস্ব প্রতিবেদন তৈরি করুন।"},409);
    return reply({error:"সংবাদ জমা হয়নি। পরে আবার চেষ্টা করুন।"},400);
   }
   return reply({ok:true,message:"সংবাদ জমা হয়েছে।"});
