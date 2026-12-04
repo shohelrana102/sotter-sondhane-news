@@ -1,47 +1,31 @@
--- Duplicate-news protection for all submissions, including concurrent requests.
+-- Exact duplicate protection for all submissions, including concurrent requests.
 -- Run manually in Supabase SQL Editor only after reviewing the migration.
-create extension if not exists pg_trgm;
-
 create or replace function public.reject_duplicate_news()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = public
 as $$
 declare
-  new_title text;
   new_text text;
   duplicate_found boolean;
 begin
   -- Serialize inserts so two simultaneous submissions cannot pass the same check.
   perform pg_advisory_xact_lock(hashtext('sotter-sondhane-news-duplicate-check'));
 
-  new_title := lower(regexp_replace(coalesce(new.title, ''), '[^[:alnum:][:alpha:][:digit:] ]', ' ', 'g'));
-  new_title := trim(regexp_replace(new_title, '\s+', ' ', 'g'));
-  new_text := lower(regexp_replace(coalesce(new.title, '') || ' ' || coalesce(new.body, ''), '[^[:alnum:][:alpha:][:digit:] ]', ' ', 'g'));
-  new_text := trim(regexp_replace(new_text, '\s+', ' ', 'g'));
+  new_text := lower(trim(regexp_replace(coalesce(new.title, '') || ' ' || coalesce(new.body, ''), '\s+', ' ', 'g')));
 
   select exists (
     select 1
     from public.news n
     where coalesce(n.status, '') <> 'rejected'
-      and (
-        lower(trim(regexp_replace(coalesce(n.title, ''), '\s+', ' ', 'g'))) = new_title
-        or similarity(
-          lower(regexp_replace(coalesce(n.title, ''), '[^[:alnum:][:alpha:][:digit:] ]', ' ', 'g')),
-          new_title
-        ) >= 0.78
-        or similarity(
-          lower(regexp_replace(coalesce(n.title, '') || ' ' || coalesce(n.body, ''), '[^[:alnum:][:alpha:][:digit:] ]', ' ', 'g')),
-          new_text
-        ) >= 0.68
-      )
+      and lower(trim(regexp_replace(coalesce(n.title, '') || ' ' || coalesce(n.body, ''), '\s+', ' ', 'g'))) = new_text
   ) into duplicate_found;
 
   if duplicate_found then
     raise exception using
       errcode = '23505',
-      message = 'DUPLICATE_NEWS: একই বা কাছাকাছি সংবাদ আগে জমা হয়েছে/প্রকাশিত হয়েছে। নতুন তথ্য ও নিজস্ব প্রতিবেদন ছাড়া পুনরায় জমা দেওয়া যাবে না।';
+      message = 'DUPLICATE_NEWS: হুবহু একই শিরোনাম ও সম্পূর্ণ সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দেওয়া যাবে।';
   end if;
 
   return new;
