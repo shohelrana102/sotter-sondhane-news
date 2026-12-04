@@ -79,9 +79,9 @@
     <section class="container live-tv-section" id="live-tv">
       <div class="live-tv-heading">
         <div><span class="live-kicker"><span class="live-pulse"></span> সরাসরি সম্প্রচার</span><h2>Live TV</h2><p>সত্যের সন্ধানে সব সময়-এর সরাসরি সংবাদ সম্প্রচার</p></div>
-        <span class="live-status">LIVE</span>
+        <span class="live-status" id="liveTvStatus" hidden>LIVE</span>
       </div>
-      <div class="live-tv-frame" aria-label="লাইভ ভিডিও প্রদর্শনের স্থান">
+      <div class="live-tv-frame" id="liveTvFrame" aria-label="লাইভ ভিডিও প্রদর্শনের স্থান">
         <div class="live-placeholder"><div class="live-play-icon">▶</div><h3>সরাসরি সংবাদ সম্প্রচার</h3><p>সম্প্রচার শুরু হলে এখানে লাইভ ভিডিও দেখা যাবে।</p></div>
       </div>
       <div class="live-tv-note"><span>📡</span><p>ওয়েবসাইট ও Facebook-এ একইসঙ্গে লাইভ দেখার ব্যবস্থা প্রস্তুত করা হবে। সম্প্রচার সংযোগ স্থাপনের পর এখানে ভিডিও চালু হবে।</p><a href="https://www.facebook.com/profile.php?id=61596725588111" target="_blank" rel="noopener noreferrer">Facebook পেজ দেখুন ↗</a></div>
@@ -129,5 +129,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
+<script>
+(async()=>{const frame=document.getElementById("liveTvFrame"),status=document.getElementById("liveTvStatus");if(!frame)return;try{const r=await fetch("/api/live-video");if(!r.ok)throw Error();const live=(await r.json()).live;if(!live){frame.innerHTML='<div class="live-placeholder"><div class="live-play-icon">▶</div><h3>সরাসরি সংবাদ সম্প্রচার</h3><p>এই মুহূর্তে কোনো লাইভ সম্প্রচার নেই।</p></div>';return;}frame.innerHTML="";const h=document.createElement("h3");h.textContent=live.title||"সরাসরি সংবাদ";frame.append(h);const add=(src,label)=>{const p=document.createElement("p");p.textContent=label;const f=document.createElement("iframe");f.src=src;f.title=label;f.loading="lazy";f.allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";f.allowFullscreen=true;f.style.cssText="width:100%;aspect-ratio:16/9;border:0;border-radius:10px";frame.append(p,f);};if(live.youtube_url){const u=new URL(live.youtube_url),id=u.hostname.includes("youtu.be")?u.pathname.slice(1):u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop();if(/^[A-Za-z0-9_-]{11}$/.test(id))add("https://www.youtube-nocookie.com/embed/"+id,"YouTube Live");}if(live.facebook_url)add("https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(live.facebook_url)+"&show_text=false&width=560","Facebook Live");if(status)status.hidden=!live.is_live;}catch{frame.innerHTML='<div class="live-placeholder"><h3>লাইভ তথ্য এখন লোড করা যাচ্ছে না</h3><p>কিছুক্ষণ পর আবার চেষ্টা করুন।</p></div>';}})();
+</script>
 </body>
 </html>
