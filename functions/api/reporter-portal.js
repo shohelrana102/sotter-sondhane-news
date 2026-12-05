@@ -15,7 +15,9 @@ export async function onRequest({request,env}){
   if(!profile)return reply({error:"আপনার সাংবাদিক অনুমোদন সক্রিয় নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।"},403);
   if(request.method==="POST" && !["update_profile"].includes((await request.clone().json().catch(()=>({}))).action) && profile.can_submit===false)return reply({error:"অ্যাডমিন সাময়িকভাবে আপনার সংবাদ জমা বন্ধ রেখেছেন।"},403);
   if(request.method==="GET"){
-   const nr=await fetch(url+"/rest/v1/news?reporter_id=eq."+encodeURIComponent(user.id)+"&select=id,title,body,status,created_at&order=created_at.desc&limit=50",{headers});
+   let nr=await fetch(url+"/rest/v1/news?reporter_id=eq."+encodeURIComponent(user.id)+"&select=id,title,body,title_en,body_en,status,created_at&order=created_at.desc&limit=50",{headers});
+   // Keep the existing representative dashboard readable until the additive migration is applied.
+   if(!nr.ok)nr=await fetch(url+"/rest/v1/news?reporter_id=eq."+encodeURIComponent(user.id)+"&select=id,title,body,status,created_at&order=created_at.desc&limit=50",{headers});
    if(!nr.ok)return reply({error:"আপনার সংবাদ তালিকা লোড হয়নি।"},500);
    return reply({ok:true,profile,news:await nr.json()});
   }
@@ -32,6 +34,8 @@ export async function onRequest({request,env}){
   if(!allowedCategories.includes(category))return reply({error:"সংবাদ জমা দেওয়ার আগে সঠিক ক্যাটাগরি নির্বাচন করুন।"},400);
   const title=typeof input.title==="string"?input.title.trim():"";
   const body=typeof input.body==="string"?input.body.trim():"";
+  const title_en=typeof input.title_en==="string"?input.title_en.trim():"";
+  const body_en=typeof input.body_en==="string"?input.body_en.trim():"";
   let image_url=typeof input.image_url==="string"?input.image_url.trim():"";
   const imageBase64=typeof input.image_base64==="string"?input.image_base64:"";
   const imageType=typeof input.image_type==="string"?input.image_type:"";
@@ -42,20 +46,30 @@ export async function onRequest({request,env}){
   if(imageBase64||imageType){
    if(!imageTypes[imageType]||imageBase64.length>7_000_000)return reply({error:"ছবির ধরন সঠিক নয় অথবা ছবিটি ৫ MB-এর বেশি।"},400);
   }
-  if(title.length<5||title.length>180||body.length<20||body.length>12000)return reply({error:"শিরোনাম ও বিস্তারিত সঠিকভাবে লিখুন।"},400);
+  if(title.length<5||title.length>180||body.length<20||body.length>12000||title_en.length<5||title_en.length>180||body_en.length<20||body_en.length>12000)return reply({error:"বাংলা ও ইংরেজি—দুই ভাষার শিরোনাম (৫–১৮০) এবং বিস্তারিত (২০–১২০০০ অক্ষর) পূরণ করুন।"},400);
   if(video_url&&!/^https:\/\//i.test(video_url))return reply({error:"ভিডিওর লিংক https:// দিয়ে শুরু হতে হবে।"},400);
 
-  // শুধু হুবহু একই শিরোনাম ও সম্পূর্ণ লেখা আটকানো হবে; নতুন তথ্যসহ প্রতিবেদন জমা দেওয়া যাবে।
-  const oldRes=await fetch(url+"/rest/v1/news?select=title,body,status&order=created_at.desc&limit=1000",{headers});
+  // একই ও কাছাকাছি লেখা বাংলা এবং ইংরেজি—দুই ভাষাতেই যাচাই।
+  const oldRes=await fetch(url+"/rest/v1/news?select=title,body,title_en,body_en,status&order=created_at.desc&limit=1000",{headers});
   if(!oldRes.ok)return reply({error:"আগের সংবাদ যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"},503);
   const oldNews=await oldRes.json();
-  const normalizeExact=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("bn");
-  const incoming=normalizeExact(title+" "+body);
+  const normalize=s=>String(s||"").toLocaleLowerCase("bn").normalize("NFKC").replace(/[০-৯]/g,c=>"০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+  const grams=s=>{const words=normalize(s).split(" ").filter(x=>x.length>1),set=new Set();for(let i=0;i+2<words.length;i++)set.add(words.slice(i,i+3).join(" "));return set;};
+  const similarity=(a,b)=>{const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;let common=0;for(const item of A)if(B.has(item))common++;return common/(A.size+B.size-common);};
+  const incomingBn=normalize(title+" "+body),incomingEn=normalize(title_en+" "+body_en);
+  const incomingBnTitle=normalize(title),incomingEnTitle=normalize(title_en);
   for(const old of oldNews){
    if(String(old.status||"").toLowerCase()==="rejected")continue;
-   const previous=normalizeExact((old.title||"")+" "+(old.body||""));
-   if(previous&&previous===incoming){
-    return reply({error:"হুবহু একই শিরোনাম ও সম্পূর্ণ সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিতে পারবেন।"},409);
+   const oldBn=normalize((old.title||"")+" "+(old.body||""));
+   const oldEn=normalize((old.title_en||"")+" "+(old.body_en||""));
+   const bnTitleMatch=incomingBnTitle.length>12&&normalize(old.title||"")===incomingBnTitle;
+   const enTitleMatch=incomingEnTitle.length>12&&normalize(old.title_en||"")===incomingEnTitle;
+   const bnScore=oldBn?similarity(title+" "+body,(old.title||"")+" "+(old.body||"")):0;
+   const enScore=oldEn?similarity(title_en+" "+body_en,(old.title_en||"")+" "+(old.body_en||"")):0;
+   const bnExact=incomingBn.length>80&&oldBn&&(oldBn.includes(incomingBn)||incomingBn.includes(oldBn));
+   const enExact=incomingEn.length>80&&oldEn&&(oldEn.includes(incomingEn)||incomingEn.includes(oldEn));
+   if(bnTitleMatch||enTitleMatch||bnExact||enExact||bnScore>=0.62||enScore>=0.62){
+    return reply({error:"কপি নিউজ! বাংলা বা ইংরেজি—যেকোনো সংস্করণে একই বা কাছাকাছি সংবাদ পাওয়া গেছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিন।"},409);
    }
   }
   let uploadedImagePath="";
@@ -68,7 +82,7 @@ export async function onRequest({request,env}){
    if(!storage.ok)return reply({error:"ছবি আপলোড হয়নি: "+(await storage.text()).slice(0,250)},400);
    image_url=url+"/storage/v1/object/public/news-images/"+uploadedImagePath;
   }
-  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
+  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body,title_en,body_en,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
    const insertError=await insert.text();
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});

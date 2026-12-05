@@ -39,6 +39,8 @@ export async function onRequest({ request, env }) {
     const input = await request.json();
     const title = typeof input.title === "string" ? input.title.trim() : "";
     const body = typeof input.body === "string" ? input.body.trim() : "";
+    const title_en = typeof input.title_en === "string" ? input.title_en.trim() : "";
+    const body_en = typeof input.body_en === "string" ? input.body_en.trim() : "";
     const author = typeof input.author === "string" ? input.author.trim() : "";
     const phone = typeof input.phone === "string" ? input.phone.trim().slice(0, 30) : "";
     let image_url = typeof input.image_url === "string" ? input.image_url.trim().slice(0, 500) : "";
@@ -49,11 +51,47 @@ export async function onRequest({ request, env }) {
     const video_url = typeof input.video_url === "string" ? input.video_url.trim().slice(0, 500) : "";
 
     if (!category) return reply({ error: "নিউজের ক্যাটাগরি নির্বাচন করুন।" }, 400);
-    if (title.length < 5 || title.length > 180 || body.length < 20 || body.length > 12000 || author.length < 2 || author.length > 80) {
-      return reply({ error: "শিরোনাম ৫–১৮০ অক্ষর, বিস্তারিত ২০–১২০০০ অক্ষর এবং প্রতিনিধির নাম ২–৮০ অক্ষরের মধ্যে দিন।" }, 400);
+    if (title.length < 5 || title.length > 180 || body.length < 20 || body.length > 12000 || title_en.length < 5 || title_en.length > 180 || body_en.length < 20 || body_en.length > 12000 || author.length < 2 || author.length > 80) {
+      return reply({ error: "বাংলা ও ইংরেজি—দুই ভাষার শিরোনাম (৫–১৮০), বিস্তারিত (২০–১২০০০) এবং প্রতিনিধির নাম ২–৮০ অক্ষরের মধ্যে দিন।" }, 400);
     }
     if (!image_url && !imageBase64) return reply({ error: "সংবাদ প্রকাশের জন্য ছবি আপলোড করুন অথবা ছবির https:// লিংক দিন।" }, 400);
     if (image_url && !/^https:\/\//i.test(image_url)) return reply({ error: "ছবির লিংক https:// দিয়ে শুরু হতে হবে।" }, 400);
+
+    // Reject exact and near-duplicate submissions in either language before uploading an image.
+    const duplicateRes = await fetch(`${url}/rest/v1/news?select=title,body,title_en,body_en,status&order=created_at.desc&limit=1000`, {
+      headers: { apikey: secret, Authorization: `Bearer ${secret}` }
+    });
+    if (!duplicateRes.ok) return reply({ error: "আগের সংবাদ যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।" }, 503);
+    const previousStories = await duplicateRes.json();
+    const normalize = value => String(value || "").toLocaleLowerCase("bn").normalize("NFKC")
+      .replace(/[০-৯]/g, ch => "০১২৩৪৫৬৭৮৯".indexOf(ch))
+      .replace(/[^\\p{L}\\p{N}\\s]/gu, " ").replace(/\\s+/g, " ").trim();
+    const makeGrams = value => {
+      const words = normalize(value).split(" ").filter(word => word.length > 1), grams = new Set();
+      for (let i = 0; i + 2 < words.length; i++) grams.add(words.slice(i, i + 3).join(" "));
+      return grams;
+    };
+    const score = (left, right) => {
+      const A = makeGrams(left), B = makeGrams(right);
+      if (!A.size || !B.size) return 0;
+      let common = 0; for (const gram of A) if (B.has(gram)) common++;
+      return common / (A.size + B.size - common);
+    };
+    const bnText = normalize(title + " " + body), enText = normalize(title_en + " " + body_en);
+    const bnTitle = normalize(title), enTitle = normalize(title_en);
+    for (const old of previousStories) {
+      if (String(old.status || "").toLowerCase() === "rejected") continue;
+      const oldBn = normalize((old.title || "") + " " + (old.body || ""));
+      const oldEn = normalize((old.title_en || "") + " " + (old.body_en || ""));
+      const exactBn = bnText.length > 80 && oldBn && (oldBn.includes(bnText) || bnText.includes(oldBn));
+      const exactEn = enText.length > 80 && oldEn && (oldEn.includes(enText) || enText.includes(oldEn));
+      const sameTitle = (bnTitle.length > 12 && normalize(old.title || "") === bnTitle) ||
+        (enTitle.length > 12 && normalize(old.title_en || "") === enTitle);
+      if (sameTitle || exactBn || exactEn || (oldBn && score(title + " " + body, (old.title || "") + " " + (old.body || "")) >= 0.62) ||
+          (oldEn && score(title_en + " " + body_en, (old.title_en || "") + " " + (old.body_en || "")) >= 0.62)) {
+        return reply({ error: "কপি নিউজ! বাংলা বা ইংরেজি—যেকোনো সংস্করণে একই বা কাছাকাছি সংবাদ পাওয়া গেছে।" }, 409);
+      }
+    }
 
     if (video_url) {
       let videoId = "";
@@ -120,7 +158,7 @@ export async function onRequest({ request, env }) {
         "Content-Type": "application/json",
         Prefer: "return=representation"
       },
-      body: JSON.stringify({ title, body, author, phone, image_url, video_url, category, status: "approved" })
+      body: JSON.stringify({ title, body, title_en, body_en, author, phone, image_url, video_url, category, status: "approved" })
     });
     if (!insertRes.ok) {
       const detail = await insertRes.text();
@@ -130,6 +168,7 @@ export async function onRequest({ request, env }) {
           headers: { apikey: secret, Authorization: `Bearer ${secret}` }
         });
       }
+      if (detail.includes("DUPLICATE_NEWS")) return reply({ error: detail.slice(0, 500) }, 409);
       return reply({ error: "নিউজ প্রকাশ করা যায়নি: " + detail.slice(0, 500) }, 400);
     }
     const rows = await insertRes.json();

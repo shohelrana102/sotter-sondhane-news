@@ -68,7 +68,8 @@ function addShareButtons(card, news) {
     location.origin +
     "/news/" + encodeURIComponent(news.id);
 
-  const title = news.title || "সত্যের সন্ধানে সব সময়";
+  const lang = window.PortalLanguage?.get() || "bn";
+  const title = (lang === "en" ? news.title_en : news.title) || (lang === "en" ? "Sotter Sondhane Shob Somoy" : "সত্যের সন্ধানে সব সময়");
   const shareText = title + "\n" + url;
 
   const shareBox = document.createElement("div");
@@ -151,43 +152,46 @@ async function loadNews() {
   if (!list) return;
 
   if (!db) {
-    list.textContent = "Supabase সেটিংস যাচাই করুন।";
+    list.textContent = window.PortalLanguage?.get()==="en" ? "Please check the Supabase configuration." : "Supabase সেটিংস যাচাই করুন।";
     return;
   }
 
-  list.textContent = "সংবাদ লোড হচ্ছে...";
+  list.textContent = window.PortalLanguage?.get()==="en" ? "Loading news…" : "সংবাদ লোড হচ্ছে...";
 
-  const { data, error } = await db
-    .from("news")
+  let result = await db.from("news")
+    .select("id,title,body,title_en,body_en,author,image_url,video_url,category,reporter_id,created_at")
+    .eq("status", "approved").order("created_at", { ascending: false }).limit(60);
+  if (result.error) result = await db.from("news")
     .select("id,title,body,author,image_url,video_url,category,reporter_id,created_at")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(60);
-
-  if (error) {
-    list.textContent = "সংবাদ লোড করা যায়নি: " + error.message;
+    .eq("status", "approved").order("created_at", { ascending: false }).limit(60);
+  if (result.error) {
+    list.textContent = (window.PortalLanguage?.get()==="en" ? "News could not be loaded: " : "সংবাদ লোড করা যায়নি: ") + result.error.message;
     return;
   }
+  const data = result.data;
 
   list.innerHTML = "";
 
   if (!data || data.length === 0) {
-    list.textContent = "এখনো কোনো সংবাদ প্রকাশিত হয়নি।";
+    list.textContent = window.PortalLanguage?.get()==="en" ? "No news has been published yet." : "এখনো কোনো সংবাদ প্রকাশিত হয়নি।";
     return;
   }
 
   const ticker = document.querySelector("#breakingNewsText");
-  if (ticker && data[0]?.title) ticker.textContent = data[0].title;
+  const lang = window.PortalLanguage?.get() || "bn";
+  const categoryEnglish = {"খেলাধুলার খবর":"Sports","রাজনৈতিক খবর":"Politics","আন্তর্জাতিক খবর":"International","সড়ক দুর্ঘটনা":"Road Accident","আত্মহত্যা":"Suicide","জনদুর্ভোগ":"Public Hardship","সারাদেশে":"Across the Country","গল্প":"Story","কবিতা":"Poetry","আইন-কানুন":"Law","সোশ্যাল মিডিয়া":"Social Media","অর্থনীতি":"Economy"};
+  if (ticker && data[0]) ticker.textContent = lang==="en" ? (data[0].title_en || "English headline not available yet") : data[0].title;
 
   for (const n of data) {
     const card = document.createElement("article");
     card.className = "news-card";
+    card.setAttribute("data-language-skip", "");
     card.id = "news-" + n.id;
 
     if (n.category) {
       const category = document.createElement("span");
       category.className = "news-category";
-      category.textContent = n.category;
+      category.textContent = lang==="en" ? (categoryEnglish[n.category] || n.category) : n.category;
       card.appendChild(category);
     }
 
@@ -195,10 +199,10 @@ async function loadNews() {
     if (n.image_url) {
       const im = document.createElement("img");
       im.src = n.image_url;
-      im.alt = n.title || "সংবাদের ছবি";
+      im.alt = lang==="en" ? "News image" : (n.title || "সংবাদের ছবি");
       im.loading = "lazy";
       im.onerror = () => {
-        im.alt = "ছবিটি লোড করা যায়নি";
+        im.alt = lang==="en" ? "Image could not be loaded" : "ছবিটি লোড করা যায়নি";
         im.style.display = "none";
       };
       card.appendChild(im);
@@ -209,7 +213,7 @@ async function loadNews() {
       if (videoId) {
         const frame = document.createElement("iframe");
         frame.src = "https://www.youtube-nocookie.com/embed/" + videoId;
-        frame.title = n.title || "সংবাদের ভিডিও";
+        frame.title = lang==="en" ? "News video" : (n.title || "সংবাদের ভিডিও");
         frame.loading = "lazy";
         frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         frame.allowFullscreen = true;
@@ -221,7 +225,7 @@ async function loadNews() {
     const h = document.createElement("h3");
     const detailLink = document.createElement("a");
     detailLink.href = "/news/" + encodeURIComponent(n.id);
-    detailLink.textContent = n.title || "শিরোনাম নেই";
+    detailLink.textContent = lang==="en" ? (n.title_en || "English headline not available yet") : (n.title || "শিরোনাম নেই");
     detailLink.className = "news-detail-link";
     h.appendChild(detailLink);
     card.appendChild(h);
@@ -230,12 +234,12 @@ async function loadNews() {
     meta.className = "news-byline";
     const reporterLink = document.createElement("a");
     reporterLink.href = n.reporter_id ? "reporter-profile.html?id=" + encodeURIComponent(n.reporter_id) : "#";
-    reporterLink.textContent = "সাংবাদিক: " + (n.author || "নাম উল্লেখ নেই");
+    reporterLink.textContent = (lang==="en" ? "By: " : "সাংবাদিক: ") + (n.author || (lang==="en" ? "Not specified" : "নাম উল্লেখ নেই"));
     reporterLink.style.cssText = "display:block;color:#176b43;font-weight:bold;margin:8px 0;text-decoration:underline;";
-    meta.textContent = new Date(n.created_at).toLocaleString("bn-BD");
+    meta.textContent = new Date(n.created_at).toLocaleString(lang==="en" ? "en-GB" : "bn-BD");
 
     const p = document.createElement("p");
-    const body = String(n.body || "");
+    const body = String(lang==="en" ? (n.body_en || "The English version of this story has not been published yet.") : (n.body || ""));
     p.textContent = body.length > 1000
       ? body.slice(0, 1000) + "…"
       : body;
@@ -245,7 +249,7 @@ async function loadNews() {
     const readMore = document.createElement("a");
     readMore.href = "/news/" + encodeURIComponent(n.id);
     readMore.className = "news-read-more";
-    readMore.textContent = "বিস্তারিত পড়ুন →";
+    readMore.textContent = lang==="en" ? "Read full story →" : "বিস্তারিত পড়ুন →";
     card.appendChild(readMore);
 
     addShareButtons(card, n);
@@ -261,6 +265,8 @@ async function loadNews() {
   }
 }
 
+
+document.addEventListener("portal-language-change", () => loadNews());
 
 // ছবি আপলোড
 async function uploadNewsImage(file) {

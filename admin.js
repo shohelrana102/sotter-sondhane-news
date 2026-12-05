@@ -198,7 +198,7 @@ async function loadReporters() {
         img.style.cssText = "width:90px;height:90px;object-fit:cover;border-radius:50%;";
         card.appendChild(img);
       }
-      const h = document.createElement("h3"); h.textContent = r.full_name || "নাম নেই";
+      const h = document.createElement("h3"); h.textContent = r.full_name || "নাম নেই"; h.setAttribute("data-language-skip", "");
       const detail = document.createElement("p");
       detail.style.whiteSpace = "pre-line";
       detail.textContent = "পদ: " + (r.reporter_post || "উল্লেখ নেই") +
@@ -330,6 +330,7 @@ async function loadRequests() {
 
     const name = document.createElement("h3");
     name.textContent = request.full_name;
+    name.setAttribute("data-language-skip", "");
 
     const email = document.createElement("p");
     email.textContent = "ইমেইল: " + request.email;
@@ -554,6 +555,7 @@ async function loadAdmin() {
     card.className = "admin-card";
 
     const h = document.createElement("h3");
+    h.setAttribute("data-language-skip", "");
     h.textContent = n.title || "শিরোনাম নেই";
 
     card.appendChild(h);
@@ -582,14 +584,22 @@ async function loadAdmin() {
       }
     }
 
+    const enHeading = document.createElement("h4");
+    enHeading.setAttribute("data-language-skip", "");
+    const adminLang = window.PortalLanguage?.get() || "bn";
+    enHeading.textContent = (adminLang === "en" ? "English headline: " : "ইংরেজি শিরোনাম: ") + (n.title_en || "Not provided");
     const p = document.createElement("p");
+    p.setAttribute("data-language-skip", "");
     p.textContent = n.body || "";
+    const enBody = document.createElement("p");
+    enBody.setAttribute("data-language-skip", "");
+    enBody.textContent = (adminLang === "en" ? "English story: " : "ইংরেজি বিস্তারিত: ") + (n.body_en || "Not provided");
 
     const meta = document.createElement("small");
-    meta.textContent =
-      "প্রতিনিধি: " + (n.author || "নেই") +
-      " · ফোন: " + (n.phone || "নেই") +
-      " · " + new Date(n.created_at).toLocaleString("bn-BD");
+    meta.setAttribute("data-language-skip", "");
+    meta.textContent = adminLang === "en"
+      ? "Representative: " + (n.author || "Not available") + " · Phone: " + (n.phone || "Not available") + " · " + new Date(n.created_at).toLocaleString("en-GB")
+      : "প্রতিনিধি: " + (n.author || "নেই") + " · ফোন: " + (n.phone || "নেই") + " · " + new Date(n.created_at).toLocaleString("bn-BD");
 
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -627,7 +637,7 @@ async function loadAdmin() {
     };
 
     actions.appendChild(del);
-    card.append(h, p, meta, actions);
+    card.append(h, enHeading, p, enBody, meta, actions);
     box.appendChild(card);
   }
 }
@@ -651,6 +661,7 @@ async function updateStatus(id, status) {
   }
 }
 
+document.addEventListener("portal-language-change", () => { if (dash && !dash.hidden) loadAdmin(); });
 init();
 
 
