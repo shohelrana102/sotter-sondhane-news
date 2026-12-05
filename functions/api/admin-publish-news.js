@@ -132,6 +132,7 @@ export async function onRequest({ request, env }) {
           headers: { apikey: secret, Authorization: `Bearer ${secret}` }
         });
       }
+      if (detail.includes("DUPLICATE_NEWS")) return reply({ error: detail.slice(0, 500) }, 409);
       return reply({ error: "নিউজ প্রকাশ করা যায়নি: " + detail.slice(0, 500) }, 400);
     }
     const rows = await insertRes.json();
