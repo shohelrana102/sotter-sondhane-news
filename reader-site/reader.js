@@ -17,7 +17,7 @@
   };
   const copy = {
     bn: {
-      strapline:"জনগণের কণ্ঠস্বর • সত্যের পক্ষে নির্ভীক", latestNews:"সর্বশেষ সংবাদ",
+      strapline:"জনগণের কণ্ঠস্বর • সত্যের পক্ষে নির্ভীক", brandTagline:"সত্য প্রকাশে নির্ভীক, জনতার পাশে সর্বদা", artLabel:"সত্য • সাহস • জনতা", latestNews:"সর্বশেষ সংবাদ",
       kicker:"● নির্ভরযোগ্য সংবাদ, নির্ভীক কণ্ঠ", heroTitle:"সত্যের সন্ধানে,<br><em>জনতার পাশে সর্বদা।</em>",
       heroText:"দেশ, সমাজ ও মানুষের কথা—সত্য ও বস্তুনিষ্ঠতার সঙ্গে তুলে ধরাই আমাদের অঙ্গীকার।",
       readLatest:"সর্বশেষ সংবাদ পড়ুন", liveLabel:"সরাসরি সম্প্রচার",
@@ -37,7 +37,7 @@
       copyright:"সর্বস্বত্ব সংরক্ষিত।"
     },
     en: {
-      strapline:"The voice of the people • Fearless for truth", latestNews:"Latest News",
+      strapline:"The voice of the people • Fearless for truth", brandTagline:"Fearless in truth, always with the people", artLabel:"TRUTH • COURAGE • PEOPLE", latestNews:"Latest News",
       kicker:"● Reliable journalism, fearless voices", heroTitle:"Seeking the Truth,<br><em>Always With the People.</em>",
       heroText:"Our commitment is to report the stories of people and society with accuracy, fairness and courage.",
       readLatest:"Read Latest News", liveLabel:"Live Broadcast",
