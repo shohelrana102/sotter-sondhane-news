@@ -152,6 +152,8 @@
         <form id="adminNewsForm">
           <label for="adminTitle">নিউজের শিরোনাম</label>
           <input id="adminTitle" name="title" minlength="5" maxlength="180" required>
+          <label for="adminTitleEn">News headline (English) *</label>
+          <input id="adminTitleEn" name="title_en" minlength="5" maxlength="180" required lang="en">
           <label for="adminAuthor">প্রতিনিধির নাম</label>
           <input id="adminAuthor" name="author" minlength="2" maxlength="80" required>
           <label for="adminPhone">মোবাইল নম্বর (ঐচ্ছিক)</label>
@@ -170,6 +172,8 @@
           </select>
           <label for="adminBody">নিউজের বিস্তারিত</label>
           <textarea id="adminBody" name="body" minlength="20" maxlength="12000" required rows="8" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"></textarea>
+          <label for="adminBodyEn">Full story (English) *</label>
+          <textarea id="adminBodyEn" name="body_en" minlength="20" maxlength="12000" required rows="8" lang="en" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"></textarea>
           <button class="button" type="submit">সরাসরি প্রকাশ করুন</button>
           <p id="adminPublishMsg" aria-live="polite"></p>
         </form>
