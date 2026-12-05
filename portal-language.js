@@ -167,6 +167,28 @@
     "সমস্যা: ":"Error: ","মূল পোর্টালে ফিরুন":"Return to the main portal",
     "মূল নিউজ পোর্টালে ফিরে যান":"Return to the main news portal"
   });
+  Object.assign(bnToEn, {
+    "জনগণের কণ্ঠস্বর • সত্যের পক্ষে নির্ভীক":"The voice of the people • Fearless for truth",
+    "WhatsApp-এ যোগাযোগ":"Contact on WhatsApp","প্রচ্ছদ":"Home","সর্বশেষ সংবাদ":"Latest News",
+    "জাতীয়":"National","সারাদেশ":"Across Bangladesh","আন্তর্জাতিক":"International",
+    "রাজনীতি":"Politics","অর্থনীতি":"Economy","খেলাধুলা":"Sports","আমাদের সম্পর্কে":"About Us",
+    "ব্রেকিং নিউজ":"Breaking News","সব খবর":"All News","নির্ভরযোগ্য সংবাদ, নির্ভীক কণ্ঠ":"Reliable news, fearless voices",
+    "সত্যের সন্ধানে,":"Seeking the truth,","জনতার পাশে সর্বদা।":"Always with the people.",
+    "দেশ, সমাজ ও মানুষের কথা—সত্য ও বস্তুনিষ্ঠতার সঙ্গে তুলে ধরাই আমাদের অঙ্গীকার।":"Our commitment is to report the stories of the country, society and people with truth and objectivity.",
+    "সর্বশেষ সংবাদ পড়ুন":"Read the latest news","সর্বশেষ সংবাদ পড়ুন":"Read the latest news",
+    "সরাসরি সম্প্রচার":"Live Broadcast","সত্যের সন্ধানে সব সময়-এর সরাসরি সংবাদ সম্প্রচার":"Live news broadcast from Sotter Sondhane Shob Somoy",
+    "সম্প্রচার শুরু হলে এখানে লাইভ ভিডিও দেখা যাবে।":"The live video will appear here when broadcasting begins.",
+    "সরাসরি সংবাদ সম্প্রচার":"Live News Broadcast","সংবাদ রিফ্রেশ":"Refresh News",
+    "আপডেট থাকুন":"Stay Informed","আমাদের অঙ্গীকার":"Our Commitment",
+    "সত্যের সন্ধানে সব সময় একটি জনমুখী সংবাদমাধ্যম। যাচাই করা তথ্য, বস্তুনিষ্ঠ সংবাদ এবং মানুষের কথা তুলে ধরাই আমাদের লক্ষ্য। পাঠকের আস্থা ও সাংবাদিকতার নৈতিকতাকে আমরা সর্বোচ্চ গুরুত্ব দিই।":"Sotter Sondhane Shob Somoy is a people-focused news organization. Our mission is to share verified information, objective reporting and the voices of people. We place readers’ trust and journalistic ethics first.",
+    "সত্য প্রকাশে আপসহীন সাংবাদিকতা":"Uncompromising journalism in pursuit of truth",
+    "ফেসবুক প্রোফাইল দেখুন":"View Facebook Profile","ফেসবুক পেজ দেখুন":"View Facebook Page",
+    "সত্যের পক্ষে, মানুষের পাশে":"For truth, with the people","দেশ ও মানুষের কথা তুলে ধরাই আমাদের অঙ্গীকার।":"Our commitment is to tell the stories of the country and its people.",
+    "সর্বশেষ সংবাদ পড়ুন":"Read the Latest News","সংবাদ লোড হচ্ছে...":"Loading news…",
+    "সর্বশেষ গুরুত্বপূর্ণ সংবাদ জানতে চোখ রাখুন সত্যের সন্ধানে সব সময়-এ":"Stay with Sotter Sondhane Shob Somoy for the latest important news.",
+    "লাইভ তথ্য এখন লোড করা যাচ্ছে না":"Live information is currently unavailable",
+    "কিছুক্ষণ পর আবার চেষ্টা করুন।":"Please try again later."
+  });
   const enToBn = Object.fromEntries(Object.entries(bnToEn).map(([bn,en])=>[en,bn]));
   const sorted = map => Object.keys(map).sort((a,b)=>b.length-a.length);
   let language = "bn";
