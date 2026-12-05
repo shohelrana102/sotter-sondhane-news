@@ -1,0 +1,105 @@
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+const errors = [];
+const warnings = [];
+const requiredRoles = [
+  "উপজেলা প্রতিনিধি", "জেলা প্রতিনিধি", "বিভাগীয় প্রতিনিধি",
+  "বিশেষ প্রতিনিধি", "প্রবাসী প্রতিনিধি", "জাতীয় প্রতিনিধি", "আন্তর্জাতিক প্রতিনিধি"
+];
+const requiredCategories = [
+  "খেলাধুলার খবর", "রাজনৈতিক খবর", "আন্তর্জাতিক খবর", "সড়ক দুর্ঘটনা",
+  "আত্মহত্যা", "জনদুর্ভোগ", "সারাদেশে", "গল্প", "কবিতা", "আইন-কানুন",
+  "সোশ্যাল মিডিয়া", "অর্থনীতি"
+];
+const expectedWhatsApp = "আসসালামু আলাইকুম, আমি পোর্টালের একজন সাংবাদিক। আপনার সঙ্গে যোগাযোগ করতে চাই।";
+
+function walk(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if ([".git", "node_modules", ".wrangler"].includes(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else out.push(full);
+  }
+  return out;
+}
+function read(file) {
+  return fs.readFileSync(path.join(root, file), "utf8");
+}
+function fail(message) { errors.push(message); }
+function checkSyntax(file, source) {
+  const tmp = path.join(os.tmpdir(), "portal-check-" + process.pid + "-" + Math.random().toString(36).slice(2) + ".js");
+  try {
+    fs.writeFileSync(tmp, source, "utf8");
+    const result = spawnSync(process.execPath, ["--check", tmp], { encoding: "utf8" });
+    if (result.status !== 0) fail("JavaScript syntax: " + file + "\n" + (result.stderr || result.stdout));
+  } finally {
+    try { fs.unlinkSync(tmp); } catch {}
+  }
+}
+const all = walk(root).map(f => path.relative(root, f).replaceAll(path.sep, "/"));
+const jsFiles = all.filter(f => f.endsWith(".js") || f.endsWith(".mjs"));
+for (const file of jsFiles) checkSyntax(file, read(file));
+
+const htmlFiles = all.filter(f => f.endsWith(".html") && !f.startsWith("public/"));
+for (const file of htmlFiles) {
+  const html = read(file);
+  if (/\\n\s*<\/(?:head|body)>/i.test(html)) fail(file + ": literal escaped newline before closing head/body");
+  const selects = [...html.matchAll(/<select\b[^>]*>[\s\S]*?<\/select>/gi)];
+  for (let i = 0; i < selects.length; i++) {
+    const options = [...selects[i][0].matchAll(/<option\b[^>]*value=["']([^"']*)["'][^>]*>/gi)].map(m => m[1]);
+    const nonempty = options.filter(Boolean);
+    if (new Set(nonempty).size !== nonempty.length) fail(file + ": duplicate option value in select #" + (i + 1));
+  }
+  const refs = [
+    ...[...html.matchAll(/<link\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)].map(m => m[1]),
+    ...[...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => m[1])
+  ];
+  for (const ref of refs) {
+    if (/^(?:https?:|\/\/|data:|mailto:|tel:|javascript:)/i.test(ref) || ref.startsWith("#") || ref.startsWith("/api/")) continue;
+    const clean = decodeURIComponent(ref.split("?")[0].split("#")[0]).replace(/^\/+/, "");
+    if (!clean || clean.endsWith("/")) continue;
+    if (!fs.existsSync(path.join(root, clean))) fail(file + ": missing local asset " + ref);
+  }
+  for (const match of html.matchAll(/<script\b(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/application\/ld\+json/i.test(match[1])) continue;
+    const source = match[2].trim();
+    if (source) checkSyntax(file + " inline script", source);
+  }
+}
+const reporter = read("reporter.html");
+for (const role of requiredRoles) if (!reporter.includes('value="' + role + '"')) fail("Missing representative role: " + role);
+const dashboard = read("reporter-dashboard.html");
+const reporterApi = read("functions/api/reporter-portal.js");
+for (const category of requiredCategories) {
+  if (!dashboard.includes(category)) fail("Missing representative category in form: " + category);
+  if (!reporterApi.includes(category)) fail("Missing server-validated category: " + category);
+}
+const app = read("app.js");
+if (!app.includes(expectedWhatsApp)) fail("WhatsApp contact message does not match approved text.");
+const index = read("index.html");
+const whatsappLinks = [...index.matchAll(/https:\/\/wa\.me\/[^"'\s]+/g)].map(m => m[0]);
+if (whatsappLinks.length < 2) fail("Expected homepage and footer WhatsApp contact links.");
+for (const link of whatsappLinks) {
+  try {
+    const url = new URL(link);
+    if (url.searchParams.get("text") !== expectedWhatsApp) fail("Homepage WhatsApp link has incorrect/missing preset message.");
+  } catch { fail("Invalid WhatsApp URL: " + link); }
+}
+if (!fs.existsSync(path.join(root, "dashboard-design.css"))) fail("Missing dashboard-design.css");
+if (!fs.existsSync(path.join(root, "functions/api/live-video.js"))) warnings.push("Live video API exists; provider/real multistream must be tested separately.");
+if (!fs.existsSync(path.join(root, "live-video.sql"))) warnings.push("Live video SQL migration not found.");
+
+if (warnings.length) for (const w of warnings) console.log("WARN: " + w);
+if (errors.length) {
+  for (const e of errors) console.error("FAIL: " + e);
+  console.error("\nProject validation failed with " + errors.length + " error(s).");
+  process.exit(1);
+}
+console.log("Project static validation passed.");
+console.log("Checked " + jsFiles.length + " JavaScript files and " + htmlFiles.length + " HTML files.");
+console.log("This does not replace Supabase/RLS integration tests, browser testing, or live-stream provider verification.");
