@@ -49,19 +49,27 @@ export async function onRequest({request,env}){
   if(title.length<5||title.length>180||body.length<20||body.length>12000||title_en.length<5||title_en.length>180||body_en.length<20||body_en.length>12000)return reply({error:"বাংলা ও ইংরেজি—দুই ভাষার শিরোনাম (৫–১৮০) এবং বিস্তারিত (২০–১২০০০ অক্ষর) পূরণ করুন।"},400);
   if(video_url&&!/^https:\/\//i.test(video_url))return reply({error:"ভিডিওর লিংক https:// দিয়ে শুরু হতে হবে।"},400);
 
-  // শুধু হুবহু একই শিরোনাম ও সম্পূর্ণ লেখা আটকানো হবে; নতুন তথ্যসহ প্রতিবেদন জমা দেওয়া যাবে।
+  // একই ও কাছাকাছি লেখা বাংলা এবং ইংরেজি—দুই ভাষাতেই যাচাই।
   const oldRes=await fetch(url+"/rest/v1/news?select=title,body,title_en,body_en,status&order=created_at.desc&limit=1000",{headers});
   if(!oldRes.ok)return reply({error:"আগের সংবাদ যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"},503);
   const oldNews=await oldRes.json();
-  const normalizeExact=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("bn");
-  const incoming=normalizeExact(title+" "+body);
-  const incomingEnglish=normalizeExact(title_en+" "+body_en);
+  const normalize=s=>String(s||"").toLocaleLowerCase("bn").normalize("NFKC").replace(/[০-৯]/g,c=>"০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+  const grams=s=>{const words=normalize(s).split(" ").filter(x=>x.length>1),set=new Set();for(let i=0;i+2<words.length;i++)set.add(words.slice(i,i+3).join(" "));return set;};
+  const similarity=(a,b)=>{const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;let common=0;for(const item of A)if(B.has(item))common++;return common/(A.size+B.size-common);};
+  const incomingBn=normalize(title+" "+body),incomingEn=normalize(title_en+" "+body_en);
+  const incomingBnTitle=normalize(title),incomingEnTitle=normalize(title_en);
   for(const old of oldNews){
    if(String(old.status||"").toLowerCase()==="rejected")continue;
-   const previous=normalizeExact((old.title||"")+" "+(old.body||""));
-   const previousEnglish=normalizeExact((old.title_en||"")+" "+(old.body_en||""));
-   if((previous&&previous===incoming)||(previousEnglish&&previousEnglish===incomingEnglish)){
-    return reply({error:"হুবহু একই শিরোনাম ও সম্পূর্ণ সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিতে পারবেন।"},409);
+   const oldBn=normalize((old.title||"")+" "+(old.body||""));
+   const oldEn=normalize((old.title_en||"")+" "+(old.body_en||""));
+   const bnTitleMatch=incomingBnTitle.length>12&&normalize(old.title||"")===incomingBnTitle;
+   const enTitleMatch=incomingEnTitle.length>12&&normalize(old.title_en||"")===incomingEnTitle;
+   const bnScore=oldBn?similarity(title+" "+body,(old.title||"")+" "+(old.body||"")):0;
+   const enScore=oldEn?similarity(title_en+" "+body_en,(old.title_en||"")+" "+(old.body_en||"")):0;
+   const bnExact=incomingBn.length>80&&oldBn&&(oldBn.includes(incomingBn)||incomingBn.includes(oldBn));
+   const enExact=incomingEn.length>80&&oldEn&&(oldEn.includes(incomingEn)||incomingEn.includes(oldEn));
+   if(bnTitleMatch||enTitleMatch||bnExact||enExact||bnScore>=0.62||enScore>=0.62){
+    return reply({error:"কপি নিউজ! বাংলা বা ইংরেজি—যেকোনো সংস্করণে একই বা কাছাকাছি সংবাদ পাওয়া গেছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিন।"},409);
    }
   }
   let uploadedImagePath="";
