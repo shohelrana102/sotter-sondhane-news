@@ -70,6 +70,11 @@
   function applyLanguage() {
     const t = copy[language];
     document.documentElement.lang = language;
+    document.title = language === "bn" ? "সত্যের সন্ধানে সব সময় | সংবাদ ও Live TV" : "Sotter Sondhane Shob Somoy | News & Live TV";
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.content = language === "bn"
+      ? "সত্যের সন্ধানে সব সময় — জনগণের কণ্ঠস্বর, সত্যের পক্ষে নির্ভীক। দেশ-বিদেশের সংবাদ."
+      : "Sotter Sondhane Shob Somoy — fearless journalism for the people. News from Bangladesh and around the world.";
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.dataset.i18n;
       if (t[key] !== undefined) el.innerHTML = t[key];
