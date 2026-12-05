@@ -48,15 +48,17 @@ export async function onRequest({request,env}){
   if(video_url&&!/^https:\/\//i.test(video_url))return reply({error:"ভিডিওর লিংক https:// দিয়ে শুরু হতে হবে।"},400);
 
   // শুধু হুবহু একই শিরোনাম ও সম্পূর্ণ লেখা আটকানো হবে; নতুন তথ্যসহ প্রতিবেদন জমা দেওয়া যাবে।
-  const oldRes=await fetch(url+"/rest/v1/news?select=title,body,status&order=created_at.desc&limit=1000",{headers});
+  const oldRes=await fetch(url+"/rest/v1/news?select=title,body,title_en,body_en,status&order=created_at.desc&limit=1000",{headers});
   if(!oldRes.ok)return reply({error:"আগের সংবাদ যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"},503);
   const oldNews=await oldRes.json();
   const normalizeExact=s=>String(s||"").replace(/\s+/g," ").trim().toLocaleLowerCase("bn");
   const incoming=normalizeExact(title+" "+body);
+  const incomingEnglish=normalizeExact(title_en+" "+body_en);
   for(const old of oldNews){
    if(String(old.status||"").toLowerCase()==="rejected")continue;
    const previous=normalizeExact((old.title||"")+" "+(old.body||""));
-   if(previous&&previous===incoming){
+   const previousEnglish=normalizeExact((old.title_en||"")+" "+(old.body_en||""));
+   if((previous&&previous===incoming)||(previousEnglish&&previousEnglish===incomingEnglish)){
     return reply({error:"হুবহু একই শিরোনাম ও সম্পূর্ণ সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিতে পারবেন।"},409);
    }
   }
@@ -70,7 +72,7 @@ export async function onRequest({request,env}){
    if(!storage.ok)return reply({error:"ছবি আপলোড হয়নি: "+(await storage.text()).slice(0,250)},400);
    image_url=url+"/storage/v1/object/public/news-images/"+uploadedImagePath;
   }
-  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
+  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body,title_en,body_en,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
    const insertError=await insert.text();
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
