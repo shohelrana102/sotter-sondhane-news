@@ -189,15 +189,24 @@
     "লাইভ তথ্য এখন লোড করা যাচ্ছে না":"Live information is currently unavailable",
     "কিছুক্ষণ পর আবার চেষ্টা করুন।":"Please try again later."
   });
+  const shortExactBnToEn = {"না":"No","হ্যাঁ":"Yes","নেই":"Not available"};
+  delete bnToEn["না"]; delete bnToEn["হ্যাঁ"]; delete bnToEn["নেই"];
+  Object.assign(bnToEn, {"প্রবাসী: হ্যাঁ":"Expatriate: Yes","প্রবাসী: না":"Expatriate: No"});
   const enToBn = Object.fromEntries(Object.entries(bnToEn).map(([bn,en])=>[en,bn]));
+  Object.assign(enToBn, {"No":"না","Yes":"হ্যাঁ","Not available":"নেই"});
   const sorted = map => Object.keys(map).sort((a,b)=>b.length-a.length);
   let language = "bn";
   try { language = localStorage.getItem("portal-language")==="en" ? "en" : "bn"; } catch {}
   function translate(value, target) {
     const map = target==="en" ? bnToEn : enToBn;
+    const exactShort = target==="en" ? shortExactBnToEn : {"No":"না","Yes":"হ্যাঁ","Not available":"নেই"};
     if (map[value.trim()]) return value.replace(value.trim(),map[value.trim()]);
+    if (exactShort[value.trim()]) return value.replace(value.trim(),exactShort[value.trim()]);
     let output=value;
-    for (const phrase of sorted(map)) output=output.split(phrase).join(map[phrase]);
+    for (const phrase of sorted(map)) {
+      if (phrase.length <= 3) continue;
+      output=output.split(phrase).join(map[phrase]);
+    }
     return output;
   }
   function translateTree(root) {
