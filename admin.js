@@ -554,6 +554,7 @@ async function loadAdmin() {
     card.className = "admin-card";
 
     const h = document.createElement("h3");
+    h.setAttribute("data-language-skip", "");
     h.textContent = n.title || "শিরোনাম নেই";
 
     card.appendChild(h);
@@ -583,17 +584,21 @@ async function loadAdmin() {
     }
 
     const enHeading = document.createElement("h4");
-    enHeading.textContent = "English: " + (n.title_en || "Not provided");
+    enHeading.setAttribute("data-language-skip", "");
+    const adminLang = window.PortalLanguage?.get() || "bn";
+    enHeading.textContent = (adminLang === "en" ? "English headline: " : "ইংরেজি শিরোনাম: ") + (n.title_en || "Not provided");
     const p = document.createElement("p");
+    p.setAttribute("data-language-skip", "");
     p.textContent = n.body || "";
     const enBody = document.createElement("p");
-    enBody.textContent = "English: " + (n.body_en || "Not provided");
+    enBody.setAttribute("data-language-skip", "");
+    enBody.textContent = (adminLang === "en" ? "English story: " : "ইংরেজি বিস্তারিত: ") + (n.body_en || "Not provided");
 
     const meta = document.createElement("small");
-    meta.textContent =
-      "প্রতিনিধি: " + (n.author || "নেই") +
-      " · ফোন: " + (n.phone || "নেই") +
-      " · " + new Date(n.created_at).toLocaleString("bn-BD");
+    meta.setAttribute("data-language-skip", "");
+    meta.textContent = adminLang === "en"
+      ? "Representative: " + (n.author || "Not available") + " · Phone: " + (n.phone || "Not available") + " · " + new Date(n.created_at).toLocaleString("en-GB")
+      : "প্রতিনিধি: " + (n.author || "নেই") + " · ফোন: " + (n.phone || "নেই") + " · " + new Date(n.created_at).toLocaleString("bn-BD");
 
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -655,6 +660,7 @@ async function updateStatus(id, status) {
   }
 }
 
+document.addEventListener("portal-language-change", () => { if (dash && !dash.hidden) loadAdmin(); });
 init();
 
 
