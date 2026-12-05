@@ -42,7 +42,7 @@ function message(el, text, kind = "") {
 const whatsappContact = document.createElement("a");
 whatsappContact.href =
   "https://wa.me/8801518739647?text=" +
-  encodeURIComponent("আসসালামু আলাইকুম। সত্যের সন্ধানে সব সময় নিউজ পোর্টাল থেকে যোগাযোগ করছি।");
+  encodeURIComponent("আসসালামু আলাইকুম, আমি পোর্টালের একজন সাংবাদিক। আপনার সঙ্গে যোগাযোগ করতে চাই।");
 whatsappContact.textContent = "☘ WhatsApp-এ যোগাযোগ করুন";
 whatsappContact.target = "_blank";
 whatsappContact.rel = "noopener noreferrer";
@@ -397,4 +397,5 @@ if (refresh) {
   refresh.addEventListener("click", loadNews);
 }
 
-loadNews();\nloadLiveStream();
+loadNews();
+loadLiveStream();
