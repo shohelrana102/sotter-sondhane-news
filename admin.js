@@ -198,7 +198,7 @@ async function loadReporters() {
         img.style.cssText = "width:90px;height:90px;object-fit:cover;border-radius:50%;";
         card.appendChild(img);
       }
-      const h = document.createElement("h3"); h.textContent = r.full_name || "নাম নেই";
+      const h = document.createElement("h3"); h.textContent = r.full_name || "নাম নেই"; h.setAttribute("data-language-skip", "");
       const detail = document.createElement("p");
       detail.style.whiteSpace = "pre-line";
       detail.textContent = "পদ: " + (r.reporter_post || "উল্লেখ নেই") +
@@ -330,6 +330,7 @@ async function loadRequests() {
 
     const name = document.createElement("h3");
     name.textContent = request.full_name;
+    name.setAttribute("data-language-skip", "");
 
     const email = document.createElement("p");
     email.textContent = "ইমেইল: " + request.email;
