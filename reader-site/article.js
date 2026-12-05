@@ -44,9 +44,11 @@
   async function load(){
     if(!db||!id){root.textContent=text[language].notFound;return;}
     root.textContent=text[language].loading;
-    const {data,error}=await db.from("news").select("id,title,body,title_en,body_en,author,image_url,video_url,category,created_at").eq("id",id).eq("status","approved").maybeSingle();
-    if(error||!data){root.textContent=text[language].notFound;return;}
-    story=data;render();
+    let result=await db.from("news").select("id,title,body,title_en,body_en,author,image_url,video_url,category,created_at").eq("id",id).eq("status","approved").maybeSingle();
+    // Graceful compatibility until the additive English-fields migration is applied.
+    if(result.error)result=await db.from("news").select("id,title,body,author,image_url,video_url,category,created_at").eq("id",id).eq("status","approved").maybeSingle();
+    if(result.error||!result.data){root.textContent=text[language].notFound;return;}
+    story=result.data;render();
   }
   applyLanguage();
   load();
