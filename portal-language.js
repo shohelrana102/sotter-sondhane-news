@@ -8,7 +8,7 @@
     "সত্য ও বস্তুনিষ্ঠ সংবাদ মানুষের কাছে পৌঁছে দিতে আমাদের সঙ্গে যুক্ত হোন।":"Join us to bring truthful and objective news to the people.",
     "সঠিক তথ্য দিয়ে আবেদন জমা দিন। যাচাই-বাছাই শেষে অ্যাডমিন অনুমোদন দিলে আপনাকে সাংবাদিক হিসেবে যুক্ত করা হবে।":"Submit your application with accurate information. You will be added after the administrator reviews and approves it.",
     "অ্যাডমিনের অনুমোদনের পর আপনার ইমেইলে আসা আমন্ত্রণ গ্রহণ করে পাসওয়ার্ড সেট করুন।":"After approval, accept the invitation sent to your email and set your password.",
-    "আবেদন ফরম":"Application Form","আপনার পূর্ণ নাম":"Full Name","মোবাইল নম্বর":"Mobile Number",
+    "আবেদন ফরম":"Application Form","আপনার পূর্ণ নাম":"Full Name","মোবাইল নম্বর":"Mobile Number","মোবাইল: ":"Mobile: ",
     "ইমেইল ঠিকানা":"Email Address","বর্তমান ঠিকানা":"Current Address","কোন পদে আবেদন করবেন?":"Which position are you applying for?",
     "কোন দেশের নাগরিক?":"Country of citizenship","আপনি কি প্রবাসী?":"Are you an expatriate?",
     "বর্তমানে কোন দেশে অবস্থান করছেন?":"Current country of residence","নিজের ছবি":"Your Photo",
