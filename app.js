@@ -68,7 +68,8 @@ function addShareButtons(card, news) {
     location.origin +
     "/news/" + encodeURIComponent(news.id);
 
-  const title = news.title || "সত্যের সন্ধানে সব সময়";
+  const lang = window.PortalLanguage?.get() || "bn";
+  const title = (lang === "en" ? news.title_en : news.title) || (lang === "en" ? "Sotter Sondhane Shob Somoy" : "সত্যের সন্ধানে সব সময়");
   const shareText = title + "\n" + url;
 
   const shareBox = document.createElement("div");
