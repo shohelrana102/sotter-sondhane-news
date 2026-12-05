@@ -2,6 +2,7 @@
   const bnToEn = {
     "সত্যের সন্ধানে সব সময়":"Sotter Sondhane Shob Somoy",
     "সাংবাদিক / প্রতিনিধি নিয়োগ আবেদন":"Journalist / Representative Application",
+    "সাংবাদিক | সত্যের সন্ধানে সব সময়":"Representative | Sotter Sondhane Shob Somoy",
     "সাংবাদিক পোর্টাল":"Journalist Portal","সাংবাদিক লগইন":"Journalist Login",
     "অ্যাডমিন ড্যাশবোর্ড":"Admin Dashboard","অ্যাডমিন লগইন":"Admin Login",
     "আপনার নিজস্ব সংবাদ জমা ও প্রোফাইল":"Submit news and manage your profile",
