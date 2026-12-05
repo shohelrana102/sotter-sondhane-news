@@ -81,17 +81,17 @@ async function loadPortal(){
   const d=await api("GET");
   loginPanel.hidden=true;portal.hidden=false;
   document.querySelector("#profilePhoto").src=d.profile.photo_url||"";
-  document.querySelector("#profileName").textContent=d.profile.full_name;
+  document.querySelector("#profileName").textContent=d.profile.full_name;document.querySelector("#profileName").setAttribute("data-language-skip","");
   document.querySelector("#profilePost").textContent="পদ: "+d.profile.reporter_post;
   document.querySelector("#profileContact").textContent="মোবাইল: "+d.profile.phone+" · "+d.profile.email;
   document.querySelector("#profileAddress").textContent="ঠিকানা: "+d.profile.address;
   const box=document.querySelector("#myNews");box.innerHTML="";
   if(!d.news.length){box.textContent="এখনো কোনো সংবাদ জমা দেননি।";return;}
   for(const n of d.news){const item=document.createElement("article");item.className="news-item";
-   const h=document.createElement("h3");h.textContent=n.title;
-   const he=document.createElement("h4");he.textContent="English: "+(n.title_en||"Not provided");
-   const p=document.createElement("p");p.textContent=n.body.length>260?n.body.slice(0,260)+"…":n.body;
-   const pe=document.createElement("p");pe.textContent="English: "+(n.body_en||"Not provided").slice(0,260);
+   const h=document.createElement("h3");h.textContent=n.title;h.setAttribute("data-language-skip","");
+   const he=document.createElement("h4");he.textContent="English: "+(n.title_en||"Not provided");he.setAttribute("data-language-skip","");
+   const p=document.createElement("p");p.textContent=n.body.length>260?n.body.slice(0,260)+"…":n.body;p.setAttribute("data-language-skip","");
+   const pe=document.createElement("p");pe.textContent="English: "+(n.body_en||"Not provided").slice(0,260);pe.setAttribute("data-language-skip","");
    const st=document.createElement("p");st.className="status";st.textContent=n.status==="approved"?"প্রকাশিত":n.status==="rejected"?"বাতিল":"অনুমোদনের অপেক্ষায়";
    item.append(h,he,p,pe,st);box.append(item);}
  }catch(e){loginPanel.hidden=false;portal.hidden=true;loginMessage.textContent=e.message;}
@@ -132,6 +132,7 @@ document.querySelector("#newsForm").addEventListener("submit",async e=>{
  }
  catch(err){newsMessage.textContent=err.message;newsMessage.style.color=err.message.includes("কপি নিউজ")?"#c40000":"";}finally{b.disabled=false;}
 });
+document.addEventListener("portal-language-change",()=>{if(portal&&!portal.hidden)loadPortal();});
 (async()=>{if(!db){loginMessage.textContent="Supabase সেটিংস পাওয়া যায়নি।";return;}const {data}=await db.auth.getSession();if(data.session)await loadPortal();})();
 </script><script src="portal-language.js"></script>
 </body></html>
