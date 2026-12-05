@@ -32,7 +32,8 @@ function read(file) {
 }
 function fail(message) { errors.push(message); }
 function checkSyntax(file, source) {
-  const tmp = path.join(os.tmpdir(), "portal-check-" + process.pid + "-" + Math.random().toString(36).slice(2) + ".js");
+  const extension = file.endsWith(".mjs") ? ".mjs" : ".js";
+  const tmp = path.join(os.tmpdir(), "portal-check-" + process.pid + "-" + Math.random().toString(36).slice(2) + extension);
   try {
     fs.writeFileSync(tmp, source, "utf8");
     const result = spawnSync(process.execPath, ["--check", tmp], { encoding: "utf8" });
