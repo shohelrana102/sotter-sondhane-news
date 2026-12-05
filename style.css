@@ -718,3 +718,136 @@ body.home-page{margin:0;background:#f4f6f4;color:#1d2a23;font-family:"Noto Sans 
 #newsList .news-card>.share-actions a,#newsList .news-card>.share-actions button{font-size:11px;padding:7px 9px}
 .news-loading{grid-column:1/-1;background:#fff;border:1px solid #e2e9e3;border-radius:12px;padding:30px;text-align:center;color:#68796e}
 @media(max-width:650px){.breaking-inner{gap:8px}.breaking-label{font-size:11px;padding:6px 8px}.breaking-copy{font-size:12px}.breaking-more{font-size:11px}#newsList{grid-template-columns:1fr!important;gap:14px}#newsList .news-card>img{height:220px}#newsList .news-card>h3{font-size:19px}.news-area{padding-left:0;padding-right:0}}
+
+
+/* Premium editorial design direction — isolated design branch only */
+:root{
+  --editorial-ink:#14231d;
+  --editorial-deep:#10271f;
+  --editorial-green:#1c5a3c;
+  --editorial-gold:#c9a45b;
+  --editorial-paper:#f7f6f1;
+  --editorial-line:#e7e2d7;
+  --editorial-muted:#72776f;
+}
+html{scroll-behavior:smooth}
+body.home-page{
+  background:var(--editorial-paper);
+  color:var(--editorial-ink);
+  font-family:"Noto Sans Bengali","SolaimanLipi",sans-serif;
+}
+.home-page .container{width:min(1200px,calc(100% - 40px))}
+.home-page .topline{
+  background:#0d1d17;
+  color:#e8e4d9;
+  border-bottom:1px solid #ffffff18;
+}
+.home-page .topline-inner{min-height:34px;font-size:11px;letter-spacing:.02em}
+.home-page .topline a{color:#e6c77f;font-weight:700;text-decoration:none}
+.home-page .head{
+  background:#10271f;
+  color:#fff;
+  border-bottom:1px solid #ffffff18;
+}
+.home-page .masthead{min-height:112px;padding-block:18px}
+.home-page .logo{gap:14px;text-decoration:none}
+.home-page .mic-logo{
+  width:58px;height:58px;display:grid;place-items:center;
+  border:1px solid #c9a45b;border-radius:50%;
+  background:linear-gradient(145deg,#183d2d,#0b1c15);
+  font-size:29px;box-shadow:0 0 0 5px #c9a45b14;
+}
+.home-page .brand-copy strong{
+  color:#fff;font-size:clamp(23px,3vw,31px);font-weight:800;letter-spacing:-.035em;
+}
+.home-page .brand-copy small{color:#d5c9a8;font-size:12px;letter-spacing:.04em}
+.home-page .header-link{color:#f1eadb}
+.home-page .header-apply,.home-page .hero-cta{
+  background:var(--editorial-gold);color:#17251d;border-radius:3px;
+  font-weight:800;box-shadow:none;
+}
+.home-page .main-navigation{
+  position:sticky;top:0;z-index:20;background:#17392a;
+  border-top:1px solid #ffffff12;border-bottom:3px solid var(--editorial-gold);
+  box-shadow:0 5px 18px #0d1d1717;
+}
+.home-page .nav-scroll{min-height:48px;gap:0}
+.home-page .nav-scroll a{
+  color:#f5f2e9;padding:14px 13px;font-size:13px;font-weight:700;
+  border-right:1px solid #ffffff12;text-decoration:none;white-space:nowrap;
+}
+.home-page .nav-scroll a:hover,.home-page .nav-scroll a.active{
+  color:#f2d58f;background:#ffffff0d;
+}
+.home-page .breaking-strip{background:#eee9dd;border-bottom:1px solid #ddd4c2}
+.home-page .breaking-label{background:#9e2929;border-radius:2px}
+.home-page .breaking-copy{color:#27372e}
+.home-page .hero-wrap{padding:34px 0 24px;background:linear-gradient(180deg,#10271f 0,#173b2a 78%,var(--editorial-paper) 78%)}
+.home-page .hero-panel{
+  min-height:310px;border:1px solid #c9a45b55;border-radius:3px;
+  background:linear-gradient(110deg,#142d22 0%,#1b4933 65%,#10271f 100%);
+  box-shadow:0 18px 40px #0d1d1726;overflow:hidden;
+}
+.home-page .hero-copy{padding:clamp(28px,5vw,58px)}
+.home-page .eyebrow,.home-page .section-kicker{color:#c9a45b;letter-spacing:.12em;font-weight:800}
+.home-page .hero-copy h1{color:#fff;font-size:clamp(32px,5vw,56px);line-height:1.35;letter-spacing:-.035em}
+.home-page .hero-copy h1 em{color:#e5c77e;font-style:normal}
+.home-page .hero-copy p{max-width:570px;color:#e0e7df;line-height:1.9}
+.home-page .hero-art{opacity:.85}
+.home-page .art-ring{border-color:#c9a45b55}
+.home-page .art-monogram{color:#e2c47e;text-shadow:0 8px 35px #0008}
+.home-page .art-caption{color:#e2c47e;letter-spacing:.18em}
+.home-page .live-tv-section,.home-page .news-area{padding-top:34px;padding-bottom:28px}
+.home-page .live-tv-heading h2,.home-page .section-heading h2{
+  color:#142b20;font-size:clamp(25px,3vw,34px);font-weight:900;letter-spacing:-.03em;
+}
+.home-page .live-tv-heading{border-bottom:1px solid var(--editorial-line);padding-bottom:17px}
+.home-page .live-kicker{color:#9a762e;font-weight:800;letter-spacing:.1em}
+.home-page .live-tv-frame{border:1px solid #d8d0bf;border-radius:3px;background:#101b16;box-shadow:0 12px 28px #17271d18}
+.home-page .live-placeholder{color:#f7f2e8}
+.home-page .live-placeholder p{color:#d1d5ce}
+.home-page .live-tv-note{background:#eee9dd;border-left:3px solid var(--editorial-gold);border-radius:0}
+.home-page .section-heading{border-bottom:2px solid #183d2c;padding-bottom:14px;margin-bottom:20px}
+.home-page .refresh-button{background:#173b2a;color:#fff;border-radius:2px}
+.home-page #newsList{gap:20px}
+.home-page #newsList .news-card{
+  background:#fff;border:1px solid var(--editorial-line);border-radius:3px;
+  box-shadow:0 5px 18px #17271d0a;transition:transform .2s,box-shadow .2s;
+}
+.home-page #newsList .news-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #17271d16}
+.home-page #newsList .news-card .news-category{
+  color:#8b6827;background:#f4efe3;border-left-color:var(--editorial-gold);border-radius:2px;
+  letter-spacing:.04em;text-transform:none;
+}
+.home-page #newsList .news-card>h3 a{color:#172a20}
+.home-page #newsList .news-card>h3 a:hover{color:#8c6829}
+.home-page #newsList .news-card>p{color:#59635b;line-height:1.9}
+.home-page #newsList .news-card>.news-read-more{background:#173b2a;border-radius:2px}
+.home-page #newsList .news-card>.share-actions{background:#fbfaf7}
+.home-page .about-area{
+  background:#eae6da;border:1px solid #ded5c2;border-left:4px solid var(--editorial-gold);
+  border-radius:2px;padding:clamp(22px,4vw,38px);margin-top:26px;margin-bottom:38px;
+}
+.home-page .about-mark{color:#9a762e}
+.home-page .about-area h2{color:#173b2a}
+.home-page .about-area p{color:#59635b;line-height:2}
+.home-page .home-footer{background:#0d2018;color:#e7e5dc;border-top:3px solid var(--editorial-gold)}
+.home-page .home-footer a{color:#e3c77f}
+.home-page .footer-bottom{border-top:1px solid #ffffff20;color:#b8c1b8}
+@media(max-width:700px){
+ .home-page .container{width:min(100% - 24px,1200px)}
+ .home-page .masthead{min-height:90px;gap:12px}
+ .home-page .mic-logo{width:46px;height:46px;font-size:23px}
+ .home-page .brand-copy strong{font-size:19px}
+ .home-page .brand-copy small{font-size:10px}
+ .home-page .masthead-actions{gap:8px}
+ .home-page .header-apply{padding:9px 10px;font-size:11px}
+ .home-page .nav-scroll a{padding:12px 11px;font-size:12px}
+ .home-page .hero-wrap{padding-top:20px}
+ .home-page .hero-panel{min-height:260px}
+ .home-page .hero-art{opacity:.28;position:absolute;right:0;top:30px}
+ .home-page .hero-copy{position:relative;z-index:1;padding:28px 22px}
+ .home-page .hero-copy h1{font-size:32px}
+ .home-page .live-tv-section,.home-page .news-area{padding-top:24px}
+ .home-page .about-area{margin-inline:12px}
+}
