@@ -15,10 +15,10 @@ This branch is stacked on `reader-site/independent-public-reader-2026-12-05` (th
 - The root SEO article route `/news/:id` also renders the selected language and retains Bengali server-rendered SEO content.
 - Representative application, representative login/dashboard, admin login/dashboard, password reset, and public representative profile pages have a shared persistent language toggle and a broad Bengali-English UI dictionary.
 - Representative news form collects Bengali and English headline/body.
-- Representative API validates, stores and duplicate-checks both language versions.
+- Representative and admin APIs validate and store both language versions, check exact and near-duplicate stories in both languages, and retain the database-level duplicate trigger for concurrent submissions.
 - Admin publishing form collects both versions; the admin publishing API validates and stores them together.
 - Admin review and representative submission lists show both language versions.
-- Additive SQL migration: `supabase/migrations/20261205_add_english_news_fields.sql`.
+- Additive SQL migration: `supabase/migrations/20261205_add_english_news_fields.sql`; it adds nullable English columns and updates the database duplicate trigger to check both languages.
 - Public read paths retry the legacy query if the English columns do not yet exist, preserving Bengali reading before migration.
 
 ## Verification completed
