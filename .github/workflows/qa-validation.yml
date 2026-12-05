@@ -38,3 +38,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy . --project-name=sotter-sondhane-news --branch=release-candidate-2026-12-05
+      - name: Smoke test deployed preview pages
+        run: |
+          set -e
+          base="https://release-candidate-2026-12-05.sotter-sondhane-news.pages.dev"
+          for page in / /reporter.html /reporter-dashboard.html /admin.html /login.html /news.html; do
+            code="$(curl -sS -o /dev/null -w "%{http_code}" "$base$page")"
+            echo "$page -> HTTP $code"
+            test "$code" = "200"
+          done
