@@ -94,6 +94,7 @@
     const button=document.querySelector(".portal-language-toggle");
     if(button){button.textContent=language==="bn"?"English":"বাংলা";button.setAttribute("aria-label",language==="bn"?"Switch to English":"বাংলায় পরিবর্তন করুন");}
     document.title=translate(document.title,language);
+    document.dispatchEvent(new CustomEvent("portal-language-change",{detail:{language}}));
   }
   function mountToggle() {
     if(document.querySelector(".portal-language-toggle"))return;
