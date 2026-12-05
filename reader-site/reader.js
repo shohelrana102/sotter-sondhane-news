@@ -1,68 +1,23 @@
 (() => {
-  const cfg = window.READER_CONFIG || {};
-  const ready = cfg.SUPABASE_URL?.startsWith("https://") && cfg.SUPABASE_ANON_KEY?.length > 30;
-  const db = ready && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
-  const list = document.getElementById("newsList");
-  const ticker = document.getElementById("ticker");
-  const year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
-  let allNews = [];
-  let selectedCategory = "";
-
-  const copy={bn:{strapline:"জনগণের কণ্ঠস্বর • সত্যের পক্ষে নির্ভীক",latestNews:"সর্বশেষ সংবাদ",kicker:"● নির্ভরযোগ্য সংবাদ, নির্ভীক কণ্ঠ",heroTitle:"সত্যের সন্ধানে,<br><em>জনতার পাশে সর্বদা।</em>",heroText:"দেশ, সমাজ ও মানুষের কথা—সত্য ও বস্তুনিষ্ঠতার সঙ্গে তুলে ধরাই আমাদের অঙ্গীকার।",readLatest:"সর্বশেষ সংবাদ পড়ুন",liveLabel:"সরাসরি সম্প্রচার",liveText:"সত্যের সন্ধানে সব সময়-এর সরাসরি সংবাদ সম্প্রচার",livePlaceholder:"সরাসরি সংবাদ সম্প্রচার",livePending:"প্রকৃত সম্প্রচার সংযোগ যুক্ত হলে এখানে লাইভ ভিডিও দেখা যাবে।",stayUpdated:"আপডেট থাকুন",latestHeading:"সর্বশেষ সংবাদ",refresh:"রিফ্রেশ",all:"সব সংবাদ",more:"বিস্তারিত পড়ুন →",empty:"এখনো কোনো সংবাদ প্রকাশিত হয়নি।",author:"সাংবাদিক: ",dateLocale:"bn-BD"},en:{strapline:"The voice of the people • Fearless for truth",latestNews:"Latest News",kicker:"● Reliable journalism, fearless voices",heroTitle:"Seeking the Truth,<br><em>Always With the People.</em>",heroText:"Our commitment is to report the stories of people and society with accuracy, fairness and courage.",readLatest:"Read Latest News",liveLabel:"Live broadcast",liveText:"Live news broadcast from Sotter Sondhane Shob Somoy",livePlaceholder:"Live news broadcast",livePending:"The live video will appear here once a verified broadcast stream is connected.",stayUpdated:"Stay informed",latestHeading:"Latest News",refresh:"Refresh",all:"All news",more:"Read full story →",empty:"No news has been published yet.",author:"By: ",dateLocale:"en-GB"}};
-  let language="bn";
-  function applyLanguage(){const t=copy[language];document.documentElement.lang=language;document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(t[key])el.innerHTML=t[key];});document.querySelectorAll("[data-label-bn]").forEach(el=>{el.textContent=language==="bn"?el.dataset.labelBn:el.dataset.labelEn;});const toggle=document.getElementById("languageToggle");if(toggle)toggle.textContent=language==="bn"?"English":"বাংলা";document.querySelectorAll(".filter[data-category='']").forEach(el=>el.textContent=t.all);render();}
-  document.getElementById("languageToggle")?.addEventListener("click",()=>{language=language==="bn"?"en":"bn";applyLanguage();});
-
-
-  function formatDate(value) {
-    try { return new Date(value).toLocaleString(language==="bn"?"bn-BD":"en-GB", {dateStyle:"medium",timeStyle:"short"}); }
-    catch { return ""; }
-  }
-  function render() {
-    if (!list) return;
-    const items = selectedCategory ? allNews.filter(n => n.category === selectedCategory) : allNews;
-    list.replaceChildren();
-    if (!items.length) {
-      const empty = document.createElement("div"); empty.className = "empty";
-      empty.textContent = allNews.length ? (language==="bn"?"এই বিভাগে এখনো কোনো সংবাদ নেই।":"No stories in this section yet.") : copy[language].empty;
-      list.append(empty); return;
-    }
-    for (const n of items) {
-      const card = document.createElement("article"); card.className = "news-card";
-      if (n.image_url) {
-        const img = document.createElement("img"); img.src = n.image_url; img.alt = n.title || "সংবাদের ছবি"; img.loading = "lazy";
-        img.onerror = () => img.remove(); card.append(img);
-      }
-      const inner = document.createElement("div"); inner.className = "news-card-in";
-      if (n.category) { const cat = document.createElement("span"); cat.className = "category"; cat.textContent = n.category; inner.append(cat); }
-      const h = document.createElement("h3"), a = document.createElement("a");
-      a.href = "article.html?id=" + encodeURIComponent(n.id); a.textContent = n.title || "শিরোনাম নেই"; h.append(a); inner.append(h);
-      const p = document.createElement("p"); const body = String(n.body || ""); p.textContent = body.length > 190 ? body.slice(0,190) + "…" : body; inner.append(p);
-      const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = (language==="bn"?"সাংবাদিক: ":"By: ") + (n.author || (language==="bn"?"নাম উল্লেখ নেই":"Not specified")) + " • " + formatDate(n.created_at); inner.append(meta);
-      const read = document.createElement("a"); read.className = "read"; read.href = a.href; read.textContent = copy[language].more; inner.append(read);
-      card.append(inner); list.append(card);
-    }
-  }
-  async function load() {
-    if (!db) { list.textContent = "সংবাদ সংযোগ প্রস্তুত নয়।"; return; }
-    list.textContent = "সংবাদ লোড হচ্ছে…";
-    const {data,error} = await db.from("news").select("id,title,body,author,image_url,category,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(60);
-    if (error) { list.textContent = "এই মুহূর্তে সংবাদ লোড করা যাচ্ছে না।"; return; }
-    allNews = data || [];
-    if (ticker && allNews[0]?.title) ticker.textContent = allNews[0].title;
-    render();
-  }
-  document.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => {
-    selectedCategory = button.dataset.category || "";
-    document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", (b.dataset.category || "") === selectedCategory));
-    render();
-  }));
-  document.querySelectorAll(".nav a[data-category]").forEach(a => a.addEventListener("click", () => {
-    selectedCategory = a.dataset.category || "";
-    document.querySelectorAll(".filter").forEach(b => b.classList.toggle("active", (b.dataset.category || "") === selectedCategory));
-    render();
-  }));
-  document.getElementById("refresh")?.addEventListener("click", load);
-  load();
+const cfg=window.READER_CONFIG||{};
+const db=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const $=id=>document.getElementById(id);
+const i18n={
+bn:{dateLine:"আজকের সংবাদ • বাংলাদেশ ও বিশ্ব",tagline:"সত্য প্রকাশে নির্ভীক, জনতার পাশে সর্বদা",mastNote:"সত্য • সাহস • জনতা",breaking:"ব্রেকিং নিউজ",ticker:"সর্বশেষ সংবাদ জানতে আমাদের সঙ্গে থাকুন",leadKicker:"আজকের প্রধান সংবাদ",topStories:"আলোচিত সংবাদ",editorPromise:"সম্পাদকের অঙ্গীকার",editorText:"যাচাই করা তথ্য, বস্তুনিষ্ঠ সংবাদ এবং মানুষের কথা—সবার আগে।",liveNow:"সরাসরি সম্প্রচার",liveDescription:"দেশ ও বিশ্বের গুরুত্বপূর্ণ সংবাদ সরাসরি দেখুন।",liveNote:"সম্প্রচার সংযোগ প্রস্তুত হলে এখানে সরাসরি দেখা যাবে",livePlaceholder:"সত্যের সন্ধানে Live TV",livePending:"লাইভ সম্প্রচারের ভিডিও সংযোগ এখনো যুক্ত করা হয়নি",latestEyebrow:"সর্বশেষ আপডেট",latestTitle:"সর্বশেষ সংবাদ",refresh:"রিফ্রেশ",worldEyebrow:"বাংলাদেশ থেকে বিশ্বমঞ্চে",worldTitle:"সত্যের সংবাদ, সীমানার বাইরে",worldText:"বাংলাদেশ, প্রবাস এবং বিশ্বের নানা প্রান্তের গুরুত্বপূর্ণ খবর এক জায়গায়।",footerTag:"সত্য প্রকাশে নির্ভীক, জনতার পাশে সর্বদা",rights:"সর্বস্বত্ব সংরক্ষিত।",read:"বিস্তারিত পড়ুন →",noNews:"এখনো কোনো সংবাদ প্রকাশিত হয়নি।",noCategory:"এই বিভাগে এখনো কোনো সংবাদ নেই।",by:"প্রতিবেদনে: ",unknown:"নাম উল্লেখ নেই",all:"সব সংবাদ",noDb:"সংবাদ সংযোগ প্রস্তুত নয়।"},
+en:{dateLine:"TODAY'S NEWS • BANGLADESH & THE WORLD",tagline:"Fearless in truth, always beside the people",mastNote:"TRUTH • COURAGE • PEOPLE",breaking:"BREAKING",ticker:"Stay with us for the latest updates",leadKicker:"TOP STORY",topStories:"MOST READ",editorPromise:"OUR EDITORIAL PROMISE",editorText:"Verified information, fair reporting and people's voices come first.",liveNow:"LIVE BROADCAST",liveDescription:"Watch important news from Bangladesh and around the world.",liveNote:"Live video will appear here when the broadcast is connected",livePlaceholder:"Sotter Sondhane Live TV",livePending:"A live stream has not been connected yet",latestEyebrow:"LATEST UPDATES",latestTitle:"LATEST NEWS",refresh:"Refresh",worldEyebrow:"FROM BANGLADESH TO THE WORLD",worldTitle:"Truthful journalism beyond borders",worldText:"Important stories from Bangladesh, expatriate communities and around the world.",footerTag:"Fearless in truth, always beside the people",rights:"All rights reserved.",read:"Read full story →",noNews:"No news has been published yet.",noCategory:"No stories in this category yet.",by:"Reported by: ",unknown:"Not specified",all:"All news",noDb:"News connection is not configured."}
+};
+let language="bn",allNews=[],category="";
+const t=()=>i18n[language];
+function setLanguage(){document.documentElement.lang=language;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(t()[k])el.textContent=t()[k]});document.querySelectorAll("[data-bn]").forEach(el=>el.textContent=language==="bn"?el.dataset.bn:el.dataset.en);document.querySelectorAll(".chip").forEach(el=>{if(el.dataset.category==="")el.textContent=t().all;else el.textContent=language==="bn"?el.dataset.bn:el.dataset.en});$("languageToggle").textContent=language==="bn"?"ENGLISH":"বাংলা";render();}
+$("languageToggle")?.addEventListener("click",()=>{language=language==="bn"?"en":"bn";setLanguage()});
+$("year").textContent=new Date().getFullYear();
+const dateLocale=()=>language==="bn"?"bn-BD":"en-GB";
+const date=v=>{try{return new Date(v).toLocaleDateString(dateLocale(),{day:"numeric",month:"short",year:"numeric"})}catch{return ""}};
+const excerpt=s=>{s=String(s||"");return s.length>180?s.slice(0,180)+"…":s};
+function storyUrl(n){return "article.html?id="+encodeURIComponent(n.id)}
+function makeLead(n){const box=document.createElement("article");box.className="lead-card";if(n.image_url){const img=document.createElement("img");img.className="lead-image";img.src=n.image_url;img.alt=n.title||"News photograph";box.append(img)}const copy=document.createElement("div");copy.className="lead-copy";const tag=document.createElement("span");tag.className="tag";tag.textContent=n.category||"সর্বশেষ";const h=document.createElement("h1");const a=document.createElement("a");a.href=storyUrl(n);a.textContent=n.title||"শিরোনাম";a.style.cssText="color:inherit;text-decoration:none";h.append(a);const p=document.createElement("p");p.textContent=excerpt(n.body);const meta=document.createElement("small");meta.className="story-meta";meta.textContent=date(n.created_at);const read=document.createElement("a");read.className="read-link";read.href=storyUrl(n);read.textContent=t().read;copy.append(tag,h,p,meta,read);box.append(copy);return box}
+function render(){const lead=$("leadStory"),side=$("sideStories"),list=$("newsList");if(!lead||!side||!list)return;lead.replaceChildren();side.replaceChildren();list.replaceChildren();if(!allNews.length){lead.innerHTML='<div class="lead-fallback"><div><h1>'+t().noNews+'</h1><p>'+t().editorText+'</p></div></div>';list.innerHTML='<div class="empty">'+t().noNews+'</div>';return}lead.append(makeLead(allNews[0]));for(const n of allNews.slice(1,5)){const row=document.createElement("article");row.className="side-story";if(n.image_url){const img=document.createElement("img");img.src=n.image_url;img.alt=n.title||"";row.append(img)}const wrap=document.createElement("div");const a=document.createElement("a");a.href=storyUrl(n);a.textContent=n.title||"শিরোনাম";const d=document.createElement("small");d.textContent=(n.category||"")+ " • "+date(n.created_at);wrap.append(a,d);row.append(wrap);side.append(row)}const filtered=category?allNews.filter(n=>n.category===category):allNews;for(const n of filtered){const card=document.createElement("article");card.className="story-card";if(n.image_url){const img=document.createElement("img");img.src=n.image_url;img.alt=n.title||"";img.loading="lazy";card.append(img)}const body=document.createElement("div");body.className="story-card-body";const tag=document.createElement("span");tag.className="tag";tag.textContent=n.category||"সংবাদ";const h=document.createElement("h3");const a=document.createElement("a");a.href=storyUrl(n);a.textContent=n.title||"শিরোনাম";h.append(a);const p=document.createElement("p");p.textContent=excerpt(n.body);const meta=document.createElement("small");meta.textContent=t().by+(n.author||t().unknown)+" • "+date(n.created_at);body.append(tag,h,p,meta);card.append(body);list.append(card)}if(!filtered.length)list.innerHTML='<div class="empty">'+t().noCategory+'</div>'}
+async function load(){if(!db){$("leadStory").textContent=t().noDb;$("newsList").textContent=t().noDb;return}$("newsList").textContent="…";const {data,error}=await db.from("news").select("id,title,body,author,image_url,category,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(60);if(error){$("leadStory").textContent="সংবাদ লোড করা যাচ্ছে না।";$("newsList").textContent="সংবাদ লোড করা যাচ্ছে না।";return}allNews=data||[];if(allNews[0]?.title)$("ticker").textContent=allNews[0].title;render()}
+document.querySelectorAll("[data-category]").forEach(el=>el.addEventListener("click",()=>{category=el.dataset.category||"";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",(x.dataset.category||"")===category));render()}));
+$("refresh")?.addEventListener("click",load);load();
 })();
