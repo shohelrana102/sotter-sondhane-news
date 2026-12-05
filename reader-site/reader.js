@@ -139,11 +139,17 @@
   async function load() {
     if (!db) { list.textContent = copy[language].notReady; return; }
     list.textContent = copy[language].loading;
-    const {data,error} = await db.from("news")
+    let result = await db.from("news")
       .select("id,title,body,title_en,body_en,author,image_url,category,created_at")
       .eq("status","approved").order("created_at",{ascending:false}).limit(60);
-    if (error) { list.textContent = copy[language].unavailable; return; }
-    allNews = data || [];
+    // Before the additive SQL migration is applied, keep the existing Bengali reader working.
+    if (result.error) {
+      result = await db.from("news")
+        .select("id,title,body,author,image_url,category,created_at")
+        .eq("status","approved").order("created_at",{ascending:false}).limit(60);
+    }
+    if (result.error) { list.textContent = copy[language].unavailable; return; }
+    allNews = result.data || [];
     if (ticker) {
       const first = allNews[0];
       ticker.textContent = first ? (language === "en"
