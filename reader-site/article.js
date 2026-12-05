@@ -7,12 +7,13 @@
   let language="bn", story=null;
   try { language=localStorage.getItem("portal-language")==="en"?"en":"bn"; } catch {}
   const text={
-    bn:{loading:"সংবাদ লোড হচ্ছে…",notFound:"সংবাদটি খুঁজে পাওয়া যায়নি বা প্রকাশিত নয়।",back:"← সব সংবাদ",author:"সাংবাদিক: ",noAuthor:"নাম উল্লেখ নেই",noTitle:"শিরোনাম নেই",missing:"এই সংবাদের ইংরেজি সংস্করণ এখনো প্রকাশ করা হয়নি।",comments:"পাঠকদের মন্তব্যের ব্যবস্থা নিরাপদভাবে যুক্ত করার কাজ চলছে। মন্তব্য প্রকাশের আগে সম্পাদকের অনুমোদন থাকবে।",image:"সংবাদের ছবি",video:"সংবাদের ভিডিও"},
-    en:{loading:"Loading story…",notFound:"This story could not be found or has not been published.",back:"← All news",author:"By: ",noAuthor:"Not specified",noTitle:"Untitled",missing:"The English version of this story has not been published yet.",comments:"Reader comments will be introduced after moderation and anti-spam controls are ready.",image:"News image",video:"News video"}
+    bn:{strapline:"জনগণের কণ্ঠস্বর • সত্যের পক্ষে নির্ভীক",brandTagline:"সত্য প্রকাশে নির্ভীক, জনতার পাশে সর্বদা",copyright:"সর্বস্বত্ব সংরক্ষিত।",loading:"সংবাদ লোড হচ্ছে…",notFound:"সংবাদটি খুঁজে পাওয়া যায়নি বা প্রকাশিত নয়।",back:"← সব সংবাদ",author:"সাংবাদিক: ",noAuthor:"নাম উল্লেখ নেই",noTitle:"শিরোনাম নেই",missing:"এই সংবাদের ইংরেজি সংস্করণ এখনো প্রকাশ করা হয়নি।",comments:"পাঠকদের মন্তব্যের ব্যবস্থা নিরাপদভাবে যুক্ত করার কাজ চলছে। মন্তব্য প্রকাশের আগে সম্পাদকের অনুমোদন থাকবে।",image:"সংবাদের ছবি",video:"সংবাদের ভিডিও"},
+    en:{strapline:"The voice of the people • Fearless for truth",brandTagline:"Fearless in truth, always with the people",copyright:"All rights reserved.",loading:"Loading story…",notFound:"This story could not be found or has not been published.",back:"← All news",author:"By: ",noAuthor:"Not specified",noTitle:"Untitled",missing:"The English version of this story has not been published yet.",comments:"Reader comments will be introduced after moderation and anti-spam controls are ready.",image:"News image",video:"News video"}
   };
   const node=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined&&value!==null)e.textContent=value;if(cls)e.className=cls;return e;};
   function applyLanguage(){
     document.documentElement.lang=language;
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(text[language][key]!==undefined)el.textContent=text[language][key];});
     const toggle=document.getElementById("languageToggle");
     if(toggle){toggle.textContent=language==="bn"?"English":"বাংলা";toggle.setAttribute("aria-label",language==="bn"?"Switch to English":"বাংলায় পরিবর্তন করুন");}
     try{localStorage.setItem("portal-language",language);}catch{}
