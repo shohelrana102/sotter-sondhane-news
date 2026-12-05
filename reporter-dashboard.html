@@ -133,4 +133,5 @@ document.querySelector("#newsForm").addEventListener("submit",async e=>{
  catch(err){newsMessage.textContent=err.message;newsMessage.style.color=err.message.includes("কপি নিউজ")?"#c40000":"";}finally{b.disabled=false;}
 });
 (async()=>{if(!db){loginMessage.textContent="Supabase সেটিংস পাওয়া যায়নি।";return;}const {data}=await db.auth.getSession();if(data.session)await loadPortal();})();
-</script></body></html>
+</script><script src="portal-language.js"></script>
+</body></html>
