@@ -39,6 +39,8 @@ export async function onRequest({ request, env }) {
     const input = await request.json();
     const title = typeof input.title === "string" ? input.title.trim() : "";
     const body = typeof input.body === "string" ? input.body.trim() : "";
+    const title_en = typeof input.title_en === "string" ? input.title_en.trim() : "";
+    const body_en = typeof input.body_en === "string" ? input.body_en.trim() : "";
     const author = typeof input.author === "string" ? input.author.trim() : "";
     const phone = typeof input.phone === "string" ? input.phone.trim().slice(0, 30) : "";
     let image_url = typeof input.image_url === "string" ? input.image_url.trim().slice(0, 500) : "";
@@ -49,8 +51,8 @@ export async function onRequest({ request, env }) {
     const video_url = typeof input.video_url === "string" ? input.video_url.trim().slice(0, 500) : "";
 
     if (!category) return reply({ error: "নিউজের ক্যাটাগরি নির্বাচন করুন।" }, 400);
-    if (title.length < 5 || title.length > 180 || body.length < 20 || body.length > 12000 || author.length < 2 || author.length > 80) {
-      return reply({ error: "শিরোনাম ৫–১৮০ অক্ষর, বিস্তারিত ২০–১২০০০ অক্ষর এবং প্রতিনিধির নাম ২–৮০ অক্ষরের মধ্যে দিন।" }, 400);
+    if (title.length < 5 || title.length > 180 || body.length < 20 || body.length > 12000 || title_en.length < 5 || title_en.length > 180 || body_en.length < 20 || body_en.length > 12000 || author.length < 2 || author.length > 80) {
+      return reply({ error: "বাংলা ও ইংরেজি—দুই ভাষার শিরোনাম (৫–১৮০), বিস্তারিত (২০–১২০০০) এবং প্রতিনিধির নাম ২–৮০ অক্ষরের মধ্যে দিন।" }, 400);
     }
     if (!image_url && !imageBase64) return reply({ error: "সংবাদ প্রকাশের জন্য ছবি আপলোড করুন অথবা ছবির https:// লিংক দিন।" }, 400);
     if (image_url && !/^https:\/\//i.test(image_url)) return reply({ error: "ছবির লিংক https:// দিয়ে শুরু হতে হবে।" }, 400);
@@ -120,7 +122,7 @@ export async function onRequest({ request, env }) {
         "Content-Type": "application/json",
         Prefer: "return=representation"
       },
-      body: JSON.stringify({ title, body, author, phone, image_url, video_url, category, status: "approved" })
+      body: JSON.stringify({ title, body, title_en, body_en, author, phone, image_url, video_url, category, status: "approved" })
     });
     if (!insertRes.ok) {
       const detail = await insertRes.text();
