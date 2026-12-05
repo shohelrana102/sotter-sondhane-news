@@ -28,5 +28,5 @@ async function load(){
  if(result.error||!result.data){root.textContent=lang()==="en"?"This story was not found or is not published.":"সংবাদটি পাওয়া যায়নি বা প্রকাশিত নয়।";return;}
  story=result.data;render();
 }
-document.addEventListener("portal-language-change",render);
+document.addEventListener("portal-language-change",()=>{if(story)render();else load();});
 load();
