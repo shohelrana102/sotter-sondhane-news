@@ -185,6 +185,7 @@ async function loadNews() {
   for (const n of data) {
     const card = document.createElement("article");
     card.className = "news-card";
+    card.setAttribute("data-language-skip", "");
     card.id = "news-" + n.id;
 
     if (n.category) {
