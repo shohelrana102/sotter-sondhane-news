@@ -10,8 +10,10 @@
   let allNews = [];
   let selectedCategory = "";
   const categories = {
-    "জাতীয়": "National", "সারাদেশ": "Across Bangladesh", "আন্তর্জাতিক": "World",
-    "রাজনীতি": "Politics", "অর্থনীতি": "Economy", "খেলাধুলা": "Sports",
+    "জাতীয়": "National", "সারাদেশ": "Across Bangladesh", "সারাদেশে": "Across Bangladesh",
+    "আন্তর্জাতিক": "World", "আন্তর্জাতিক খবর": "World News",
+    "রাজনীতি": "Politics", "রাজনৈতিক খবর": "Politics", "অর্থনীতি": "Economy",
+    "খেলাধুলা": "Sports", "খেলাধুলার খবর": "Sports",
     "সড়ক দুর্ঘটনা": "Road Accidents", "আত্মহত্যা": "Suicide", "জনদুর্ভোগ": "Public Hardship",
     "গল্প": "Stories", "কবিতা": "Poetry", "আইন-কানুন": "Law", "সোশ্যাল মিডিয়া": "Social Media"
   };
