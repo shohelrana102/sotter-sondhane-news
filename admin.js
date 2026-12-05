@@ -582,8 +582,12 @@ async function loadAdmin() {
       }
     }
 
+    const enHeading = document.createElement("h4");
+    enHeading.textContent = "English: " + (n.title_en || "Not provided");
     const p = document.createElement("p");
     p.textContent = n.body || "";
+    const enBody = document.createElement("p");
+    enBody.textContent = "English: " + (n.body_en || "Not provided");
 
     const meta = document.createElement("small");
     meta.textContent =
@@ -627,7 +631,7 @@ async function loadAdmin() {
     };
 
     actions.appendChild(del);
-    card.append(h, p, meta, actions);
+    card.append(h, enHeading, p, enBody, meta, actions);
     box.appendChild(card);
   }
 }
