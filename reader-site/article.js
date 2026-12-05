@@ -13,6 +13,7 @@
   const node=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined&&value!==null)e.textContent=value;if(cls)e.className=cls;return e;};
   function applyLanguage(){
     document.documentElement.lang=language;
+    document.title=language==="bn"?"সংবাদ | সত্যের সন্ধানে সব সময়":"News | Sotter Sondhane Shob Somoy";
     document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(text[language][key]!==undefined)el.textContent=text[language][key];});
     const toggle=document.getElementById("languageToggle");
     if(toggle){toggle.textContent=language==="bn"?"English":"বাংলা";toggle.setAttribute("aria-label",language==="bn"?"Switch to English":"বাংলায় পরিবর্তন করুন");}
