@@ -1,7 +1,7 @@
 const cfg=window.PORTAL_CONFIG||{};
 const ready=cfg.SUPABASE_URL?.startsWith("https://")&&cfg.SUPABASE_ANON_KEY?.length>30;
 const db=ready&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
-const root=document.querySelector("#article"),id=new URLSearchParams(location.search).get("id");
+const root=document.querySelector("#article"),id=new URLSearchParams(location.search).get("id");root?.setAttribute("data-language-skip","");
 const categoryEnglish={"খেলাধুলার খবর":"Sports","রাজনৈতিক খবর":"Politics","আন্তর্জাতিক খবর":"International","সড়ক দুর্ঘটনা":"Road Accident","আত্মহত্যা":"Suicide","জনদুর্ভোগ":"Public Hardship","সারাদেশে":"Across the Country","গল্প":"Story","কবিতা":"Poetry","আইন-কানুন":"Law","সোশ্যাল মিডিয়া":"Social Media","অর্থনীতি":"Economy"};
 let story=null;
 function lang(){return window.PortalLanguage?.get()||"bn";}
