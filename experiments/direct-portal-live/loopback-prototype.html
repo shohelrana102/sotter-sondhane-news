@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>সত্যের সন্ধানে সব সময় — সরাসরি লাইভ পরীক্ষামূলক প্রোটোটাইপ</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101820;--panel:#182631;--line:#304653;--text:#eef6f8;--muted:#a9bdc6;--accent:#25b88a;--warn:#ffd27a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,"Noto Sans Bengali",sans-serif}
+    main{max-width:960px;margin:auto;padding:22px}h1{font-size:clamp(23px,4vw,34px);line-height:1.25;margin:0 0 8px}
+    p{margin:8px 0;color:var(--muted)}.notice{border:1px solid #826b35;background:#302916;color:#ffe6ad;padding:14px;border-radius:12px;margin:18px 0}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+    .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    video{width:100%;aspect-ratio:16/9;background:#05090c;border-radius:10px;display:block}
+    .label{font-weight:700;margin:0 0 8px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    button{border:0;border-radius:9px;padding:11px 16px;font:inherit;font-weight:700;background:var(--accent);color:#06251b;cursor:pointer}
+    button.secondary{background:#344b59;color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+    #status{white-space:pre-wrap;color:#d5e7ed}.small{font-size:13px}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:3px 9px;color:var(--muted);font-size:12px}
+    ul{color:var(--muted);padding-left:22px}code{color:#b9f4df}
+  </style>
+</head>
+<body>
+<main>
+  <span class="tag">EXPERIMENTAL • NOT FOR PRODUCTION</span>
+  <h1>সরাসরি পোর্টাল লাইভ — ক্যামেরা ও ভিডিও সংযোগ পরীক্ষা</h1>
+  <p>উদ্দেশ্য: প্রতিনিধির ব্রাউজার থেকে ক্যামেরা/মাইক্রোফোন নেওয়া এবং একই ব্রাউজারে WebRTC peer connection দিয়ে ভিডিও পাঠানো-দেখার প্রাথমিক পরীক্ষা।</p>
+
+  <div class="notice">
+    <strong>গুরুত্বপূর্ণ সীমাবদ্ধতা:</strong> এটি কেবল একই ডিভাইস/ব্রাউজারের লোকাল পরীক্ষা। এখানে কোনো ভিডিও ইন্টারনেটে সম্প্রচার হয় না, অন্য দর্শক দেখতে পান না, Facebook বা YouTube-এ পাঠানো হয় না এবং কোনো সার্ভার/অ্যাকাউন্ট/অ্যাডমিন অনুমতি যাচাই হয় না। কোনো বাস্তব প্রতিনিধি বা দর্শকের তথ্য সংগ্রহ করা হয় না।
+  </div>
+
+  <section class="panel">
+    <div class="label">১. প্রতিনিধির ক্যামেরা</div>
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="actions">
+      <button id="startCamera">ক্যামেরা চালু করুন</button>
+      <button id="stopAll" class="secondary" disabled>ক্যামেরা ও পরীক্ষা বন্ধ করুন</button>
+    </div>
+    <p class="small">ক্যামেরা ব্যবহারের জন্য HTTPS বা localhost এবং আপনার ব্রাউজারের অনুমতি প্রয়োজন।</p>
+  </section>
+
+  <section class="panel">
+    <div class="label">২. দর্শকের পরীক্ষামূলক প্লেয়ার (একই ডিভাইসে)</div>
+    <div class="videos">
+      <div><p class="small">প্রেরকের ক্যামেরা</p><video id="senderPreview" autoplay playsinline muted></video></div>
+      <div><p class="small">লোকাল WebRTC থেকে পাওয়া দর্শক ভিডিও</p><video id="viewerPreview" autoplay playsinline muted></video></div>
+    </div>
+    <div class="actions">
+      <button id="testPlayback" disabled>লোকাল লাইভ সংযোগ পরীক্ষা করুন</button>
+    </div>
+    <p class="small">এই পরীক্ষা ক্যামেরা থেকে ভিডিও encode/decode ও browser playback যাচাই করে; দূরের দর্শকের কাছে পাঠানো যাচাই করে না।</p>
+  </section>
+
+  <section class="panel">
+    <div class="label">পরীক্ষার অবস্থা</div>
+    <p id="status" role="status" aria-live="polite">প্রস্তুত। প্রথমে “ক্যামেরা চালু করুন” চাপুন।</p>
+  </section>
+
+  <section class="panel">
+    <div class="label">পরবর্তী বাস্তব সংস্করণে যা লাগবে</div>
+    <ul>
+      <li>প্রতিনিধির লগইন ও server-side live permission যাচাই।</li>
+      <li>LiveKit বা সমমানের SFU/মিডিয়া সার্ভার, নিরাপদ স্বল্পমেয়াদি room token এবং একাধিক দর্শকের সংযোগ।</li>
+      <li>অ্যাডমিনের live stop/moderation, audit log এবং একাধিক প্রতিনিধির আলাদা session।</li>
+      <li>Facebook/YouTube-এ একসঙ্গে পাঠানোর জন্য অনুমোদিত server-side encoder/egress ব্যবস্থা ও প্রতিটি প্ল্যাটফর্মের যোগ্যতা যাচাই।</li>
+      <li>বিনামূল্যের ব্যবহারসীমা, ডেটা ট্রান্সফার ও দর্শকসংখ্যা পর্যবেক্ষণ; সীমা শেষ হলে কোনো paid upgrade স্বয়ংক্রিয়ভাবে নয়।</li>
+    </ul>
+  </section>
+</main>
+<script>
+(() => {
+  const cameraVideo = document.getElementById("cameraVideo");
+  const senderPreview = document.getElementById("senderPreview");
+  const viewerPreview = document.getElementById("viewerPreview");
+  const startButton = document.getElementById("startCamera");
+  const testButton = document.getElementById("testPlayback");
+  const stopButton = document.getElementById("stopAll");
+  const status = document.getElementById("status");
+  let mediaStream = null;
+  let senderPeer = null;
+  let viewerPeer = null;
+
+  function report(message) {
+    status.textContent = message;
+  }
+
+  function waitForIceGathering(peer) {
+    if (peer.iceGatheringState === "complete") return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        peer.removeEventListener("icegatheringstatechange", onChange);
+        reject(new Error("ICE gathering timed out"));
+      }, 12000);
+      function onChange() {
+        if (peer.iceGatheringState === "complete") {
+          clearTimeout(timeout);
+          peer.removeEventListener("icegatheringstatechange", onChange);
+          resolve();
+        }
+      }
+      peer.addEventListener("icegatheringstatechange", onChange);
+    });
+  }
+
+  async function stopEverything() {
+    if (senderPeer) senderPeer.close();
+    if (viewerPeer) viewerPeer.close();
+    senderPeer = null;
+    viewerPeer = null;
+    if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+    mediaStream = null;
+    cameraVideo.srcObject = null;
+    senderPreview.srcObject = null;
+    viewerPreview.srcObject = null;
+    startButton.disabled = false;
+    testButton.disabled = true;
+    stopButton.disabled = true;
+    report("ক্যামেরা ও লোকাল WebRTC পরীক্ষা বন্ধ হয়েছে।");
+  }
+
+  startButton.addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      report("এই ব্রাউজার/ঠিকানায় ক্যামেরা API নেই। HTTPS বা localhost থেকে খুলে আবার চেষ্টা করুন।");
+      return;
+    }
+    startButton.disabled = true;
+    report("ক্যামেরার অনুমতির অপেক্ষায়…");
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+      cameraVideo.srcObject = mediaStream;
+      senderPreview.srcObject = mediaStream;
+      await cameraVideo.play();
+      testButton.disabled = false;
+      stopButton.disabled = false;
+      report("PASS: ক্যামেরা ও মাইক্রোফোনের stream পাওয়া গেছে। এবার লোকাল সংযোগ পরীক্ষা করুন।");
+    } catch (error) {
+      startButton.disabled = false;
+      report("ক্যামেরা চালু হয়নি: " + (error && error.message ? error.message : String(error)) +
+        "\nব্রাউজারের camera/microphone permission এবং HTTPS ঠিকানা পরীক্ষা করুন।");
+    }
+  });
+
+  testButton.addEventListener("click", async () => {
+    if (!mediaStream) {
+      report("আগে ক্যামেরা চালু করুন।");
+      return;
+    }
+    testButton.disabled = true;
+    report("লোকাল WebRTC সংযোগ তৈরি হচ্ছে…");
+    try {
+      senderPeer = new RTCPeerConnection({ iceServers: [] });
+      viewerPeer = new RTCPeerConnection({ iceServers: [] });
+
+      viewerPeer.addEventListener("track", async event => {
+        const [remoteStream] = event.streams;
+        if (remoteStream) {
+          viewerPreview.srcObject = remoteStream;
+          try { await viewerPreview.play(); } catch (_) {}
+        }
+      });
+
+      mediaStream.getTracks().forEach(track => senderPeer.addTrack(track, mediaStream));
+
+      const offer = await senderPeer.createOffer();
+      await senderPeer.setLocalDescription(offer);
+      await waitForIceGathering(senderPeer);
+
+      await viewerPeer.setRemoteDescription(senderPeer.localDescription);
+      const answer = await viewerPeer.createAnswer();
+      await viewerPeer.setLocalDescription(answer);
+      await waitForIceGathering(viewerPeer);
+
+      await senderPeer.setRemoteDescription(viewerPeer.localDescription);
+
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error("লোকাল peer connection timeout")), 10000);
+        function check() {
+          if (senderPeer.connectionState === "connected" &&
+              viewerPeer.connectionState === "connected") {
+            clearTimeout(timeout);
+            resolve();
+          } else if (senderPeer.connectionState === "failed" ||
+                     viewerPeer.connectionState === "failed") {
+            clearTimeout(timeout);
+            reject(new Error("peer connection failed"));
+          }
+        }
+        senderPeer.addEventListener("connectionstatechange", check);
+        viewerPeer.addEventListener("connectionstatechange", check);
+        check();
+      });
+
+      report("PASS: একই ব্রাউজারে WebRTC লোকাল সংযোগ হয়েছে। দর্শকের পরীক্ষামূলক প্লেয়ারে ভিডিও দেখা গেলে ক্যামেরা → WebRTC encode/decode → playback পথটি কাজ করছে।\nএটি এখনো ইন্টারনেটের মাধ্যমে অন্য ডিভাইস/দর্শক, LiveKit সার্ভার, Facebook বা YouTube সম্প্রচার পরীক্ষা নয়।");
+    } catch (error) {
+      report("লোকাল WebRTC পরীক্ষা ব্যর্থ: " + (error && error.message ? error.message : String(error)));
+      testButton.disabled = false;
+    }
+  });
+
+  stopButton.addEventListener("click", stopEverything);
+  window.addEventListener("pagehide", () => {
+    if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+    if (senderPeer) senderPeer.close();
+    if (viewerPeer) viewerPeer.close();
+  });
+})();
+</script>
+</body>
+</html>
