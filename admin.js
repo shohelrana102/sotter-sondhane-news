@@ -749,11 +749,11 @@ function setupAdminPublishForm() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "নিউজ প্রকাশ করা যায়নি।");
 
-      say(msg, result.message || "নিউজ প্রকাশিত হয়েছে।", "success");
+      say(msg, result.message || "নিউজ প্রকাশিত হয়েছে।", result.pending_review ? "error" : "success");
       form.reset();
-      currentStatus = "approved";
+      currentStatus = result.pending_review ? "pending" : "approved";
       document.querySelectorAll(".tab").forEach((x) => {
-        x.classList.toggle("active", x.dataset.status === "approved");
+        x.classList.toggle("active", x.dataset.status === currentStatus);
       });
       await loadAdmin();
     } catch (error) {
