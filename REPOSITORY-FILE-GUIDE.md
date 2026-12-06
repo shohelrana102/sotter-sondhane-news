@@ -13,8 +13,8 @@ Repository: `shohelrana102/sotter-sondhane-news`
 3. [লাইভ ও সামাজিক মাধ্যমের শর্ত](./PROJECT-RECORDS/PLAN-LIVE-AND-SOCIAL-REQUIREMENTS.md)
 4. [পরীক্ষার ফলাফল — PASS/FAIL/BLOCKED](./PROJECT-RECORDS/TEST-RESULTS-AND-VALIDATION.md)
 5. [বাস্তব কোড পরিবর্তনের রেকর্ড](./PROJECT-RECORDS/IMPLEMENTED-CODE-RECORD.md)
-5. [পরীক্ষামূলক কোড ও prototype-এর নিয়ম](./PROJECT-RECORDS/EXPERIMENTAL-CODE-AND-PROTOTYPE-GUIDE.md)
-6. [ফাইল সংরক্ষণ ও নামকরণের নির্দেশিকা](./PROJECT-RECORDS/REPOSITORY-FILE-GUIDE.md)
+6. [পরীক্ষামূলক কোড ও prototype-এর নিয়ম](./PROJECT-RECORDS/EXPERIMENTAL-CODE-AND-PROTOTYPE-GUIDE.md)
+7. [ফাইল সংরক্ষণ ও নামকরণের নির্দেশিকা](./PROJECT-RECORDS/REPOSITORY-FILE-GUIDE.md)
 
 ## আসল কোড কোথায়?
 ওয়েবসাইটের source code repository-র root directory এবং `functions/`, `migrations/` ইত্যাদি ফোল্ডারে আছে। `PROJECT-RECORDS`-এ পরিকল্পনা ও কাজের রেকর্ড রাখা হয়; এটি source code-এর বিকল্প নয়।
