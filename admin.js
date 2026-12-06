@@ -586,6 +586,15 @@ async function loadAdmin() {
       }
     }
 
+    if(n.copy_review_required){
+      const warning=document.createElement("p");
+      warning.textContent="⚠️ বিশেষ যাচাই প্রয়োজন: "+(n.copy_review_reason||"সম্ভাব্য কপি/পেস্ট বা পূর্বের সংবাদের সঙ্গে মিল শনাক্ত হয়েছে।");
+      warning.style.cssText="color:#b00020;background:#fff0f0;border:1px solid #e4a0a8;padding:10px;border-radius:8px;font-weight:700";
+      card.appendChild(warning);
+    }
+    const source=document.createElement("p");
+    source.textContent="সংবাদ-দেশ: "+(n.news_country||"উল্লেখ নেই")+" · সূত্র: "+(n.source_name||"উল্লেখ নেই")+(n.source_url?" · "+n.source_url:"");
+    card.appendChild(source);
     const p = document.createElement("p");
     p.textContent = n.body || "";
 
