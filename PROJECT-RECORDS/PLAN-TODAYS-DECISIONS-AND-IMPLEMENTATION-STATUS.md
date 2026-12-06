@@ -60,7 +60,7 @@
 ## বাস্তবায়নের অবস্থা — সর্বশেষ নিশ্চিত রেকর্ড
 - index.html-এর public footer-এ Facebook profile ও YouTube link যোগ করা হয়েছে integration branch-এ।
 - Commit: 044b8b5ed0076ffdc3903114a5a91771ec78618a.
-- LIVE-AND-SOCIAL-REQUIREMENTS.md-এ পূর্ণ live/admin/ownership/24-hour এবং free-first শর্ত সংরক্ষিত।
+- PLAN-LIVE-AND-SOCIAL-REQUIREMENTS.md-এ পূর্ণ live/admin/ownership/24-hour এবং free-first শর্ত সংরক্ষিত।
 - এই নথি requirements record; কোড সম্পন্ন হওয়ার প্রমাণ নয়।
 - Representative self-start, admin self-start, multistream, concurrent sessions, full Live Control Center, owner-only stop authorization, audit log, এবং 24-hour expiry—এসবকে বাস্তবায়িত বলা যাবে না যতক্ষণ না কোড লেখা ও পরীক্ষা হয়।
 - বর্তমান inspected functions/api/live-video.js ছিল admin-only single featured stream; পূর্ণ চাহিদা পূরণ করে না। API/DB architecture পুনরায় inspect করে নিরাপদে ধাপে ধাপে বদলাতে হবে।
