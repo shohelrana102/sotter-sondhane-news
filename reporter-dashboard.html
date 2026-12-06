@@ -39,6 +39,21 @@ button:disabled{opacity:.6}
 <div class="profile"><img id="profilePhoto" alt="সাংবাদিকের ছবি"><div><h2 id="profileName"></h2><p id="profilePost"></p><p id="profileContact" class="muted"></p></div></div>
 <p id="profileAddress"></p><p id="profileCollectionArea"></p><label>নতুন প্রোফাইল ছবি<input id="newProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="saveProfilePhoto" type="button">প্রোফাইল ছবি পরিবর্তন করুন</button><p id="profileMessage" role="status"></p><button id="logout" type="button">লগআউট</button>
 </section>
+<section class="panel" id="representativeLivePanel">
+<h2>🔴 লাইভ সম্প্রচার</h2>
+<p class="muted">একাধিক প্রতিনিধি একই সময়ে লাইভ করতে পারবেন। লাইভ শুরু করার আগে শিরোনাম, সম্প্রচারের স্থান ও সংক্ষিপ্ত বিবরণ পূরণ করুন। আপনার লাইভ শুধু আপনিই বন্ধ করতে পারবেন।</p>
+<form id="representativeLiveForm">
+<label>লাইভের শিরোনাম *<input name="title" required minlength="5" maxlength="160" placeholder="যেমন: সীমান্ত পরিস্থিতির সর্বশেষ খবর"></label>
+<label>কোথা থেকে লাইভ করছেন? *<input name="origin" required minlength="2" maxlength="180" placeholder="এলাকা, শহর ও দেশ"></label>
+<label>লাইভের সংক্ষিপ্ত বিবরণ *<textarea name="description" required minlength="10" maxlength="1200" rows="3" placeholder="কোন বিষয় নিয়ে সরাসরি কথা বলবেন তা সংক্ষেপে লিখুন"></textarea></label>
+<label>YouTube Live লিংক<input name="youtube_url" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
+<label>Facebook Live লিংক<input name="facebook_url" type="url" placeholder="https://www.facebook.com/..."></label>
+<p class="muted">পোর্টালে লাইভ দেখানোর জন্য অন্তত একটি বৈধ YouTube অথবা Facebook Live লিংক দিতে হবে। এটি ক্যামেরা চালু করে না; প্ল্যাটফর্মে সম্প্রচার শুরু করে দেওয়া লিংকটি এখানে যুক্ত করে।</p>
+<button type="submit">লাইভ সেশন শুরু করুন</button>
+</form>
+<p id="representativeLiveMessage" role="status"></p>
+<h3>আমার লাইভ সেশন</h3><div id="representativeLiveSessions" aria-live="polite">লাইভের তথ্য লোড হচ্ছে...</div>
+</section>
 <section class="panel">
 <h2>নতুন সংবাদ জমা দিন</h2>
 <p class="muted">আপনার সংবাদ অ্যাডমিন অনুমোদনের পর মূল ওয়েবসাইটে প্রকাশিত হবে।</p>
@@ -78,6 +93,35 @@ async function api(method,body){
  const r=await fetch("/api/reporter-portal",{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":cfg.SUPABASE_ANON_KEY},body:body?JSON.stringify(body):undefined});
  const j=await r.json();if(!r.ok)throw new Error(j.error||"সমস্যা হয়েছে।");return j;
 }
+async function liveApi(method="GET",body){
+ const {data}=await db.auth.getSession();if(!data.session?.access_token)throw new Error("আবার লগইন করুন।");
+ const r=await fetch("/api/live-sessions",{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":cfg.SUPABASE_ANON_KEY},body:body?JSON.stringify(body):undefined});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||"লাইভ অনুরোধ সম্পন্ন হয়নি।");return d;
+}
+async function loadRepresentativeLives(){
+ const box=document.querySelector("#representativeLiveSessions");if(!box)return;
+ try{
+  const d=await liveApi();box.innerHTML="";
+  const {data}=await db.auth.getUser();const ownId=data.user?.id;
+  if(!d.sessions.length){box.textContent="এখনো কোনো লাইভ সেশন নেই।";return;}
+  for(const item of d.sessions){
+   const card=document.createElement("article");card.className="news-item";
+   const h=document.createElement("h3");h.textContent=item.title;card.append(h);
+   const p=document.createElement("p");p.textContent="স্থান: "+item.origin+" · "+(item.is_live?"সরাসরি সম্প্রচার চলছে":"সম্প্রচার শেষ");card.append(p);
+   const desc=document.createElement("p");desc.textContent=item.description;card.append(desc);
+   const when=document.createElement("small");when.textContent="শুরু: "+new Date(item.started_at).toLocaleString("bn-BD");card.append(when);
+   if(item.is_live&&item.started_by===ownId){const end=document.createElement("button");end.type="button";end.textContent="আমার এই লাইভ বন্ধ করুন";end.addEventListener("click",async()=>{if(!confirm("আপনার এই লাইভ সেশনটি বন্ধ করবেন?"))return;end.disabled=true;try{const result=await liveApi("POST",{action:"end",session_id:item.id});document.querySelector("#representativeLiveMessage").textContent=result.message;await loadRepresentativeLives();}catch(e){document.querySelector("#representativeLiveMessage").textContent=e.message;end.disabled=false;}});card.append(end);}
+   box.append(card);
+  }
+ }catch(e){box.textContent="লাইভ তথ্য লোড হয়নি: "+e.message;}
+}
+document.querySelector("#representativeLiveForm").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),msg=document.querySelector("#representativeLiveMessage");
+ button.disabled=true;msg.textContent="লাইভ সেশন তৈরি হচ্ছে...";
+ try{const payload=Object.fromEntries(new FormData(form));const result=await liveApi("POST",{action:"start",...payload});msg.textContent=result.message;form.reset();await loadRepresentativeLives();}
+ catch(err){msg.textContent="লাইভ শুরু হয়নি: "+err.message;}
+ finally{button.disabled=false;}
+});
 async function loadPortal(){
  try{
   const d=await api("GET");
@@ -88,6 +132,7 @@ async function loadPortal(){
   document.querySelector("#profileContact").textContent="মোবাইল: "+d.profile.phone+" · "+d.profile.email;
   document.querySelector("#profileAddress").textContent="ঠিকানা: "+d.profile.address;
   document.querySelector("#profileCollectionArea").textContent="সংবাদ সংগ্রহের এলাকা: "+(d.profile.news_collection_area||"উল্লেখ নেই");
+  await loadRepresentativeLives();
   const box=document.querySelector("#myNews");box.innerHTML="";
   if(!d.news.length){box.textContent="এখনো কোনো সংবাদ জমা দেননি।";return;}
   for(const n of d.news){const item=document.createElement("article");item.className="news-item";
