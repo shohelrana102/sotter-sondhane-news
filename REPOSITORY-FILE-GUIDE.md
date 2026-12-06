@@ -12,6 +12,7 @@ Repository: `shohelrana102/sotter-sondhane-news`
 2. [পুরো পোর্টালের মাস্টার পরিকল্পনা](./PROJECT-RECORDS/PLAN-PORTAL-MASTER-PLAN.md)
 3. [লাইভ ও সামাজিক মাধ্যমের শর্ত](./PROJECT-RECORDS/PLAN-LIVE-AND-SOCIAL-REQUIREMENTS.md)
 4. [পরীক্ষার ফলাফল — PASS/FAIL/BLOCKED](./PROJECT-RECORDS/TEST-RESULTS-AND-VALIDATION.md)
+5. [বাস্তব কোড পরিবর্তনের রেকর্ড](./PROJECT-RECORDS/IMPLEMENTED-CODE-RECORD.md)
 5. [পরীক্ষামূলক কোড ও prototype-এর নিয়ম](./PROJECT-RECORDS/EXPERIMENTAL-CODE-AND-PROTOTYPE-GUIDE.md)
 6. [ফাইল সংরক্ষণ ও নামকরণের নির্দেশিকা](./PROJECT-RECORDS/REPOSITORY-FILE-GUIDE.md)
 
