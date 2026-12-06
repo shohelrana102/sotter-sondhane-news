@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="সত্যের সন্ধানে সব সময় - নির্ভীক ও বস্তুনিষ্ঠ সংবাদ">
+  <title>সত্যের সন্ধানে সব সময় | নিউজ পোর্টাল</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .mic-logo {
+      font-size: 34px;
+      margin-right: 8px;
+    }
+    .registration-box {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 22px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 3px 18px #00000012;
+    }
+    .registration-box label,
+    #submitForm label {
+      display: block;
+      margin: 14px 0;
+      font-weight: 600;
+    }
+    .registration-box input,
+    #submitForm input,
+    #submitForm textarea {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin-top: 7px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .registration-box button:disabled {
+      opacity: .6;
+    }
+    #registrationMsg {
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    .section {
+      padding: 30px 15px;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="head">
+  <div class="container">
+    <div class="logo">
+      <span class="mic-logo">🎙️</span>
+      <div>
+        <h1>সত্যের সন্ধানে সব সময়</h1>
+        <p>সত্য প্রকাশে নির্ভীক, জনতার পাশে সর্বদা</p>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#home">হোম</a>
+      <a href="#news">সর্বশেষ সংবাদ</a>
+      <a href="reporter.html">সাংবাদিক আবেদন</a>
+      <a href="#about">আমাদের সম্পর্কে</a>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+
+  <section class="hero" id="home">
+    <div class="container">
+      <h2>সত্যের পক্ষে, মানুষের পাশে</h2>
+      <p>দেশ ও মানুষের কথা তুলে ধরাই আমাদের অঙ্গীকার।</p>
+      <a href="#news" class="button">সর্বশেষ সংবাদ পড়ুন</a>
+    </div>
+  </section>
+
+
+  <section class="section" id="news">
+    <div class="container">
+      <h2 class="section-title">📰 সর্বশেষ সংবাদ</h2>
+
+      <button type="button" class="button outline" id="refresh">
+        সংবাদ রিফ্রেশ করুন
+      </button>
+
+      <div id="newsList">
+        সংবাদ লোড হচ্ছে...
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="about">
+    <div class="container">
+      <h2 class="section-title">আমাদের সম্পর্কে</h2>
+      <p>
+        সত্যের সন্ধানে সব সময় একটি জনমুখী সংবাদমাধ্যম।
+        সত্য ও বস্তুনিষ্ঠ সংবাদ মানুষের কাছে পৌঁছে দেওয়াই আমাদের লক্ষ্য।
+      </p>
+    </div>
+  </section>
+
+</main>
+
+
+<footer>
+  <div class="container">
+    <h3>সত্যের সন্ধানে সব সময়</h3>
+    <p>সত্য প্রকাশে আপসহীন সাংবাদিকতা</p>
+    <p>
+      <a href="https://www.facebook.com/profile.php?id=61596431916430"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Facebook প্রোফাইল">ফেসবুক প্রোফাইল দেখুন</a>
+    </p>
+    <p>
+      <a href="https://wa.me/8801518739647"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="WhatsApp-এ যোগাযোগ করুন">WhatsApp: 01518739647</a>
+    </p>
+    <p>© <span id="year"></span> সর্বস্বত্ব সংরক্ষিত।</p>
+  </div>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+
+
+</body>
+</html>
