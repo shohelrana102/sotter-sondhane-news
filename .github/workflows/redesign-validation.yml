@@ -1,0 +1,84 @@
+name: Validate newsroom redesign
+
+on:
+  push:
+    branches:
+      - prototype/newsroom-ui-dec-2026
+    paths:
+      - "redesign/**"
+      - "functions/api/reporter-portal.js"
+      - "reporter-dashboard.html"
+      - ".github/workflows/redesign-validation.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check redesign/assets/common.js
+          node --check redesign/assets/public.js
+          node --input-type=module --check < functions/api/reporter-portal.js
+          node --check admin.js
+
+      - name: Validate page scripts and local assets
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          pages = [
+              Path("redesign/index.html"),
+              Path("redesign/journalist.html"),
+              Path("redesign/admin.html"),
+              Path("redesign/live.html"),
+              Path("reporter-dashboard.html"),
+          ]
+
+          class PageCheck(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline_scripts = []
+                  self.current_script = None
+                  self.local_refs = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "script":
+                      self.current_script = [] if not attrs.get("src") else None
+                  for key in ("src", "href"):
+                      value = attrs.get(key, "")
+                      if value and not value.startswith(("#", "/", "//")) and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", value):
+                          self.local_refs.append(value.split("?", 1)[0])
+              def handle_data(self, data):
+                  if self.current_script is not None:
+                      self.current_script.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.current_script is not None:
+                      self.inline_scripts.append("".join(self.current_script))
+                      self.current_script = None
+
+          for page in pages:
+              parser = PageCheck()
+              parser.feed(page.read_text(encoding="utf-8"))
+              parser.close()
+              for ref in parser.local_refs:
+                  target = (page.parent / ref).resolve()
+                  if not target.is_file():
+                      raise SystemExit(f"Missing local asset from {page}: {ref}")
+              for index, script in enumerate(parser.inline_scripts):
+                  if script.strip():
+                      Path(f"/tmp/{page.stem}-{index}.js").write_text(script, encoding="utf-8")
+          print("HTML parsed and all local page assets exist.")
+          PY
+          for file in /tmp/index-*.js /tmp/journalist-*.js /tmp/admin-*.js /tmp/live-*.js /tmp/reporter-dashboard-*.js; do
+            if [ -f "$file" ]; then node --check "$file"; fi
+          done
