@@ -94,3 +94,13 @@ The owner's additional clarification: **the admin panel must provide complete op
 - If a platform's API/provider does not expose a control or status, label that limitation honestly. Do not pretend the admin can delete or stop an external platform recording when only portal embedding is controlled.
 - The admin dashboard is an oversight/control center, **not a pre-approval gate**: an authorized representative's live may start without prior admin approval, subject to account permission and global live availability.
 
+## 10. Session stop permissions — owner clarification (mandatory)
+
+- The representative who starts a live session is allowed to stop/end **that same session** from their own representative portal.
+- An authorized admin is also allowed to stop/end **any** representative's live session from the admin Live Control Center.
+- A different representative must **never** be allowed to stop, end, pause, or take control of another representative's session.
+- Enforce session ownership on the server: the authenticated representative may stop only a session whose immutable `started_by` / owner account ID matches their own account ID. Do not trust a session ID supplied by the browser without checking ownership.
+- Admin override is a separate privileged server-side permission. A representative must not gain admin stop rights by changing client-side requests or UI state.
+- Apply the same ownership boundary to any representative-facing session controls (such as pause/resume, if supported): only the session owner may control their own session; admins may moderate any session. If pause/resume is not supported by the streaming provider, do not display a fake control.
+- Record whether a session was stopped by its owner or by an admin, including actor ID, role, session ID, and timestamp. Unauthorized attempts must be rejected and logged where appropriate.
+- Test explicitly: owner can stop own live; admin can stop any live; representative A cannot stop representative B's live, including by directly calling the API with B's session ID.
