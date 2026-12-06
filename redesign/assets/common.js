@@ -1,0 +1,7 @@
+"use strict";
+document.querySelectorAll("[data-year]").forEach(el=>el.textContent=String(new Date().getFullYear()));
+document.querySelectorAll("[data-language-toggle]").forEach(btn=>btn.addEventListener("click",()=>{alert("বাংলা ও English কনটেন্ট মডিউল পরবর্তী ধাপে যুক্ত হবে। ভাষা পরিবর্তনের আগে অনূদিত সংবাদ কনটেন্ট প্রস্তুত করতে হবে।");}));
+const category=document.querySelector("#category");
+if(category){const source=document.querySelector("#source");const hint=document.querySelector("#sourceHint");const update=()=>{const intl=category.value==="আন্তর্জাতিক সংবাদ";source.required=intl;hint.textContent=intl?"আন্তর্জাতিক লাইভে সংবাদসূত্রের নাম ও মূল লিংক বাধ্যতামূলক।":"দেশীয় লাইভে সূত্র ঐচ্ছিক।";};category.addEventListener("change",update);update();}
+const liveForm=document.querySelector("#liveForm");
+if(liveForm){liveForm.addEventListener("submit",event=>{event.preventDefault();if(!liveForm.reportValidity())return;alert("গুরুত্বপূর্ণ সতর্কবার্তা\n\nভুয়া বা বানোয়াট সংবাদ, মিথ্যা অভিযোগ কিংবা কাউকে অন্যায়ভাবে ক্ষতিগ্রস্ত করার উদ্দেশ্যে লাইভ করা যাবে না। গুরুতর নিরাপত্তা ঝুঁকিতে সম্প্রচার সাময়িক স্থগিত হতে পারে। লাইভ শেষ হলে অ্যাডমিন অনুমোদন না দেওয়া পর্যন্ত রেকর্ডিং দর্শকদের জন্য প্রকাশ হবে না।\n\nএটি পরীক্ষামূলক নকশা; বাস্তব সম্প্রচার শুরু হয়নি।");document.querySelector("#liveFeedback").textContent="ফরম যাচাই সফল। বাস্তব লাইভ শুরু হয়নি; স্ট্রিমিং সংযোগ এখনো যুক্ত নয়।";});}
