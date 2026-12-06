@@ -35,3 +35,16 @@
 - নতুন collection-area field ব্যবহার করতে হলে মালিকের অনুমতির পর `migrations/20261207_add_news_collection_area.sql` Supabase-এ চালাতে হবে।
 - Live API এখনো legacy single-session এবং admin-only ব্যবস্থা; representative self-start, multiple concurrent sessions, full Live Control Center বা Facebook+YouTube multistreaming এখনো বাস্তবায়িত নয়।
 - Runtime/preview integration test চালানো হয়নি; তাই কোনো সংশোধনকে functional PASS বলা হচ্ছে না।
+
+
+## 2026-12-07 — Representative source attribution and copy-review queue
+- `reporter-dashboard.html`: adds required news-country field, source name, optional source URL, and paste/drop warning signal.
+- `functions/api/reporter-portal.js`: server requires source name for non-Bangladesh news; validates source URL; flags paste/drop events and exact/high-overlap matches against recent portal submissions; flagged submissions remain pending.
+- `admin.js`: shows red special-review warning and source metadata in the admin pending queue.
+- `news.js` and `functions/news/[id].js`: display source attribution on the public article.
+- `supabase-schema.sql` and `duplicate-news-protection.sql`: fresh-schema and trigger definitions updated.
+- `migrations/20261207_news_source_and_copy_review.sql`: database migration draft. Not applied.
+
+## Concurrent live — requirements recorded, implementation pending
+- Multiple simultaneous representative/admin streams and mandatory live title, broadcast location, and short description have been added to the live requirements document.
+- The existing `portal_live_stream` schema and `functions/api/live-video.js` remain single-session/admin-only. Do not use the current endpoint as a multi-representative live system.
