@@ -1,4 +1,5 @@
--- Exact duplicate protection for all submissions, including concurrent requests.
+-- Exact duplicates and likely copied submissions are held in pending admin review.
+-- Requires news.copy_review_required and news.copy_review_reason columns.
 -- Run manually in Supabase SQL Editor only after reviewing the migration.
 create or replace function public.reject_duplicate_news()
 returns trigger
@@ -23,9 +24,9 @@ begin
   ) into duplicate_found;
 
   if duplicate_found then
-    raise exception using
-      errcode = '23505',
-      message = 'DUPLICATE_NEWS: হুবহু একই শিরোনাম ও সম্পূর্ণ সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দেওয়া যাবে।';
+    new.copy_review_required := true;
+    new.copy_review_reason := 'পোর্টালের পূর্বের সংবাদের সঙ্গে হুবহু মিল পাওয়া গেছে; অ্যাডমিনের বিশেষ যাচাই প্রয়োজন।';
+    new.status := 'pending';
   end if;
 
   return new;
