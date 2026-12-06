@@ -78,7 +78,7 @@ export async function onRequest({request,env}){
    if(!storage.ok)return reply({error:"ছবি আপলোড হয়নি: "+(await storage.text()).slice(0,250)},400);
    image_url=url+"/storage/v1/object/public/news-images/"+uploadedImagePath;
   }
-  const publishedBody=category==="আন্তর্জাতিক খবর"?body+"\\n\\nসংবাদসূত্র: "+source_url:body;
+  const publishedBody=category==="আন্তর্জাতিক খবর"?body+"\n\nসংবাদসূত্র: "+source_url:body;
   const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body:publishedBody,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
