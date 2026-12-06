@@ -44,6 +44,8 @@ button:disabled{opacity:.6}
 <form id="newsForm">
 <p class="copy-warning">সতর্কতা: অন্য জায়গা থেকে কপি-পেস্ট করা যাবে না। সংবাদ নিজের ভাষায় লিখুন। কপি বা পুরোনো সংবাদের সঙ্গে বেশি মিল পেলে জমা বাতিল হবে।</p>
 <label>সংবাদের শিরোনাম<input name="title" required minlength="5" maxlength="180"></label>
+<label>সংবাদের বিভাগ *<select name="category" id="newsCategory" required><option value="">বিভাগ নির্বাচন করুন</option><option>খেলাধুলার খবর</option><option>রাজনৈতিক খবর</option><option>আন্তর্জাতিক খবর</option><option>সড়ক দুর্ঘটনা</option><option>আত্মহত্যা</option><option>জনদুর্ভোগ</option><option>সারাদেশে</option><option>গল্প</option><option>কবিতা</option><option>আইন-কানুন</option><option>সোশ্যাল মিডিয়া</option><option>অর্থনীতি</option></select></label>
+<label id="sourceField" hidden>আন্তর্জাতিক সংবাদের মূল সূত্র / লিংক *<input name="source_url" id="newsSourceUrl" type="url" maxlength="500" placeholder="https://..."><small>আন্তর্জাতিক সংবাদে নির্ভরযোগ্য মূল সূত্রের HTTPS লিংক বাধ্যতামূলক।</small></label>
 <label>সংবাদের ছবি লিংক (ছবি আপলোড না করলে দিন)<input name="image_url" type="url" placeholder="https://..."></label>
 <label>অথবা সংবাদ ছবি আপলোড করুন *<input name="image_file" id="newsImageFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG অথবা WEBP; সর্বোচ্চ ৫ MB। ছবি বাধ্যতামূলক।</small></label>
 <label>YouTube ভিডিও লিংক (ঐচ্ছিক)<input name="video_url" type="url" placeholder="https://..."></label>
@@ -66,6 +68,13 @@ document.querySelector("#forgotPassword").addEventListener("click",async e=>{e.p
 db?.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){loginPanel.hidden=true;portal.hidden=true;document.querySelector("#resetPanel").hidden=false;}});
 document.querySelector("#resetForm").addEventListener("submit",async e=>{e.preventDefault();const msg=document.querySelector("#resetMessage"),btn=e.currentTarget.querySelector("button");btn.disabled=true;msg.textContent="পাসওয়ার্ড পরিবর্তন হচ্ছে...";const password=new FormData(e.currentTarget).get("password");const {error}=await db.auth.updateUser({password});if(error){msg.textContent="পরিবর্তন হয়নি: "+error.message;}else{msg.textContent="পাসওয়ার্ড পরিবর্তন হয়েছে। এখন লগইন করুন।";await db.auth.signOut();document.querySelector("#resetPanel").hidden=true;loginPanel.hidden=false;}btn.disabled=false;});
 const newsForm=document.querySelector("#newsForm");
+const categoryField=document.querySelector("#newsCategory");
+const sourceField=document.querySelector("#sourceField");
+const sourceInput=document.querySelector("#newsSourceUrl");
+function updateSourceRequirement(){const international=categoryField.value==="আন্তর্জাতিক খবর";sourceField.hidden=!international;sourceInput.required=international;}
+categoryField.addEventListener("change",updateSourceRequirement);
+newsForm.addEventListener("reset",()=>setTimeout(updateSourceRequirement,0));
+updateSourceRequirement();
 ["title","body"].forEach(name=>{const field=newsForm.elements[name];field.addEventListener("paste",e=>{e.preventDefault();newsMessage.textContent="কপি নিউজ! এখানে কপি-পেস্ট করা যাবে না। নিজের ভাষায় লিখুন।";newsMessage.style.color="#c40000";});field.addEventListener("drop",e=>{e.preventDefault();newsMessage.textContent="কপি করা লেখা টেনে এনে বসানো যাবে না।";newsMessage.style.color="#c40000";});});
 async function api(method,body){
  const {data}=await db.auth.getSession();
