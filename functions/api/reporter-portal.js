@@ -15,7 +15,7 @@ export async function onRequest({request,env}){
   if(!profile)return reply({error:"আপনার সাংবাদিক অনুমোদন সক্রিয় নেই। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।"},403);
   if(request.method==="POST" && !["update_profile"].includes((await request.clone().json().catch(()=>({}))).action) && profile.can_submit===false)return reply({error:"অ্যাডমিন সাময়িকভাবে আপনার সংবাদ জমা বন্ধ রেখেছেন।"},403);
   if(request.method==="GET"){
-   const nr=await fetch(url+"/rest/v1/news?reporter_id=eq."+encodeURIComponent(user.id)+"&select=id,title,body,status,created_at&order=created_at.desc&limit=50",{headers});
+   const nr=await fetch(url+"/rest/v1/news?reporter_id=eq."+encodeURIComponent(user.id)+"&select=id,title,body,category,status,created_at&order=created_at.desc&limit=50",{headers});
    if(!nr.ok)return reply({error:"আপনার সংবাদ তালিকা লোড হয়নি।"},500);
    return reply({ok:true,profile,news:await nr.json()});
   }
@@ -29,6 +29,11 @@ export async function onRequest({request,env}){
   }
   const title=typeof input.title==="string"?input.title.trim():"";
   const body=typeof input.body==="string"?input.body.trim():"";
+  const category=typeof input.category==="string"?input.category.trim():"";
+  const source_url=typeof input.source_url==="string"?input.source_url.trim():"";
+  const allowedCategories=["খেলাধুলার খবর","রাজনৈতিক খবর","আন্তর্জাতিক খবর","সড়ক দুর্ঘটনা","আত্মহত্যা","জনদুর্ভোগ","সারাদেশে","গল্প","কবিতা","আইন-কানুন","সোশ্যাল মিডিয়া","অর্থনীতি"];
+  if(!allowedCategories.includes(category))return reply({error:"সংবাদের সঠিক বিভাগ নির্বাচন করুন।"},400);
+  if(category==="আন্তর্জাতিক খবর"){try{const source=new URL(source_url);if(source.protocol!=="https:")throw new Error();}catch{return reply({error:"আন্তর্জাতিক সংবাদের নির্ভরযোগ্য মূল সূত্রের HTTPS লিংক বাধ্যতামূলক।"},400);}}
   let image_url=typeof input.image_url==="string"?input.image_url.trim():"";
   const imageBase64=typeof input.image_base64==="string"?input.image_base64:"";
   const imageType=typeof input.image_type==="string"?input.image_type:"";
@@ -71,7 +76,8 @@ export async function onRequest({request,env}){
    if(!storage.ok)return reply({error:"ছবি আপলোড হয়নি: "+(await storage.text()).slice(0,250)},400);
    image_url=url+"/storage/v1/object/public/news-images/"+uploadedImagePath;
   }
-  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
+  const publishedBody=category==="আন্তর্জাতিক খবর"?body+"\\n\\nসংবাদসূত্র: "+source_url:body;
+  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body:publishedBody,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
    return reply({error:"সংবাদ জমা হয়নি। পরে আবার চেষ্টা করুন।"},400);
