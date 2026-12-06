@@ -83,13 +83,13 @@ export async function onRequest({request,env}){
    if(!storage.ok)return reply({error:"ছবি আপলোড হয়নি: "+(await storage.text()).slice(0,250)},400);
    image_url=url+"/storage/v1/object/public/news-images/"+uploadedImagePath;
   }
-  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({title,body,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,news_country,source_name,source_url,copy_review_required:copyReviewRequired,copy_review_reason:copyReviewReason,status:"pending",reporter_id:user.id})});
+  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify({title,body,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,news_country,source_name,source_url,copy_review_required:copyReviewRequired,copy_review_reason:copyReviewReason,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
    const insertError=await insert.text();
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
    if(insertError.includes("DUPLICATE_NEWS"))return reply({error:"হুবহু একই সংবাদ আগে জমা হয়েছে। নতুন তথ্য বা আপডেটসহ প্রতিবেদন জমা দিতে পারবেন।"},409);
    return reply({error:"সংবাদ জমা হয়নি। পরে আবার চেষ্টা করুন।"},400);
   }
-  return reply({ok:true,copy_review_required:copyReviewRequired,message:copyReviewRequired?"লাল সতর্কতা: সম্ভাব্য কপি/পেস্ট বা পূর্বের সংবাদের সঙ্গে বেশি মিল শনাক্ত হয়েছে। সংবাদটি প্রকাশ না করে অ্যাডমিনের বিশেষ যাচাইয়ের অপেক্ষমাণ তালিকায় রাখা হয়েছে।":"সংবাদ জমা হয়েছে। অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে।"});
+  const savedRows=await insert.json();const saved=savedRows[0]||{};const needsReview=copyReviewRequired||saved.copy_review_required===true;return reply({ok:true,copy_review_required:needsReview,message:needsReview?"লাল সতর্কতা: সম্ভাব্য কপি/পেস্ট বা পূর্বের সংবাদের সঙ্গে বেশি মিল শনাক্ত হয়েছে। সংবাদটি প্রকাশ না করে অ্যাডমিনের বিশেষ যাচাইয়ের অপেক্ষমাণ তালিকায় রাখা হয়েছে।":"সংবাদ জমা হয়েছে। অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে।"});
  }catch(e){return reply({error:"সার্ভারে সমস্যা হয়েছে।"},500);}
 }
