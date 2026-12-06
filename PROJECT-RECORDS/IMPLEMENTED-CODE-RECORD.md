@@ -64,3 +64,5 @@
 
 ### Important capability boundary
 This implementation registers and displays already-started public Facebook/YouTube live URLs. It does not start a phone camera, generate RTMP credentials, or relay one stream to Facebook and YouTube automatically. A secure encoder/provider integration remains a separate task and must not be claimed as complete.
+
+- Admin Live Control Center also includes elapsed session duration, per-session Featured toggle, and an audit event when a representative attempts to stop another owner's session.
