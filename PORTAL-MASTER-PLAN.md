@@ -100,3 +100,9 @@
 
 The admin panel must include a dedicated Live Control Center that can oversee and operate the complete live system. It must list all concurrent sessions and show representative, title, start time, duration, session state, portal visibility, and actual Facebook/YouTube/website destination status. Authorized admins must be able to monitor sessions, stop/end any live, hide or restore its portal display, manage featured/order display, inspect errors and event history, globally pause/re-enable representative live starts, and independently enable/disable each representative's live permission. These controls must not change written-news permissions. All controls and permission checks must be enforced server-side and recorded in an audit log with actor and timestamps. Ending a live starts the 24-hour portal-only retention timer from its actual end time; it must not delete external platform recordings or unrelated content. The dashboard is for oversight and moderation, not prior approval of each representative's live. See section 9 of LIVE-AND-SOCIAL-REQUIREMENTS.md for the detailed acceptance requirements.
 
+
+
+## 13. Additional owner clarification — who can stop a live
+
+The representative who started a live can stop only their own session. An authorized admin can stop any representative's session from the admin panel. No other representative may stop, end, pause, or take control of someone else's live. Enforce this on the server using the authenticated account ID matched against the session's immutable owner/started_by ID; do not rely on browser UI restrictions. Admin override must use a separate privileged server-side authorization check. Log the actor, role, session, and timestamp. Test owner-stop, admin-stop-any, and representative-cannot-stop-another-representative cases, including direct API attempts. Detailed acceptance rules are in section 10 of LIVE-AND-SOCIAL-REQUIREMENTS.md.
+
