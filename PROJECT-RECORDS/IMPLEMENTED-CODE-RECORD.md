@@ -48,3 +48,6 @@
 ## Concurrent live — requirements recorded, implementation pending
 - Multiple simultaneous representative/admin streams and mandatory live title, broadcast location, and short description have been added to the live requirements document.
 - The existing `portal_live_stream` schema and `functions/api/live-video.js` remain single-session/admin-only. Do not use the current endpoint as a multi-representative live system.
+
+- `functions/api/admin-publish-news.js` and `admin.js`: if the database duplicate trigger diverts an admin-submitted duplicate to pending review, the API/UI now report pending review and keep the admin on the pending tab instead of falsely claiming it was published.
+- Representative API now requests the inserted row back and respects the database trigger's final `copy_review_required` state, including duplicates beyond the API's recent-news comparison window.
