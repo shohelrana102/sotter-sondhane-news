@@ -91,3 +91,9 @@
 - কপি শনাক্তকরণ সব ইন্টারনেট সাইটের plagiarism scan নয়; এটি paste/drop signal ও portal-internal comparison। অ্যাডমিনকে উৎস ও মৌলিকতা যাচাই করতে হবে।
 - একাধিক প্রতিনিধি একই সময়ে লাইভ এবং বাধ্যতামূলক title/location/short description নতুন requirement হিসেবে live spec-এ যুক্ত হয়েছে; বর্তমান live backend এখনো single-session, তাই এটি বাস্তবায়িত নয়।
 - SQL migration draft Supabase-এ চালানো হয়নি।
+
+## 2026-12-07 — Concurrent Live implementation draft
+- একাধিক স্বাধীন লাইভ সেশনের জন্য SQL migration, secure API, প্রতিনিধি live form, admin Live Control Center এবং public homepage multi-session rendering integration branch-এ যোগ করা হয়েছে।
+- প্রতিনিধি নিজের লাইভ বন্ধ করতে পারবেন; অ্যাডমিন যেকোনো লাইভ বন্ধ/লুকাতে পারবেন। Global representative-live pause এবং per-representative live permission আছে।
+- JavaScript syntax parse ও static source checks সফল। Supabase migration, authenticated API security tests, concurrency tests এবং real browser/platform tests বাকি।
+- এটি এখনো public URL/YouTube/Facebook embed registration; ফোনের ক্যামেরা থেকে সরাসরি streaming start বা FB+YouTube automatic multistream নয়।
