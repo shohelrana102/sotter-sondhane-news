@@ -75,3 +75,22 @@ Show recognizable, unobtrusive social icons/links in the public website footer a
 ## Implementation status note
 
 The currently inspected `functions/api/live-video.js` in the integration branch is admin-only for starting/ending a single featured stream. It does **not** yet implement representative self-start, simultaneous multistreaming to both platforms, multiple concurrent broadcasts, or the complete admin moderation view. Those are implementation tasks required by this corrected specification. Do not describe them as completed until coded and tested.
+
+
+## 9. Expanded requirement — complete admin-panel control of live video
+
+The owner's additional clarification: **the admin panel must provide complete operational and moderation control over the live-video system.** This section expands the admin-control requirements above and must be treated as mandatory.
+
+- Provide a dedicated **Live Control Center** in the admin panel, not merely a status label or a single stop button.
+- Show every live session in one dashboard, including concurrent sessions, with representative/account, title/topic, session ID, start time, elapsed duration, current state, portal player visibility, and each destination's actual connection/status (Facebook, YouTube, website player).
+- For each session, authorized admin controls must include: view/monitor where supported; stop/end the broadcast; hide/remove or restore its display on the portal; inspect destination errors/status; and review its event history.
+- Provide global controls to pause/disable new representative live starts, re-enable them, and independently manage live permission for an individual representative. These controls must not silently change that representative's written-news permissions.
+- Allow admin to choose which active/ended live sessions are featured or ordered in the public Live / Live TV area, without altering the underlying platform recordings.
+- Admin must be able to remove an expired/unavailable/broken portal embed from public display, while preserving Facebook/YouTube originals and unrelated articles/media. Any restore action must respect the 24-hour portal-retention rule unless the owner later explicitly changes it.
+- Admin may end a representative's live at any time. Record the actual end timestamp and start the 24-hour portal expiry from that timestamp.
+- Include an auditable activity log: who started the session, which representative account was used, who changed visibility/featured status or permissions, who stopped it, timestamps, and platform errors/results where available.
+- All admin actions, global pause switches, representative permission changes, and session state transitions must be validated and enforced server-side with role checks. Browser-only controls are insufficient.
+- Use confirmation for disruptive actions (ending a live, disabling a representative, global pause); display clear success/failure feedback based on the server's actual result.
+- If a platform's API/provider does not expose a control or status, label that limitation honestly. Do not pretend the admin can delete or stop an external platform recording when only portal embedding is controlled.
+- The admin dashboard is an oversight/control center, **not a pre-approval gate**: an authorized representative's live may start without prior admin approval, subject to account permission and global live availability.
+
