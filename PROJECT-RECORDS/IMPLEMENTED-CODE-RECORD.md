@@ -51,3 +51,16 @@
 
 - `functions/api/admin-publish-news.js` and `admin.js`: if the database duplicate trigger diverts an admin-submitted duplicate to pending review, the API/UI now report pending review and keep the admin on the pending tab instead of falsely claiming it was published.
 - Representative API now requests the inserted row back and respects the database trigger's final `copy_review_required` state, including duplicates beyond the API's recent-news comparison window.
+
+
+## 2026-12-07 — Concurrent live sessions: database/API/UI draft implemented
+
+- `migrations/20261207_concurrent_live_sessions.sql`: adds independent `portal_live_sessions`, global `portal_live_settings`, audit table, and per-representative `live_enabled` permission. RLS is enabled and client roles are revoked; service-role access is intended only from the server API. The migration is **not applied**.
+- `functions/api/live-sessions.js`: adds public multi-session listing and authenticated start/end/admin actions. Enforces active representative status, global pause, individual live permission, required title/origin/description, destination URL validation, owner-only representative stop, admin override, 24-hour public retention, visibility control, and audit records.
+- `reporter-dashboard.html`: adds representative live form and own-session stop control; shows available sessions.
+- `admin.js`: replaces the legacy single-stream control UI with a multi-session Live Control Center, admin start, stop/hide controls, global representative-live pause, per-representative live permission, and recent audit events.
+- `index.html`: reads the new public API and displays multiple concurrent session embeds/cards.
+- Legacy `portal_live_stream` table and `/api/live-video` endpoint are preserved and not migrated or deleted.
+
+### Important capability boundary
+This implementation registers and displays already-started public Facebook/YouTube live URLs. It does not start a phone camera, generate RTMP credentials, or relay one stream to Facebook and YouTube automatically. A secure encoder/provider integration remains a separate task and must not be claimed as complete.
