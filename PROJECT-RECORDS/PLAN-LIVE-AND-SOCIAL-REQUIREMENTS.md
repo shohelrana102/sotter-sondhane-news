@@ -118,3 +118,17 @@ The owner wants the portal to launch and operate initially without paid subscrip
 - Separate unavoidable user internet/data charges from service subscriptions and hosting charges. Do not describe all streaming as cost-free when the broadcaster's connectivity may incur charges.
 - Stage the free-first implementation transparently: (1) validate the free OBS + platform workflow with authorized test accounts; (2) embed the eligible YouTube live stream on the portal and show truthful destination status; (3) only later consider automated hosted multistreaming if the owner approves a budget.
 - Maintain the same security rules in the free phase: never place stream keys, OAuth tokens, or private credentials in public code or ask users to disclose their Facebook/Google passwords.
+
+
+## 12. New owner requirements — concurrent representative live details (2026-12-07)
+
+- Multiple authorized representatives must be able to start and run live sessions simultaneously. One representative's active session must never block another representative from starting a separate session.
+- Admin may also start an independent session while representatives are live.
+- Each session must have mandatory fields validated on the server before it can start:
+  - live headline/title;
+  - live origin/location (where the representative is broadcasting from);
+  - short description/summary of the subject being covered.
+- A blank or invalid required field must prevent session creation. Store the values with that session and show them in public live cards and the admin Live Control Center.
+- Retain the existing ownership rule: the representative can end only their own session; an admin can end any session. Sessions are independent, and ending one must not affect other representatives' sessions.
+- The session model/API must support multiple concurrent rows with unique session IDs; a single fixed row such as `id=1` is not acceptable.
+- The existing live-video implementation is still single-session/admin-only. Do not present the new concurrent workflow as implemented until the database migration, server-side role/ownership API, representative UI, admin controls, and concurrency tests are complete.
