@@ -31,6 +31,7 @@ export async function onRequest({request,env}){
   const body=typeof input.body==="string"?input.body.trim():"";
   const category=typeof input.category==="string"?input.category.trim():"";
   const source_url=typeof input.source_url==="string"?input.source_url.trim():"";
+  if(source_url.length>500)return reply({error:"সূত্রের লিংক ৫০০ অক্ষরের মধ্যে দিন।"},400);
   const allowedCategories=["খেলাধুলার খবর","রাজনৈতিক খবর","আন্তর্জাতিক খবর","সড়ক দুর্ঘটনা","আত্মহত্যা","জনদুর্ভোগ","সারাদেশে","গল্প","কবিতা","আইন-কানুন","সোশ্যাল মিডিয়া","অর্থনীতি"];
   if(!allowedCategories.includes(category))return reply({error:"সংবাদের সঠিক বিভাগ নির্বাচন করুন।"},400);
   if(category==="আন্তর্জাতিক খবর"){try{const source=new URL(source_url);if(source.protocol!=="https:")throw new Error();}catch{return reply({error:"আন্তর্জাতিক সংবাদের নির্ভরযোগ্য মূল সূত্রের HTTPS লিংক বাধ্যতামূলক।"},400);}}
