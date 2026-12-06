@@ -101,6 +101,14 @@ export async function onRequest({request,env}){
    await audit(null,actor,"admin","representative_permission_changed",{user_id:target,enabled:input.enabled});
    return reply({ok:true,message:input.enabled?"প্রতিনিধির লাইভ অনুমতি চালু হয়েছে।":"প্রতিনিধির লাইভ অনুমতি বন্ধ হয়েছে।"});
   }
+  if(input.action==="feature"){
+   if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(sessionId)||typeof input.featured!=="boolean")return reply({error:"সেশন বা featured তথ্য সঠিক নয়।"},400);
+   const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&or=(is_live.eq.true,portal_expires_at.gt."+encodeURIComponent(new Date().toISOString())+")",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({is_featured:input.featured,updated_at:new Date().toISOString()})});
+   if(!r.ok)return reply({error:"Featured অবস্থা পরিবর্তন হয়নি।"},503);
+   const rows=await r.json();if(!rows.length)return reply({error:"সেশনটি পাওয়া যায়নি অথবা ২৪ ঘণ্টার মেয়াদ শেষ।"},404);
+   await audit(sessionId,actor,"admin","featured_status_changed",{featured:input.featured});
+   return reply({ok:true,message:input.featured?"লাইভটি Featured করা হয়েছে।":"লাইভটি Featured থেকে সরানো হয়েছে।"});
+  }
   if(input.action==="visibility"){
    if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(sessionId)||typeof input.visible!=="boolean")return reply({error:"সেশন বা দৃশ্যমানতার তথ্য সঠিক নয়।"},400);
    const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&or=(is_live.eq.true,portal_expires_at.gt."+encodeURIComponent(new Date().toISOString())+")",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({portal_visible:input.visible,updated_at:new Date().toISOString()})});
