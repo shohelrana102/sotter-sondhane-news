@@ -104,3 +104,17 @@ The owner's additional clarification: **the admin panel must provide complete op
 - Apply the same ownership boundary to any representative-facing session controls (such as pause/resume, if supported): only the session owner may control their own session; admins may moderate any session. If pause/resume is not supported by the streaming provider, do not display a fake control.
 - Record whether a session was stopped by its owner or by an admin, including actor ID, role, session ID, and timestamp. Unauthorized attempts must be rejected and logged where appropriate.
 - Test explicitly: owner can stop own live; admin can stop any live; representative A cannot stop representative B's live, including by directly calling the API with B's session ID.
+
+## 11. Free-first launch and cost policy — owner clarification (mandatory)
+
+The owner wants the portal to launch and operate initially without paid subscriptions or paid streaming services. The portal may explore revenue later, but no paid service, subscription, paid relay, or recurring infrastructure upgrade may be enabled without the owner's explicit approval.
+
+- Prefer free tools and platform-native features for the initial test and launch, including OBS Studio where a computer-based workflow is practical, and a YouTube live embed on the public website where technically and policy-appropriate.
+- Facebook Live and YouTube Live platform features may be available without a platform subscription, but eligibility, account restrictions, feature access, bandwidth, mobile/data usage, and platform policies still apply. Do not promise eligibility based only on follower count.
+- Investigate whether a free, locally run OBS multistream method can reliably send one broadcast to the official Facebook Page and YouTube channel at the same time. This may require a computer, suitable upload bandwidth, setup by the broadcaster, and platform-specific authorization. Do not assume that a free hosted cloud relay exists.
+- A website YouTube embed can make the YouTube broadcast watchable on the portal without a separate paid video-hosting service, but it is not an independent third streaming destination. Explain this accurately: the portal player is displaying the YouTube stream.
+- Do not claim that browser-based one-click broadcasting by many remote representatives to Facebook + YouTube + portal, with multiple concurrent sessions and centralized relay, can be delivered free unless the chosen architecture is verified and its limits/costs are documented.
+- If the full requested experience requires a paid relay, managed streaming provider, additional server compute/bandwidth, or paid API tier, keep that capability disabled and present the cost/benefit to the owner for a decision. Never activate a trial that converts to a paid plan without explicit consent.
+- Separate unavoidable user internet/data charges from service subscriptions and hosting charges. Do not describe all streaming as cost-free when the broadcaster's connectivity may incur charges.
+- Stage the free-first implementation transparently: (1) validate the free OBS + platform workflow with authorized test accounts; (2) embed the eligible YouTube live stream on the portal and show truthful destination status; (3) only later consider automated hosted multistreaming if the owner approves a budget.
+- Maintain the same security rules in the free phase: never place stream keys, OAuth tokens, or private credentials in public code or ask users to disclose their Facebook/Google passwords.
