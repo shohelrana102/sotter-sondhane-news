@@ -36,7 +36,9 @@ export async function onRequest({request,env}){
    const auditRes=await fetch(url+"/rest/v1/portal_live_audit?select=id,session_id,actor_id,actor_role,action,details,created_at&order=created_at.desc&limit=100",{headers:serviceHeaders});
    const settings=settingsRes.ok?(await settingsRes.json())[0]||{representative_live_enabled:true}:{representative_live_enabled:true};
    const logs=auditRes.ok?await auditRes.json():[];
-   return reply({ok:true,sessions,settings,audit:logs});
+   const repsRes=await fetch(url+"/rest/v1/portal_reporters?active=eq.true&select=user_id,full_name,reporter_post,live_enabled&order=full_name.asc",{headers:serviceHeaders});
+   const representatives=repsRes.ok?await repsRes.json():[];
+   return reply({ok:true,sessions,settings,audit:logs,representatives});
   }
   const user=await authenticate();if(!user)return reply({error:"প্রথমে লগইন করুন।"},401);
   const admin=await isAdmin(),input=await request.json();
