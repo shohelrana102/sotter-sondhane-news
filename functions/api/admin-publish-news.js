@@ -133,7 +133,11 @@ export async function onRequest({ request, env }) {
       return reply({ error: "নিউজ প্রকাশ করা যায়নি: " + detail.slice(0, 500) }, 400);
     }
     const rows = await insertRes.json();
-    return reply({ ok: true, message: "নিউজ সরাসরি প্রকাশিত হয়েছে।", news: rows[0] || null });
+    const saved = rows[0] || null;
+    if (saved?.copy_review_required === true || saved?.status === "pending") {
+      return reply({ ok: true, pending_review: true, message: "লাল সতর্কতা: সম্ভাব্য ডুপ্লিকেট/কপি নিউজ শনাক্ত হয়েছে। নিউজটি সরাসরি প্রকাশ না করে অ্যাডমিনের বিশেষ যাচাইয়ের অপেক্ষমাণ তালিকায় রাখা হয়েছে।", news: saved });
+    }
+    return reply({ ok: true, message: "নিউজ সরাসরি প্রকাশিত হয়েছে।", news: saved });
   } catch (error) {
     return reply({ error: error.message || "অজানা সমস্যা হয়েছে।" }, 500);
   }
