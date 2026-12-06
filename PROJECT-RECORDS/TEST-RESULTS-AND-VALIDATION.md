@@ -68,3 +68,12 @@ Environment: GitHub source inspection on `integration/modern-safety-live`. No pr
 - **BLOCKED:** the migration has not been applied to Supabase; preview/runtime tests and direct API bypass tests have not been run.
 - Limitation: paste/drop detection is a signal, not proof of plagiarism. Server-side similarity currently compares against recent portal news only; it does not crawl or compare every external website. Admin must verify source and originality before publication.
 - Concurrent representative live requirements have been recorded but are not yet implemented; current live API/database remains single-session.
+
+
+### Additional static checks — 2026-12-07
+- Confirmed source-country/source-name/source-URL fields are present in representative form and server API.
+- Confirmed server validation rejects non-Bangladesh submissions without a source name and rejects non-HTTPS source URLs.
+- Confirmed paste/drop signals and exact/high-overlap matches are saved as copy-review flags; admin cards render a red warning.
+- Confirmed the admin direct-publish API checks the database-returned row and does not falsely report a duplicate diverted to pending as published.
+- Confirmed public article source links are restricted to HTTPS.
+- These are source inspections only. No Supabase migration or end-to-end preview/browser test has been run; status remains **BLOCKED** until the draft migration is applied with approval and preview tests pass.
