@@ -38,7 +38,7 @@ body{margin:0;background:#f3f6f4;color:#173326;font-family:Arial,sans-serif}
 <input name="email" type="email" required maxlength="254" placeholder="আপনার ইমেইল"></label>
 <label>বর্তমান ঠিকানা *
 <textarea name="address" required maxlength="300" rows="3" placeholder="গ্রাম/এলাকা, ইউনিয়ন, উপজেলা, জেলা"></textarea></label>
-<label>কোন পদে আবেদন করবেন? *
+<label>কোন এলাকা/অঞ্চল থেকে সংবাদ সংগ্রহ করবেন? *\n<textarea name="news_collection_area" required maxlength="300" rows="3" placeholder="যে উপজেলা, জেলা, শহর বা দেশ থেকে সংবাদ সংগ্রহ করবেন"></textarea></label>\n<label>কোন পদে আবেদন করবেন? *
 <select name="reporter_post" required>
 <option value="">পদ নির্বাচন করুন</option>
 <option value="উপজেলা প্রতিনিধি">উপজেলা প্রতিনিধি</option>
@@ -245,7 +245,7 @@ form.addEventListener("submit",async e=>{
  btn.disabled=true;msg.textContent="আবেদন জমা হচ্ছে...";
  try{
   const base64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(file);});
-  const response=await fetch("/api/submit-reporter-application",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({full_name:d.full_name,phone:d.phone,email:d.email,address:d.address,reporter_post:d.reporter_post,citizenship_country:d.citizenship_country,is_expatriate:d.is_expatriate,current_country:d.current_country,photo_base64:base64,photo_type:file.type})});
+  const response=await fetch("/api/submit-reporter-application",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({full_name:d.full_name,phone:d.phone,email:d.email,address:d.address,news_collection_area:d.news_collection_area,reporter_post:d.reporter_post,citizenship_country:d.citizenship_country,is_expatriate:d.is_expatriate,current_country:d.current_country,photo_base64:base64,photo_type:file.type})});
   const result=await response.json();
   if(!response.ok||!result.ok)throw new Error(result.error||"আবেদন জমা হয়নি।");
   form.reset();msg.textContent="আপনার আবেদন সফলভাবে জমা হয়েছে। অ্যাডমিন যাচাই করে সিদ্ধান্ত জানাবেন।";
