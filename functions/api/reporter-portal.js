@@ -46,6 +46,7 @@ export async function onRequest({request,env}){
    if(!imageTypes[imageType]||imageBase64.length>7_000_000)return reply({error:"ছবির ধরন সঠিক নয় অথবা ছবিটি ৫ MB-এর বেশি।"},400);
   }
   if(title.length<5||title.length>180||body.length<20||body.length>12000)return reply({error:"শিরোনাম ও বিস্তারিত সঠিকভাবে লিখুন।"},400);
+  if(category==="আন্তর্জাতিক খবর"&&body.length+source_url.length+20>12000)return reply({error:"সূত্রের লিংকসহ বিস্তারিত ১২,০০০ অক্ষরের মধ্যে রাখুন।"},400);
   if(video_url&&!/^https:\/\//i.test(video_url))return reply({error:"ভিডিওর লিংক https:// দিয়ে শুরু হতে হবে।"},400);
 
   // পুরোনো, অপেক্ষমাণ ও প্রকাশিত সংবাদে একই/খুব কাছাকাছি লেখা খোঁজা
