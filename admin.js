@@ -205,7 +205,8 @@ async function loadReporters() {
         "\nমোবাইল: " + (r.phone || "নেই") +
         "\nইমেইল: " + (r.email || "নেই") +
         "\nঠিকানা: " + (r.address || "নেই") +
-        "\nনাগরিকত্ব: " + (r.citizenship_country || "উল্লেখ নেই") +
+        "\nসংবাদ সংগ্রহের এলাকা: " + (r.news_collection_area || "উল্লেখ নেই") +
+        "\nনাগরিকত্ব: " (r.citizenship_country || "উল্লেখ নেই") +
         "\nপ্রবাসী: " + (r.is_expatriate === true ? "হ্যাঁ" : r.is_expatriate === false ? "না" : "উল্লেখ নেই") +
         "\nবর্তমান দেশ: " + (r.current_country || "উল্লেখ নেই");
       const state = document.createElement("p");
@@ -340,6 +341,9 @@ async function loadRequests() {
     const address = document.createElement("p");
     address.textContent = "ঠিকানা: " + (request.address || "দেওয়া হয়নি");
 
+    const collectionArea = document.createElement("p");
+    collectionArea.textContent = "সংবাদ সংগ্রহের এলাকা: " + (request.news_collection_area || "উল্লেখ নেই");
+
     const post = document.createElement("p");
     post.textContent = "আবেদনকৃত পদ: " + (request.reporter_post || "উল্লেখ নেই");
 
@@ -439,7 +443,7 @@ async function loadRequests() {
     };
 
     actions.append(approve, reject, deleteRequest);
-    card.append(name, email, phone, address, post, citizenship, expatriate, currentCountry, date, info, actions);
+    card.append(name, email, phone, address, collectionArea, post, citizenship, expatriate, currentCountry, date, info, actions);
     box.appendChild(card);
   }
 }
