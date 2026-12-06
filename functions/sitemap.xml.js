@@ -10,7 +10,7 @@ export async function onRequest({ env }) {
     if (response.ok) {
       const rows = await response.json();
       for (const row of rows) {
-        if (!/^[0-9a-f-]{8,64}$/i.test(String(row.id))) continue;
+        if (!/^[1-9][0-9]{0,18}$/.test(String(row.id)) || BigInt(row.id) > 9223372036854775807n) continue;
         const loc = SITE + "/news/" + encodeURIComponent(row.id);
         const lastmod = row.created_at ? new Date(row.created_at).toISOString() : "";
         urls.push(`<url><loc>${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq></url>`);
