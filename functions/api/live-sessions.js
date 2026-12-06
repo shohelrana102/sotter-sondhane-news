@@ -103,7 +103,7 @@ export async function onRequest({request,env}){
   }
   if(input.action==="visibility"){
    if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(sessionId)||typeof input.visible!=="boolean")return reply({error:"সেশন বা দৃশ্যমানতার তথ্য সঠিক নয়।"},400);
-   const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&portal_expires_at=gt."+encodeURIComponent(new Date().toISOString()),{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({portal_visible:input.visible,updated_at:new Date().toISOString()})});
+   const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&or=(is_live.eq.true,portal_expires_at.gt."+encodeURIComponent(new Date().toISOString())+")",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({portal_visible:input.visible,updated_at:new Date().toISOString()})});
    if(!r.ok)return reply({error:"লাইভের দৃশ্যমানতা পরিবর্তন হয়নি।"},503);
    const rows=await r.json();if(!rows.length)return reply({error:"সেশনটি পাওয়া যায়নি অথবা ২৪ ঘণ্টার মেয়াদ শেষ।"},404);
    await audit(sessionId,actor,"admin","portal_visibility_changed",{visible:input.visible});
