@@ -56,3 +56,15 @@ Environment: GitHub source inspection on `integration/modern-safety-live`. No pr
 - Cases: `1`, `987654321`, maximum signed 64-bit ID, `0`, negative value, decimal value, value above signed 64-bit maximum, and 20-digit value.
 - Result: **PASS — 8/8 cases matched expected results.**
 - Scope limitation: this validates the ID predicate only; Cloudflare route execution, Supabase lookup, and sitemap integration remain BLOCKED pending preview testing.
+
+
+## 2026-12-07 — New source/copy-review implementation (static review)
+
+- Representative form now captures news country, source name, optional source URL, and paste/drop detection.
+- Server-side representative API requires a source name for non-Bangladesh news, validates HTTPS source URLs, checks for exact or high-overlap matches against the latest portal submissions, and keeps flagged items in `pending`.
+- Admin pending-news cards display a red special-review warning and source/country metadata.
+- Public article page displays source attribution.
+- Draft migration `migrations/20261207_news_source_and_copy_review.sql` adds database fields and changes the duplicate trigger to mark exact duplicates pending instead of silently rejecting them.
+- **BLOCKED:** the migration has not been applied to Supabase; preview/runtime tests and direct API bypass tests have not been run.
+- Limitation: paste/drop detection is a signal, not proof of plagiarism. Server-side similarity currently compares against recent portal news only; it does not crawl or compare every external website. Admin must verify source and originality before publication.
+- Concurrent representative live requirements have been recorded but are not yet implemented; current live API/database remains single-session.
