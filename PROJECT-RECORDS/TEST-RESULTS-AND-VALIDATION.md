@@ -48,3 +48,11 @@ Environment: GitHub source inspection on `integration/modern-safety-live`. No pr
 - The current live implementation remains admin-only and single-session. It does not yet meet representative self-start, multiple concurrent sessions, full Live Control Center, owner-only stop permissions, audit log, or simultaneous Facebook + YouTube multistream requirements.
 - The new collection-area migration must be reviewed and explicitly approved before applying to Supabase.
 - No functional PASS is recorded in this review. Run the runtime/security tests in a preview/staging environment after the required migration is approved and applied.
+
+
+### Executed local check
+- Test: positive 64-bit numeric news ID validator (the same regex and BigInt boundary used by the article route and sitemap).
+- Environment: local Node.js runtime in the working container.
+- Cases: `1`, `987654321`, maximum signed 64-bit ID, `0`, negative value, decimal value, value above signed 64-bit maximum, and 20-digit value.
+- Result: **PASS — 8/8 cases matched expected results.**
+- Scope limitation: this validates the ID predicate only; Cloudflare route execution, Supabase lookup, and sitemap integration remain BLOCKED pending preview testing.
