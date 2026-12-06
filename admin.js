@@ -764,4 +764,57 @@ function setupAdminPublishForm() {
   });
 }
 
-function setupLiveControls(){if(document.querySelector("#liveControlPanel"))return;const p=document.createElement("section");p.id="liveControlPanel";p.className="panel";p.innerHTML='<h2>🔴 Live TV নিয়ন্ত্রণ</h2><p>Facebook Page ও YouTube Channel-এর Public Live লিংক দিন। অন্তত একটি লিংক প্রয়োজন।</p><label>লাইভের শিরোনাম<input id="liveTitle" maxlength="160"></label><label>YouTube Live লিংক<input id="liveYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..."></label><label>Facebook Live লিংক<input id="liveFacebook" type="url" placeholder="https://www.facebook.com/..."></label><button class="button" id="publishLive" type="button">লাইভ পোর্টালে প্রকাশ করুন</button> <button class="button danger" id="endLive" type="button">লাইভ শেষ করুন</button><p id="liveControlMsg" role="status"></p><small>শেষ করার পর ২৪ ঘণ্টা পোর্টালে থাকবে; এরপর শুধু পোর্টাল থেকে লুকাবে। Facebook/YouTube-এর ভিডিও মুছবে না।</small>';dash.insertBefore(p,dash.firstChild.nextSibling);const msg=p.querySelector("#liveControlMsg");const send=async(payload)=>{const {data,error}=await db.auth.getSession();if(error)throw error;const token=data.session?.access_token;if(!token)throw Error("অ্যাডমিন লগইন করুন।");const r=await fetch("/api/live-video",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":cfg.SUPABASE_ANON_KEY},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw Error(d.error||"অনুরোধ সম্পন্ন হয়নি।");return d;};p.querySelector("#publishLive").onclick=async()=>{const b=p.querySelector("#publishLive");b.disabled=true;try{msg.textContent=(await send({action:"start",title:p.querySelector("#liveTitle").value,youtube_url:p.querySelector("#liveYoutube").value,facebook_url:p.querySelector("#liveFacebook").value})).message;}catch(e){msg.textContent="সমস্যা: "+e.message;}finally{b.disabled=false;}};p.querySelector("#endLive").onclick=async()=>{if(!confirm("লাইভ শেষ হিসেবে চিহ্নিত করবেন?"))return;const b=p.querySelector("#endLive");b.disabled=true;try{msg.textContent=(await send({action:"end"})).message;}catch(e){msg.textContent="সমস্যা: "+e.message;}finally{b.disabled=false;}};}
+function setupLiveControls(){
+ if(document.querySelector("#liveControlPanel"))return;
+ const p=document.createElement("section");p.id="liveControlPanel";p.className="panel";
+ p.innerHTML='<h2>🔴 Live Control Center — একাধিক লাইভ</h2><p>একাধিক প্রতিনিধি একই সময়ে লাইভ করতে পারবেন। অ্যাডমিন সব লাইভ দেখতে, যেকোনো লাইভ বন্ধ করতে এবং পোর্টাল থেকে লুকাতে পারবেন।</p><div id="liveGlobalState"></div><button class="button" id="toggleRepresentativeLives" type="button">প্রতিনিধিদের নতুন লাইভ বন্ধ/চালু</button><hr><h3>অ্যাডমিনের নিজস্ব লাইভ সেশন</h3><form id="adminLiveStart"><label>লাইভের শিরোনাম *<input name="title" required minlength="5" maxlength="160"></label><label>কোথা থেকে লাইভ করছেন? *<input name="origin" required minlength="2" maxlength="180"></label><label>সংক্ষিপ্ত বিবরণ *<textarea name="description" required minlength="10" maxlength="1200"></textarea></label><label>YouTube Live লিংক<input name="youtube_url" type="url"></label><label>Facebook Live লিংক<input name="facebook_url" type="url"></label><button class="button" type="submit">অ্যাডমিন লাইভ সেশন যুক্ত করুন</button></form><p id="liveControlMsg" role="status"></p><h3>সকল লাইভ সেশন</h3><button class="button" id="refreshLiveCenter" type="button">তালিকা রিফ্রেশ</button><div id="liveSessionList" aria-live="polite">লোড হচ্ছে...</div><hr><h3>প্রতিনিধিদের লাইভ অনুমতি</h3><div id="liveRepresentativePermissions"></div><hr><h3>সাম্প্রতিক কার্যক্রম</h3><div id="liveAuditList"></div><small>লাইভের লিংক যুক্ত করা মানে এই পোর্টাল ক্যামেরা/এনকোডার চালু করছে না। প্রতিনিধিকে Facebook বা YouTube-এ সম্প্রচার শুরু করে তার Public Live URL দিতে হবে।</small>';
+ dash.insertBefore(p,dash.firstChild.nextSibling);
+ const msg=p.querySelector("#liveControlMsg");
+ const send=async(payload)=>{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  const token=data.session?.access_token;if(!token)throw Error("অ্যাডমিন লগইন করুন।");
+  const r=await fetch("/api/live-sessions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":cfg.SUPABASE_ANON_KEY},body:JSON.stringify(payload)});
+  const d=await r.json();if(!r.ok)throw Error(d.error||"অনুরোধ সম্পন্ন হয়নি।");return d;
+ };
+ const get=async()=>{
+  const {data}=await db.auth.getSession();const token=data.session?.access_token;if(!token)throw Error("অ্যাডমিন লগইন করুন।");
+  const r=await fetch("/api/live-sessions",{headers:{"Authorization":"Bearer "+token,"apikey":cfg.SUPABASE_ANON_KEY}});
+  const d=await r.json();if(!r.ok)throw Error(d.error||"লাইভ তালিকা পাওয়া যায়নি।");return d;
+ };
+ const node=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e;};
+ const refresh=async()=>{
+  const list=p.querySelector("#liveSessionList"),reps=p.querySelector("#liveRepresentativePermissions"),audit=p.querySelector("#liveAuditList");
+  list.textContent="লাইভ সেশন লোড হচ্ছে...";
+  try{
+   const d=await get();p.dataset.representativeLiveEnabled=String(d.settings?.representative_live_enabled!==false);
+   p.querySelector("#liveGlobalState").textContent=d.settings?.representative_live_enabled===false?"অবস্থা: প্রতিনিধিদের নতুন লাইভ সাময়িক বন্ধ":"অবস্থা: প্রতিনিধিদের নতুন লাইভ চালু";
+   list.innerHTML="";
+   if(!d.sessions.length)list.textContent="কোনো লাইভ সেশন নেই।";
+   for(const item of d.sessions){
+    const card=document.createElement("article");card.className="news-item";
+    card.append(node("h4",item.title));
+    card.append(node("p","প্রতিনিধি/অ্যাডমিন: "+item.started_by_name+" · "+item.started_by_role+" · "+(item.is_live?"লাইভ চলছে":"লাইভ শেষ")));
+    card.append(node("p","স্থান: "+item.origin));
+    card.append(node("p","বিবরণ: "+item.description));
+    card.append(node("small","Session ID: "+item.id+" · শুরু: "+new Date(item.started_at).toLocaleString("bn-BD")+(item.ended_at?" · শেষ: "+new Date(item.ended_at).toLocaleString("bn-BD"):"")));
+    card.append(node("p","পোর্টালে দৃশ্যমান: "+(item.portal_visible?"হ্যাঁ":"না")+" · YouTube: "+(item.youtube_url?"লিংক যুক্ত":"নেই")+" · Facebook: "+(item.facebook_url?"লিংক যুক্ত":"নেই")));
+    if(item.is_live){const end=node("button","এই লাইভ বন্ধ করুন");end.type="button";end.className="button danger";end.onclick=async()=>{if(!confirm("এই প্রতিনিধির লাইভ বন্ধ করবেন?"))return;end.disabled=true;try{msg.textContent=(await send({action:"end",session_id:item.id})).message;await refresh();}catch(e){msg.textContent=e.message;end.disabled=false;}};card.append(end);}
+    if(!item.is_live&&Date.parse(item.portal_expires_at||"")>Date.now()){const visibility=node("button",item.portal_visible?"পোর্টাল থেকে লুকান":"পোর্টালে আবার দেখান");visibility.type="button";visibility.className="button";visibility.onclick=async()=>{visibility.disabled=true;try{msg.textContent=(await send({action:"visibility",session_id:item.id,visible:!item.portal_visible})).message;await refresh();}catch(e){msg.textContent=e.message;visibility.disabled=false;}};card.append(visibility);}
+    list.append(card);
+   }
+   reps.innerHTML="";
+   for(const rep of d.representatives||[]){
+    const row=document.createElement("div");row.className="news-item";
+    row.append(node("span",rep.full_name+" · "+(rep.reporter_post||"প্রতিনিধি")+" · লাইভ অনুমতি: "+(rep.live_enabled===false?"বন্ধ":"চালু")+" "));
+    const btn=node("button",rep.live_enabled===false?"লাইভ অনুমতি চালু করুন":"লাইভ অনুমতি বন্ধ করুন");btn.type="button";btn.onclick=async()=>{btn.disabled=true;try{msg.textContent=(await send({action:"representative_permission",user_id:rep.user_id,enabled:rep.live_enabled===false})).message;await refresh();}catch(e){msg.textContent=e.message;btn.disabled=false;}};row.append(btn);reps.append(row);
+   }
+   audit.innerHTML="";
+   if(!d.audit?.length)audit.textContent="এখনো কোনো কার্যক্রমের রেকর্ড নেই।";
+   for(const log of (d.audit||[]).slice(0,30)){audit.append(node("p",new Date(log.created_at).toLocaleString("bn-BD")+" · "+log.actor_role+" · "+log.action+" · "+(log.session_id||"সিস্টেম")));}
+  }catch(e){list.textContent="লাইভ তালিকা লোড হয়নি: "+e.message;}
+ };
+ p.querySelector("#adminLiveStart").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector("button");btn.disabled=true;try{const payload=Object.fromEntries(new FormData(form));msg.textContent=(await send({action:"start",...payload})).message;form.reset();await refresh();}catch(err){msg.textContent="লাইভ সেশন তৈরি হয়নি: "+err.message;}finally{btn.disabled=false;}});
+ p.querySelector("#toggleRepresentativeLives").onclick=async()=>{const enabled=p.dataset.representativeLiveEnabled!=="true";if(!enabled&&!confirm("প্রতিনিধিদের নতুন লাইভ শুরু সাময়িক বন্ধ করবেন? চলমান লাইভ বন্ধ হবে না।"))return;try{msg.textContent=(await send({action:"global_permission",enabled})).message;await refresh();}catch(e){msg.textContent=e.message;}};
+ p.querySelector("#refreshLiveCenter").onclick=refresh;
+ refresh();
+}
