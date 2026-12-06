@@ -37,7 +37,7 @@ button:disabled{opacity:.6}
 <section id="portal" hidden>
 <section class="panel">
 <div class="profile"><img id="profilePhoto" alt="সাংবাদিকের ছবি"><div><h2 id="profileName"></h2><p id="profilePost"></p><p id="profileContact" class="muted"></p></div></div>
-<p id="profileAddress"></p><label>নতুন প্রোফাইল ছবি<input id="newProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="saveProfilePhoto" type="button">প্রোফাইল ছবি পরিবর্তন করুন</button><p id="profileMessage" role="status"></p><button id="logout" type="button">লগআউট</button>
+<p id="profileAddress"></p><p id="profileCollectionArea"></p><label>নতুন প্রোফাইল ছবি<input id="newProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="saveProfilePhoto" type="button">প্রোফাইল ছবি পরিবর্তন করুন</button><p id="profileMessage" role="status"></p><button id="logout" type="button">লগআউট</button>
 </section>
 <section class="panel">
 <h2>নতুন সংবাদ জমা দিন</h2>
@@ -83,6 +83,7 @@ async function loadPortal(){
   document.querySelector("#profilePost").textContent="পদ: "+d.profile.reporter_post;
   document.querySelector("#profileContact").textContent="মোবাইল: "+d.profile.phone+" · "+d.profile.email;
   document.querySelector("#profileAddress").textContent="ঠিকানা: "+d.profile.address;
+  document.querySelector("#profileCollectionArea").textContent="সংবাদ সংগ্রহের এলাকা: "+(d.profile.news_collection_area||"উল্লেখ নেই");
   const box=document.querySelector("#myNews");box.innerHTML="";
   if(!d.news.length){box.textContent="এখনো কোনো সংবাদ জমা দেননি।";return;}
   for(const n of d.news){const item=document.createElement("article");item.className="news-item";
