@@ -37,7 +37,8 @@
 </section>
 <section class="panel">
 <h2>নতুন সংবাদ জমা দিন</h2>
-<p class="muted">আপনার সংবাদ অ্যাডমিন অনুমোদনের পর মূল ওয়েবসাইটে প্রকাশিত হবে।</p>
+<p class="muted">আপনার সংবাদ অ্যাডমিন অনুমোদনের পর মূল ওয়েবসাইটে প্রকাশিত হবে। আপনার নিবন্ধিত নাম ও প্রতিনিধির পদবি অ্যাকাউন্ট থেকে স্বয়ংক্রিয়ভাবে যুক্ত হবে—এখানে আলাদা করে নাম লিখতে হবে না।</p>
+<div class="news-item" aria-live="polite"><strong>সংবাদে প্রকাশিত হবে:</strong><p id="submissionByline">আপনার নিবন্ধিত পরিচয় লোড হচ্ছে...</p><small class="muted">এই পরিচয় অ্যাকাউন্ট থেকে নেওয়া হয়; প্রতিনিধি নিজে সংবাদ ফরমে পরিবর্তন করতে পারবেন না।</small></div>
 <form id="newsForm">
 <p class="copy-warning">সতর্কতা: অন্য জায়গা থেকে কপি-পেস্ট করা যাবে না। সংবাদ নিজের ভাষায় লিখুন। কপি বা পুরোনো সংবাদের সঙ্গে বেশি মিল পেলে জমা বাতিল হবে।</p>
 <label>সংবাদের শিরোনাম<input name="title" required minlength="5" maxlength="180"></label>
@@ -85,6 +86,7 @@ async function loadPortal(){
   document.querySelector("#profilePhoto").src=d.profile.photo_url||"";
   document.querySelector("#profileName").textContent=d.profile.full_name;
   document.querySelector("#profilePost").textContent="পদ: "+d.profile.reporter_post;
+  document.querySelector("#submissionByline").textContent=d.profile.full_name+" · "+d.profile.reporter_post;
   document.querySelector("#profileContact").textContent="মোবাইল: "+d.profile.phone+" · "+d.profile.email;
   document.querySelector("#profileAddress").textContent="ঠিকানা: "+d.profile.address;
   const box=document.querySelector("#myNews");box.innerHTML="";
