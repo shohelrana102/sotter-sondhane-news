@@ -13,6 +13,11 @@ create table if not exists public.news (
   phone text not null default '',
   image_url text not null default '',
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  news_country text not null default 'বাংলাদেশ',
+  source_name text not null default '',
+  source_url text not null default '',
+  copy_review_required boolean not null default false,
+  copy_review_reason text not null default '',
   created_at timestamptz not null default now()
 );
 create index if not exists news_status_created_idx on public.news(status,created_at desc);
