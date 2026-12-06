@@ -83,3 +83,11 @@
 - একটি SQL migration ফাইলে literal `\\n` formatting ত্রুটি ঠিক করা হয়েছে।
 - বিস্তারিত কোড-রেকর্ড: [IMPLEMENTED-CODE-RECORD.md](IMPLEMENTED-CODE-RECORD.md)।
 - পরীক্ষার অবস্থা: static source review করা হয়েছে; runtime test এখনো BLOCKED। নতুন collection-area migration draft Supabase-এ চালানো হয়নি।
+
+
+## 2026-12-07 — নতুন প্রতিনিধি সংবাদ ও লাইভ নির্দেশনা
+- বাংলাদেশের বাইরের দেশের সংবাদে প্রতিনিধি ফরমে সূত্রের নাম বাধ্যতামূলক করা হয়েছে; সূত্র URL ঐচ্ছিক কিন্তু সমর্থিত। সংবাদ-দেশ ও সূত্র public article-এও দেখানো হবে।
+- পেস্ট/ড্রপ signal এবং পোর্টালের সাম্প্রতিক সংবাদে exact/high-overlap match পেলে সংবাদ auto-publish হবে না; red warning সহ pending admin review-তে থাকবে।
+- কপি শনাক্তকরণ সব ইন্টারনেট সাইটের plagiarism scan নয়; এটি paste/drop signal ও portal-internal comparison। অ্যাডমিনকে উৎস ও মৌলিকতা যাচাই করতে হবে।
+- একাধিক প্রতিনিধি একই সময়ে লাইভ এবং বাধ্যতামূলক title/location/short description নতুন requirement হিসেবে live spec-এ যুক্ত হয়েছে; বর্তমান live backend এখনো single-session, তাই এটি বাস্তবায়িত নয়।
+- SQL migration draft Supabase-এ চালানো হয়নি।
