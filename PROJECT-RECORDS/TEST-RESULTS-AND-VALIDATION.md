@@ -28,3 +28,23 @@
 
 ## বর্তমান ফলাফল
 এখনো এই নথিতে কোনো লাইভ-ব্যবস্থার PASS দাবি করা হয়নি। কোড ও পরিবেশ প্রস্তুত হলে প্রতিটি পরীক্ষা চালিয়ে এখানে ফল যুক্ত করতে হবে।
+
+
+## 2026-12-07 — Integration branch code review (static review only)
+
+Environment: GitHub source inspection on `integration/modern-safety-live`. No production deployment, no Supabase migration execution, and no live API runtime test were performed.
+
+| Review item | Static review result | Runtime status |
+|---|---|---|
+| Representative application sends required news collection area | Form → API payload → server validation/insert → approval/profile → admin list and representative profile fields are connected in source | BLOCKED — DB migration is only a draft and has not been applied |
+| Article route ID validation | Corrected to accept positive 64-bit numeric IDs, matching `news.id bigint identity` | BLOCKED — route not executed against preview/database |
+| Sitemap ID validation | Corrected to include numeric news IDs | BLOCKED — sitemap not generated in a running Pages environment |
+| Live session end transition | End action now filters to active row and rejects already-ended sessions | BLOCKED — no authenticated admin API test |
+| Live session expiry display | Ended row with missing/invalid expiry no longer remains public indefinitely | BLOCKED — no browser/API runtime test |
+| Single live slot overwrite | New start now refuses to overwrite an active single-session row | BLOCKED — concurrent request race/runtime behavior not tested |
+| SQL migration formatting | Literal backslash-n separators replaced with actual SQL line breaks | BLOCKED — SQL was not executed |
+
+### Outstanding review findings
+- The current live implementation remains admin-only and single-session. It does not yet meet representative self-start, multiple concurrent sessions, full Live Control Center, owner-only stop permissions, audit log, or simultaneous Facebook + YouTube multistream requirements.
+- The new collection-area migration must be reviewed and explicitly approved before applying to Supabase.
+- No functional PASS is recorded in this review. Run the runtime/security tests in a preview/staging environment after the required migration is approved and applied.
