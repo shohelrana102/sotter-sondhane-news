@@ -85,3 +85,5 @@ Environment: GitHub source inspection on `integration/modern-safety-live`. No pr
 - Static source checks confirmed independent session table, UUID session IDs, unique active session per owner, required title/origin/description, per-representative permission, global representative-live switch, server-side owner check, admin stop override, 24-hour expiry, audit writes, representative UI, admin controls, and multi-session homepage rendering.
 - **Not yet runtime tested:** Supabase migration execution, RLS/service-role behavior, concurrent inserts, authenticated owner/admin API calls, unauthorized representative A stopping representative B, browser rendering, and real Facebook/YouTube embeds.
 - Status: source implementation drafted on `integration/modern-safety-live`; deployment and database migration remain blocked pending owner approval.
+
+- Additional static checks: admin Live Control Center includes elapsed duration and Featured toggle; unauthorized cross-owner stop attempts are logged and still return 403 even if audit logging fails.
