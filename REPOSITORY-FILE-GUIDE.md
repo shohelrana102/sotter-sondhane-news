@@ -1,32 +1,25 @@
-# REPOSITORY-FILE-GUIDE
+# PROJECT RECORDS — ফাইল খুঁজে পাওয়ার নির্দেশিকা
 
-প্রকল্প: **সত্যের সন্ধানে সব সময়**
-কাজের শাখা: `integration/modern-safety-live`
+প্রকল্প: **সত্যের সন্ধানে সব সময়**  
+Repository: `shohelrana102/sotter-sondhane-news`  
+বর্তমান কাজের শাখা: `integration/modern-safety-live`
 
-এই ফাইল-নাম পদ্ধতি ব্যবহার করলে ভবিষ্যতে অন্য কেউও সহজে কাজ খুঁজে পাবে।
+## নতুন ডেভেলপার কোথা থেকে শুরু করবেন
+প্রথমে এক জায়গায় সাজানো সব পরিকল্পনা, কোড-রেকর্ড ও পরীক্ষার নথি দেখতে **[PROJECT-RECORDS ফোল্ডার খুলুন](./PROJECT-RECORDS/)**।
 
-## ফাইলের নামের শ্রেণি
+### প্রধান নথি
+1. [সর্বশেষ সিদ্ধান্ত ও কাজের অবস্থা](./PROJECT-RECORDS/PLAN-TODAYS-DECISIONS-AND-IMPLEMENTATION-STATUS.md)
+2. [পুরো পোর্টালের মাস্টার পরিকল্পনা](./PROJECT-RECORDS/PLAN-PORTAL-MASTER-PLAN.md)
+3. [লাইভ ও সামাজিক মাধ্যমের শর্ত](./PROJECT-RECORDS/PLAN-LIVE-AND-SOCIAL-REQUIREMENTS.md)
+4. [পরীক্ষার ফলাফল — PASS/FAIL/BLOCKED](./PROJECT-RECORDS/TEST-RESULTS-AND-VALIDATION.md)
+5. [পরীক্ষামূলক কোড ও prototype-এর নিয়ম](./PROJECT-RECORDS/EXPERIMENTAL-CODE-AND-PROTOTYPE-GUIDE.md)
+6. [ফাইল সংরক্ষণ ও নামকরণের নির্দেশিকা](./PROJECT-RECORDS/REPOSITORY-FILE-GUIDE.md)
 
-| Prefix | অর্থ | কী থাকবে |
-|---|---|---|
-| `PLAN-` | পরিকল্পনামূলক | সিদ্ধান্ত, চাহিদা, নকশা, কাজের তালিকা |
-| `TEST-` | পরীক্ষামূলক/পরীক্ষার রেকর্ড | টেস্ট কেস, PASS/FAIL, ত্রুটি ও পুনঃপরীক্ষা |
-| `EXPERIMENTAL-` | পরীক্ষামূলক কোড | prototype, proof-of-concept, অসম্পূর্ণ পরীক্ষা |
-| `SECURITY-` | নিরাপত্তা | authorization, access control, threat review |
-| `MIGRATION-` | ডাটাবেস পরিবর্তনের খসড়া | SQL migration draft; অনুমতি ছাড়া চালানো যাবে না |
-| `IMPLEMENTED-` | বাস্তবে লেখা কোডের নথি | শুধু code review ও পরীক্ষার পরে সম্পন্ন অংশ |
+## আসল কোড কোথায়?
+ওয়েবসাইটের source code repository-র root directory এবং `functions/`, `migrations/` ইত্যাদি ফোল্ডারে আছে। `PROJECT-RECORDS`-এ পরিকল্পনা ও কাজের রেকর্ড রাখা হয়; এটি source code-এর বিকল্প নয়।
 
-## প্রধান নথি
-- [PLAN-TODAYS-DECISIONS-AND-IMPLEMENTATION-STATUS.md](PLAN-TODAYS-DECISIONS-AND-IMPLEMENTATION-STATUS.md) — সর্বশেষ সিদ্ধান্ত ও কোন কাজ বাকি/সম্পন্ন তার অবস্থা।
-- [PLAN-LIVE-AND-SOCIAL-REQUIREMENTS.md](PLAN-LIVE-AND-SOCIAL-REQUIREMENTS.md) — লাইভ ও সামাজিক মাধ্যমের পূর্ণ চাহিদা।
-- [PLAN-PORTAL-MASTER-PLAN.md](PLAN-PORTAL-MASTER-PLAN.md) — সামগ্রিক নিউজ পোর্টাল পরিকল্পনা।
-- [TEST-RESULTS-AND-VALIDATION.md](TEST-RESULTS-AND-VALIDATION.md) — চালানো পরীক্ষার প্রকৃত ফলাফল।
-- [EXPERIMENTAL-CODE-AND-PROTOTYPE-GUIDE.md](EXPERIMENTAL-CODE-AND-PROTOTYPE-GUIDE.md) — prototype সংরক্ষণ ও ব্যবহারের নিয়ম।
-
-## বাধ্যতামূলক কাজের নিয়ম
-- প্রতিটি পরিবর্তন নির্দিষ্ট branch-এ commit করতে হবে।
-- PLAN নথি feature সম্পন্ন হওয়ার প্রমাণ নয়।
-- TEST নথিতে কেবল সত্যিকারের চালানো পরীক্ষার ফল লিখতে হবে।
-- EXPERIMENTAL কোড production-এ ব্যবহার করা যাবে না।
-- main/production deploy বা Supabase migration চালানোর আগে মালিকের স্পষ্ট অনুমতি নিতে হবে।
-- পুরোনো কার্যকর login, news approval, storage, duplicate protection ও security নষ্ট করা যাবে না।
+## কাজের নিরাপত্তা
+- কাজ শুরুর আগে branch ও বর্তমান code পরীক্ষা করুন।
+- `main`/production-এ merge বা deploy এবং Supabase migration চালাতে মালিকের স্পষ্ট অনুমতি লাগবে।
+- password, service-role key, OAuth token, stream key বা অন্য secret repository-তে লিখবেন না।
+- পরীক্ষা না চালিয়ে TEST নথিতে PASS লিখবেন না।
