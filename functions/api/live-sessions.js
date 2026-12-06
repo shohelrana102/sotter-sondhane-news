@@ -77,7 +77,7 @@ export async function onRequest({request,env}){
    const get=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&select=id,started_by,started_by_role,is_live",{headers:serviceHeaders});
    if(!get.ok)return reply({error:"লাইভ সেশন যাচাই করা যায়নি।"},503);
    const session=(await get.json())[0];if(!session||!session.is_live)return reply({error:"এই লাইভটি সক্রিয় নেই অথবা আগেই শেষ হয়েছে।"},409);
-   if(!admin&&session.started_by!==user.id)return reply({error:"নিরাপত্তার কারণে অন্য প্রতিনিধির লাইভ আপনি বন্ধ করতে পারবেন না।"},403);
+   if(!admin&&session.started_by!==user.id){await audit(sessionId,actor,role,"unauthorized_stop_attempt",{session_owner:session.started_by});return reply({error:"নিরাপত্তার কারণে অন্য প্রতিনিধির লাইভ আপনি বন্ধ করতে পারবেন না।"},403);}
    const now=new Date(),expires=new Date(now.getTime()+24*HOUR);
    const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&is_live=eq.true",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({is_live:false,ended_at:now.toISOString(),portal_expires_at:expires.toISOString(),updated_at:now.toISOString()})});
    if(!r.ok)return reply({error:"লাইভ শেষের সময় সংরক্ষণ হয়নি।"},503);
