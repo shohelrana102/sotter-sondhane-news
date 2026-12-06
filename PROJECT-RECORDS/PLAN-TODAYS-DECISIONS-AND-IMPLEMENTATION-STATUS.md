@@ -74,3 +74,12 @@
 6. provider/OBS integration-এর free-first proof-of-concept; বাস্তব destination test ছাড়া multistream সম্পন্ন দাবি নয়।
 7. unit/integration/security tests এবং ফলাফল এই নথিতে update।
 8. owner review ও explicit approval-এর পরই production release বিবেচনা।
+
+
+## 2026-12-07 — পূর্ববর্তী কোড পর্যালোচনা ও সংশোধন
+- প্রতিনিধি আবেদনপত্রে বাধ্যতামূলক সংবাদ সংগ্রহের এলাকা field যুক্ত করে form, submission API, approval API, admin list এবং representative profile-এ সংযুক্ত করা হয়েছে।
+- `news.id` ডাটাবেসে bigint হওয়ার সঙ্গে article route ও sitemap-এর ID validation মিলিয়ে সংশোধন করা হয়েছে; আগের UUID-সদৃশ validation সংখ্যাসূচক সংবাদ ID-কে ভুলভাবে বাদ দিত।
+- Live API-তে ended session-এর invalid/missing expiry, repeated end এবং active session overwrite-এর ঝুঁকি কমানোর guard যোগ করা হয়েছে।
+- একটি SQL migration ফাইলে literal `\\n` formatting ত্রুটি ঠিক করা হয়েছে।
+- বিস্তারিত কোড-রেকর্ড: [IMPLEMENTED-CODE-RECORD.md](IMPLEMENTED-CODE-RECORD.md)।
+- পরীক্ষার অবস্থা: static source review করা হয়েছে; runtime test এখনো BLOCKED। নতুন collection-area migration draft Supabase-এ চালানো হয়নি।
