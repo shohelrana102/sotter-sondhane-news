@@ -4,9 +4,9 @@ const plain = value => String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+
 export async function onRequest({ params, env }) {
   const id = String(params.id || "");
   if (!/^[1-9][0-9]{0,18}$/.test(id) || BigInt(id) > 9223372036854775807n) return new Response("সংবাদ পাওয়া যায়নি", { status: 404 });
-  const base = env.SUPABASE_URL || "https://juitlxjvqzmuzumlphos.supabase.co";
+  const base = env.SUPABASE_URL;
   const key = env.SUPABASE_ANON_KEY;
-  if (!key) return new Response("সাময়িক সমস্যা", { status: 503 });
+  if (!base || !key) return new Response("সাময়িক সমস্যা", { status: 503 });
   const endpoint = new URL(base + "/rest/v1/news");
   endpoint.search = new URLSearchParams({ id: "eq." + id, status: "eq.approved", select: "id,title,body,author,image_url,category,created_at,news_country,source_name,source_url", limit: "1" }).toString();
   const response = await fetch(endpoint, { headers: { apikey: key, Authorization: "Bearer " + key } });
