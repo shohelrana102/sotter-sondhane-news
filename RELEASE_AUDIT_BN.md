@@ -40,3 +40,9 @@
 
 ## Decision
 **HOLD — NOT PRODUCTION READY.** This is a clean, isolated release candidate for further QA, not an instruction to publish. No merge, Production migration, or deployment has been performed.
+
+
+## CI follow-up
+- Initial CI caught a remaining Production Supabase URL fallback in `functions/api/public-reporter-profile.js`; corrected it.
+- GitHub Actions run #20 completed successfully: 16 JavaScript files and 11 HTML files passed the static project validator.
+- Test Supabase security/performance/health checks: no warning or critical findings. Informational RLS-no-policy findings relate to server-only tables with client access revoked.
