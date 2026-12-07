@@ -13,8 +13,11 @@
 - `migrations/20261208_facebook_news_publications.sql`: database table and atomic claim function.
 - `admin.js`: admin moderation button uses the server endpoint.
 
-## Required isolated TEST setup — not yet applied
-Apply the migration only to the isolated Test Supabase project after explicit approval. Do not apply it to Production yet.
+## Isolated TEST setup status
+- The migration `facebook_news_publications_test` has been applied to the isolated Test Supabase project only.
+- The atomic claim was exercised in a rolled-back test transaction: first claim succeeded, duplicate claim was blocked, failed claim could be retried, and published claim could not be retried.
+- Table and RPC privileges were checked: only `service_role` can read/execute; `anon` and `authenticated` are denied.
+- No test rows remain. Production has not been changed.
 
 Configure the following as Cloudflare Pages server-side environment variables/secrets for a Preview environment:
 - `FACEBOOK_PAGE_ID`
@@ -38,5 +41,5 @@ The Page owner must authorize the Meta app and Page publishing permissions. Neve
 - Run static CI on this feature branch.
 - Run admin approval/rejection tests with real Test Supabase Auth users.
 - Verify Meta Page permissions and photo publishing against a controlled test Page.
-- Add an admin-visible retry/status interface before treating Facebook failures as self-service retryable.
+- An admin-visible failed-post list and retry action now exist in code; they still need authenticated browser/runtime testing.
 - Run Cloudflare Preview browser smoke tests before any Production decision.
