@@ -84,3 +84,9 @@ Branch: `release-candidate/2026-12-07-clean`.
 - Added `QA_NOTES.md` and `RELEASE_AUDIT_BN.md` with executed tests and remaining blockers.
 
 No production merge, deployment, or migration was performed.
+
+
+## 2026-12-07 — Final RC CI correction
+- GitHub Actions caught a hardcoded Production URL in `functions/api/public-reporter-profile.js`; removed it so the endpoint uses only environment-specific configuration.
+- Clean release candidate CI run #20 passed static validation (16 JavaScript files, 11 HTML files).
+- Test Supabase reported no warning/critical findings; informational RLS-no-policy notices are expected for tables intentionally accessed only by server-side service-role APIs.
