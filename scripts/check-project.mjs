@@ -81,12 +81,18 @@ const dashboard = read("reporter-dashboard.html");
 const reporterApi = read("functions/api/reporter-portal.js");
 const adminHtml = read("admin.html");
 const adminApi = read("functions/api/admin-publish-news.js");
+const categoryConfig = read("news-categories.js");
+const serverCategories = read("functions/_shared/news-categories.js");
 for (const category of requiredCategories) {
-  if (!dashboard.includes('value="' + category + '"')) fail("Missing representative category: " + category);
-  if (!reporterApi.includes('"' + category + '"')) fail("Missing server-validated representative category: " + category);
-  if (!adminHtml.includes('value="' + category + '"')) fail("Missing admin category: " + category);
-  if (!adminApi.includes('"' + category + '"')) fail("Missing server-validated admin category: " + category);
+  if (!categoryConfig.includes(category)) fail("Missing legacy category in shared browser taxonomy: " + category);
+  if (!serverCategories.includes(category)) fail("Missing legacy category in server taxonomy: " + category);
 }
+if (!dashboard.includes("populateNewsCategorySelect")) fail("Representative category selector is not connected to shared taxonomy.");
+if (!adminHtml.includes("news-categories.js") || !adminHtml.includes("adminCategory")) fail("Admin category selector is not connected to shared taxonomy.");
+if (!adminApi.includes("NEWS_CATEGORY_VALUES.includes(category)")) fail("Admin API must validate categories against the shared server allowlist.");
+if (!reporterApi.includes("NEWS_CATEGORY_VALUES.includes(category)")) fail("Representative API must validate categories against the shared server allowlist.");
+if (!read("index.html").includes("newsCategoryFilter")) fail("Public homepage is missing the category filter.");
+if (!read("app.js").includes("activeNewsCategory")) fail("Public news category filter is not wired to news cards.");
 const app = read("app.js");
 if (!app.includes(expectedWhatsApp)) fail("WhatsApp contact message does not match the approved preset.");
 const index = read("index.html");
