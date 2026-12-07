@@ -206,7 +206,7 @@ async function loadReporters() {
         "\nইমেইল: " + (r.email || "নেই") +
         "\nঠিকানা: " + (r.address || "নেই") +
         "\nসংবাদ সংগ্রহের এলাকা: " + (r.news_collection_area || "উল্লেখ নেই") +
-        "\nনাগরিকত্ব: " (r.citizenship_country || "উল্লেখ নেই") +
+        "\nনাগরিকত্ব: " + (r.citizenship_country || "উল্লেখ নেই") +
         "\nপ্রবাসী: " + (r.is_expatriate === true ? "হ্যাঁ" : r.is_expatriate === false ? "না" : "উল্লেখ নেই") +
         "\nবর্তমান দেশ: " + (r.current_country || "উল্লেখ নেই");
       const state = document.createElement("p");
