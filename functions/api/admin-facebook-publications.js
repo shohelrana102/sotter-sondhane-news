@@ -36,7 +36,7 @@ export async function onRequest({ request, env }) {
 
     const input = await request.json();
     const newsId = String(input.id || "");
-    if (!/^\\d+$/.test(newsId)) return reply({ error: "সংবাদ আইডি সঠিক নয়।" }, 400);
+    if (!/^[0-9]+$/.test(newsId)) return reply({ error: "সংবাদ আইডি সঠিক নয়।" }, 400);
     const publicationResponse = await fetch(url + "/rest/v1/facebook_news_publications?news_id=eq." + encodeURIComponent(newsId) + "&select=news_id,status", { headers: dbHeaders });
     if (!publicationResponse.ok) return reply({ error: "প্রকাশনার অবস্থা যাচাই করা যায়নি।" }, 500);
     const publication = (await publicationResponse.json())[0];
@@ -53,7 +53,7 @@ export async function onRequest({ request, env }) {
 
     try {
       const baseUrl = env.PORTAL_PUBLIC_BASE_URL;
-      if (!baseUrl || !/^https:\\/\\//i.test(baseUrl)) throw new Error("PORTAL_PUBLIC_BASE_URL server setting is missing or invalid.");
+      if (!baseUrl || !baseUrl.startsWith("https://")) throw new Error("PORTAL_PUBLIC_BASE_URL server setting is missing or invalid.");
       const articleUrl = new URL("/news/" + encodeURIComponent(newsId), baseUrl).toString();
       const result = await publishApprovedNewsPhotoToFacebook({ env, news: { id: news.id, title: news.title, details: news.body, imageUrl: news.image_url, articleUrl, status: "published", adminApproved: true } });
       const saved = await fetch(url + "/rest/v1/facebook_news_publications?news_id=eq." + encodeURIComponent(newsId), { method: "PATCH", headers: { ...dbHeaders, Prefer: "return=minimal" }, body: JSON.stringify({ status: "published", facebook_post_id: result.facebookPostId, published_at: result.publishedAt, last_error: "" }) });
