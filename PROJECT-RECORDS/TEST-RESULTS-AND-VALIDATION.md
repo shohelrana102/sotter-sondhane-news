@@ -87,3 +87,42 @@ Environment: GitHub source inspection on `integration/modern-safety-live`. No pr
 - Status: source implementation drafted on `integration/modern-safety-live`; deployment and database migration remain blocked pending owner approval.
 
 - Additional static checks: admin Live Control Center includes elapsed duration and Featured toggle; unauthorized cross-owner stop attempts are logged and still return 403 even if audit logging fails.
+
+
+## 2026-12-07 — Clean release-candidate verification
+
+Branch: `release-candidate/2026-12-07-clean` (created from `main`, no production merge/deploy).
+
+### Test Supabase project — executed
+- Added isolated test fixtures for `news` and `registration_requests`; no production schema/data was touched.
+- Applied the collection-area, category, news-source/copy-review, admin-role-hardening, and live-session schema changes in the test project.
+- Admin-role RPC is SECURITY INVOKER; `anon` cannot execute it and `authenticated` can. The authenticated role can read only its own admin-membership row through RLS.
+- Duplicate trigger is SECURITY INVOKER; direct execution is revoked from `anon` and `authenticated`.
+- Public news RLS test: an anon role could see the approved test row but not the pending test row.
+- Live-session SQL test: two different representative UUIDs could hold active sessions simultaneously; a second active session for the same owner was blocked by the unique partial index.
+- Expiry test: an ended session whose portal expiry was in the past was excluded by the public-query predicate.
+- Duplicate-news test: exact duplicate was kept pending with `copy_review_required=true`; a previous rejected item did not block a new submission.
+- All temporary test news/live/audit rows were deleted after testing.
+
+### Mocked API tests — executed
+- Representative start allowed: PASS.
+- Global pause blocks representative start: PASS.
+- Admin start while representative pause is active: PASS.
+- Missing global settings fail closed: PASS.
+- Audit-log failure is returned as a warning without misreporting session creation: PASS.
+- Representative cannot stop another owner's live: PASS.
+- Admin can stop another representative's live: PASS.
+- Public response excludes internal owner UUID and role: PASS.
+
+### Static source review — executed
+- Reviewed API/UI paths for representative application, news submission, admin publishing, reporter management, live sessions, public article route, and sitemap.
+- Corrected malformed HTML line endings, category mismatches, WhatsApp preset mismatch, and hardcoded Production Supabase URL fallbacks.
+- Added `npm run check` static validation and a GitHub Actions workflow with no deployment step.
+- Note: GitHub Actions execution, Cloudflare Preview, browser/mobile rendering, and actual Supabase Auth users remain unverified at this point.
+
+### Final status
+- Source-level and isolated test-database checks: PASS for the scenarios listed above.
+- Real Auth, Cloudflare Preview, desktop/Android browser, Facebook/YouTube embed, camera capture, and remote-viewer checks: BLOCKED.
+- Direct portal-originated camera streaming and automatic multistream are not implemented; the current live-session UI displays already-started public social-platform live links.
+- Production branch, production database, and production deployment remain untouched.
+- Decision: HOLD. Not approved for production until remaining gates pass and explicit owner approval is obtained.
