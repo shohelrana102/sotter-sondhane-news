@@ -1,3 +1,4 @@
+import { NEWS_CATEGORY_VALUES } from "../_shared/news-categories.js";
 export async function onRequest({request,env}){
  const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
  if(!["GET","POST"].includes(request.method))return reply({error:"অনুরোধ গ্রহণযোগ্য নয়।"},405);
@@ -29,7 +30,7 @@ export async function onRequest({request,env}){
   }
   const allowedCategories=["খেলাধুলার খবর","রাজনৈতিক খবর","আন্তর্জাতিক খবর","সড়ক দুর্ঘটনা","আত্মহত্যা","জনদুর্ভোগ","সারাদেশে","গল্প","কবিতা","আইন-কানুন","সোশ্যাল মিডিয়া","অর্থনীতি"];
   const category=typeof input.category==="string"?input.category.trim():"";
-  if(!allowedCategories.includes(category))return reply({error:"সংবাদ জমা দেওয়ার আগে সঠিক ক্যাটাগরি নির্বাচন করুন।"},400);
+  if(!NEWS_CATEGORY_VALUES.includes(category))return reply({error:"সংবাদ জমা দেওয়ার আগে সঠিক ক্যাটাগরি নির্বাচন করুন।"},400);
   const title=typeof input.title==="string"?input.title.trim():"";
   const body=typeof input.body==="string"?input.body.trim():"";
   const news_country=typeof input.news_country==="string"?input.news_country.trim().slice(0,100):"";
