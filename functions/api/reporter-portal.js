@@ -28,7 +28,6 @@ export async function onRequest({request,env}){
    if(!update.ok)return reply({error:"প্রোফাইল ছবি পরিবর্তন করা যায়নি।"},500);
    return reply({ok:true,message:"প্রোফাইল ছবি পরিবর্তন হয়েছে।"});
   }
-  const allowedCategories=["খেলাধুলার খবর","রাজনৈতিক খবর","আন্তর্জাতিক খবর","সড়ক দুর্ঘটনা","আত্মহত্যা","জনদুর্ভোগ","সারাদেশে","গল্প","কবিতা","আইন-কানুন","সোশ্যাল মিডিয়া","অর্থনীতি"];
   const category=typeof input.category==="string"?input.category.trim():"";
   if(!NEWS_CATEGORY_VALUES.includes(category))return reply({error:"সংবাদ জমা দেওয়ার আগে সঠিক ক্যাটাগরি নির্বাচন করুন।"},400);
   const title=typeof input.title==="string"?input.title.trim():"";
