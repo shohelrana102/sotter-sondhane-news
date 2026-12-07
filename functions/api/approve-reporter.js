@@ -22,9 +22,9 @@ export async function onRequest({ request, env }) {
   if (request.method !== "POST") return reply({ error: "শুধু POST অনুরোধ গ্রহণযোগ্য।" }, 405);
 
   try {
-    const supabaseUrl = env.SUPABASE_URL || "https://juitlxjvqzmuzumlphos.supabase.co";
+    const supabaseUrl = env.SUPABASE_URL;
     const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-    const anonKey = request.headers.get("apikey") || env.SUPABASE_ANON_KEY;
+    const anonKey = env.SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !serviceKey || !anonKey) {
       return reply({ error: "Cloudflare-এর Supabase ভেরিয়েবল পাওয়া যায়নি।" }, 500);
