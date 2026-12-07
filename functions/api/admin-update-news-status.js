@@ -1,7 +1,10 @@
 import { publishApprovedNewsPhotoToFacebook } from "../_shared/facebook-page-publisher.js";
 
 export async function onRequest({ request, env }) {
-  const origin = request.headers.get("Origin") || new URL(request.url).origin;
+  const requestOrigin = new URL(request.url).origin;
+  const suppliedOrigin = request.headers.get("Origin");
+  if (suppliedOrigin && suppliedOrigin !== requestOrigin) return new Response(JSON.stringify({ error: "অনুরোধের উৎস অনুমোদিত নয়।" }), { status: 403, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  const origin = requestOrigin;
   const headers = {
     "Content-Type": "application/json",
     "Cache-Control": "no-store",
