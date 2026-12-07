@@ -109,6 +109,18 @@ if (!/function public\.is_portal_admin\(\)[\s\S]*?security invoker/i.test(schema
 const duplicateMigration = read("migrations/20261207_news_source_and_copy_review.sql");
 if (!/function public\.reject_duplicate_news\(\)[\s\S]*?security invoker/i.test(duplicateMigration)) fail("Duplicate trigger must use SECURITY INVOKER.");
 
+const facebookApi = read("functions/api/admin-update-news-status.js");
+const facebookHelper = read("functions/_shared/facebook-page-publisher.js");
+const facebookMigration = read("migrations/20261208_facebook_news_publications.sql");
+const adminScript = read("admin.js");
+if (!adminScript.includes("/api/admin-update-news-status")) fail("Admin moderation must use the server-side status endpoint.");
+if (!facebookApi.includes('nextStatus === "rejected"')) fail("Rejected news must be excluded from Facebook publication.");
+if (!facebookApi.includes("claim_facebook_news_publication")) fail("Facebook publication must use the atomic duplicate-prevention claim.");
+if (!facebookApi.includes('"/news/"')) fail("Facebook caption must link to the canonical portal article.");
+if (!facebookHelper.includes("FACEBOOK_PAGE_ACCESS_TOKEN")) fail("Facebook Page token must be read from server environment only.");
+if (!facebookHelper.includes("news.adminApproved !== true")) fail("Facebook helper must require explicit admin approval.");
+if (!facebookMigration.includes("news_id bigint PRIMARY KEY")) fail("Facebook publication tracking must enforce one row per news item.");
+
 if (warnings.length) for (const warning of [...new Set(warnings)]) console.log("WARN: " + warning);
 if (errors.length) {
   for (const error of errors) console.error("FAIL: " + error);
