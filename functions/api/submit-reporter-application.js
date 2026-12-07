@@ -43,7 +43,7 @@ export async function onRequest({ request, env }) {
   let uploadedPath = "";
 
   try {
-    const supabaseUrl = env.SUPABASE_URL || "https://juitlxjvqzmuzumlphos.supabase.co";
+    const supabaseUrl = env.SUPABASE_URL;
     const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
     const resendKey = env.RESEND_API_KEY;
 
@@ -69,6 +69,9 @@ export async function onRequest({ request, env }) {
 
     const reporterPost = typeof body.reporter_post === "string"
       ? body.reporter_post.trim() : "";
+
+    const newsCollectionArea = typeof body.news_collection_area === "string"
+      ? body.news_collection_area.trim() : "";
 
     const citizenshipCountry = typeof body.citizenship_country === "string"
       ? body.citizenship_country.trim() : "";
@@ -107,6 +110,8 @@ export async function onRequest({ request, env }) {
       phone.length > 20 ||
       !address ||
       address.length > 300 ||
+      !newsCollectionArea ||
+      newsCollectionArea.length > 300 ||
       !validPost ||
       !citizenshipCountry ||
       citizenshipCountry.length > 80 ||
@@ -184,6 +189,7 @@ export async function onRequest({ request, env }) {
           email,
           phone,
           address,
+          news_collection_area: newsCollectionArea,
           reporter_post: reporterPost,
           citizenship_country: citizenshipCountry,
           is_expatriate: isExpatriate,
