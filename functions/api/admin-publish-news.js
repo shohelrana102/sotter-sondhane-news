@@ -1,3 +1,4 @@
+import { NEWS_CATEGORY_VALUES } from "../_shared/news-categories.js";
 export async function onRequest({ request, env }) {
   const corsHeaders = {
     "Access-Control-Allow-Origin": new URL(request.url).origin,
@@ -48,8 +49,7 @@ export async function onRequest({ request, env }) {
     const category = typeof input.category === "string" ? input.category.trim() : "";
     const video_url = typeof input.video_url === "string" ? input.video_url.trim().slice(0, 500) : "";
 
-    const allowedCategories = ["খেলাধুলার খবর","রাজনৈতিক খবর","আন্তর্জাতিক খবর","সড়ক দুর্ঘটনা","আত্মহত্যা","জনদুর্ভোগ","সারাদেশে","গল্প","কবিতা","আইন-কানুন","সোশ্যাল মিডিয়া","অর্থনীতি"];
-    if (!allowedCategories.includes(category)) return reply({ error: "নিউজের সঠিক ক্যাটাগরি নির্বাচন করুন।" }, 400);
+    if (!NEWS_CATEGORY_VALUES.includes(category)) return reply({ error: "নিউজের সঠিক ক্যাটাগরি নির্বাচন করুন।" }, 400);
     if (title.length < 5 || title.length > 180 || body.length < 20 || body.length > 12000 || author.length < 2 || author.length > 80) {
       return reply({ error: "শিরোনাম ৫–১৮০ অক্ষর, বিস্তারিত ২০–১২০০০ অক্ষর এবং প্রতিনিধির নাম ২–৮০ অক্ষরের মধ্যে দিন।" }, 400);
     }
