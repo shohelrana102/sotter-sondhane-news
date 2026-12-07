@@ -39,7 +39,8 @@ export async function onRequest({request,env}){
    if(!admin)return reply({ok:true,sessions});
    const settingsRes=await fetch(url+"/rest/v1/portal_live_settings?id=eq.1&select=representative_live_enabled",{headers:serviceHeaders});
    const auditRes=await fetch(url+"/rest/v1/portal_live_audit?select=id,session_id,actor_id,actor_role,action,details,created_at&order=created_at.desc&limit=100",{headers:serviceHeaders});
-   const settings=settingsRes.ok?(await settingsRes.json())[0]||{representative_live_enabled:true}:{representative_live_enabled:true};
+   const settingsRows=settingsRes.ok?await settingsRes.json():[];
+   const settings=settingsRows[0]||{representative_live_enabled:false,configuration_error:true};
    const logs=auditRes.ok?await auditRes.json():[];
    const repsRes=await fetch(url+"/rest/v1/portal_reporters?active=eq.true&select=user_id,full_name,reporter_post,live_enabled&order=full_name.asc",{headers:serviceHeaders});
    const representatives=repsRes.ok?await repsRes.json():[];
@@ -66,7 +67,8 @@ export async function onRequest({request,env}){
     const settingsRes=await fetch(url+"/rest/v1/portal_live_settings?id=eq.1&select=representative_live_enabled",{headers:serviceHeaders});
     if(!settingsRes.ok)return reply({error:"লাইভের বৈশ্বিক সেটিংস যাচাই করা যায়নি।"},503);
     const setting=(await settingsRes.json())[0];
-    if(setting?.representative_live_enabled===false)return reply({error:"অ্যাডমিন সাময়িকভাবে প্রতিনিধিদের নতুন লাইভ শুরু বন্ধ রেখেছেন।"},403);
+    if(!setting)return reply({error:"লাইভের বৈশ্বিক সেটিংস পাওয়া যায়নি; নিরাপত্তার কারণে নতুন লাইভ বন্ধ রাখা হয়েছে।"},503);
+    if(setting.representative_live_enabled===false)return reply({error:"অ্যাডমিন সাময়িকভাবে প্রতিনিধিদের নতুন লাইভ শুরু বন্ধ রেখেছেন।"},403);
    }
    const name=admin?clean(user.user_metadata?.full_name||user.email||"অ্যাডমিন",160):profile.full_name;
    const payload={title,origin,description,started_by:user.id,started_by_role:role,started_by_name:name,youtube_url:yt,facebook_url:fb,is_live:true,portal_visible:true,is_featured:false,started_at:new Date().toISOString(),ended_at:null,portal_expires_at:null};
