@@ -126,3 +126,11 @@ Branch: `release-candidate/2026-12-07-clean` (created from `main`, no production
 - Direct portal-originated camera streaming and automatic multistream are not implemented; the current live-session UI displays already-started public social-platform live links.
 - Production branch, production database, and production deployment remain untouched.
 - Decision: HOLD. Not approved for production until remaining gates pass and explicit owner approval is obtained.
+
+
+### 2026-12-07 — CI and final test-project issue review
+- GitHub Actions first run found a remaining hardcoded Production URL in `functions/api/public-reporter-profile.js`; removed it on the clean RC branch.
+- GitHub Actions run #20: **PASS**. Static validator checked 16 JavaScript files and 11 HTML files.
+- Test project `get_issues`: zero warning and zero critical findings across security/performance/health checks. Five informational RLS-no-policy notices remain for server-only tables (`portal_live_sessions`, `portal_live_settings`, `portal_live_audit`, `portal_reporters`, `registration_requests`); anon/authenticated table access is revoked and server-side service-role access is intentional.
+- Test project privilege query: admin RPC is invoker-only; anon cannot execute it; authenticated can. Duplicate trigger is invoker-only and client roles cannot execute it. Live-session table is unreadable by anon/authenticated and readable by service_role.
+- No Cloudflare Preview, browser/mobile, real Auth, camera, or remote-viewer test has been performed.
