@@ -60,7 +60,7 @@ button:disabled{opacity:.6}
 <form id="newsForm">
 <p class="copy-warning">সতর্কতা: সংবাদ নিজের ভাষায় লিখুন এবং তথ্যের সূত্র উল্লেখ করুন। কপি বা অন্য সংবাদের সঙ্গে বেশি মিল পাওয়া গেলে সংবাদটি লাল সতর্কতাসহ অ্যাডমিনের বিশেষ যাচাইয়ের অপেক্ষায় থাকবে; স্বয়ংক্রিয়ভাবে প্রকাশিত হবে না।</p>
 <input type="hidden" name="paste_detected" value="false">
-<label>সংবাদের ক্যাটাগরি নির্বাচন করুন *<select name="category" required><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="খেলাধুলার খবর">খেলাধুলার খবর</option><option value="রাজনৈতিক খবর">রাজনৈতিক খবর</option><option value="আন্তর্জাতিক খবর">আন্তর্জাতিক খবর</option><option value="সড়ক দুর্ঘটনা">সড়ক দুর্ঘটনা</option><option value="আত্মহত্যা">আত্মহত্যা</option><option value="জনদুর্ভোগ">জনদুর্ভোগ</option><option value="সারাদেশে">সারাদেশে</option><option value="গল্প">গল্প</option><option value="কবিতা">কবিতা</option><option value="আইন-কানুন">আইন-কানুন</option><option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option><option value="অর্থনীতি">অর্থনীতি</option></select></label>
+<label>সংবাদের ক্যাটাগরি নির্বাচন করুন *<select name="category" id="reporterNewsCategory" required><option value="">ক্যাটাগরি নির্বাচন করুন</option></select></label>
 <label>সংবাদটি কোন দেশের? *<input name="news_country" required maxlength="100" value="বাংলাদেশ" placeholder="যেমন: বাংলাদেশ, ইরান, ফিলিস্তিন"></label>
 <label>সংবাদের মূল সূত্র/উৎসের নাম <small>(বাংলাদেশের বাইরের দেশের সংবাদে বাধ্যতামূলক)</small><input name="source_name" maxlength="180" placeholder="যেমন: Reuters, BBC, সরকারি বিবৃতি, প্রত্যক্ষদর্শী"></label>
 <label>সূত্রের লিংক (যদি থাকে)<input name="source_url" type="url" maxlength="500" placeholder="https://..."></label>
@@ -78,6 +78,7 @@ button:disabled{opacity:.6}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="news-categories.js"></script>
 <script>
 const cfg=window.PORTAL_CONFIG||{};
 const db=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
@@ -87,6 +88,7 @@ document.querySelector("#forgotPassword").addEventListener("click",async e=>{e.p
 db?.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){loginPanel.hidden=true;portal.hidden=true;document.querySelector("#resetPanel").hidden=false;}});
 document.querySelector("#resetForm").addEventListener("submit",async e=>{e.preventDefault();const msg=document.querySelector("#resetMessage"),btn=e.currentTarget.querySelector("button");btn.disabled=true;msg.textContent="পাসওয়ার্ড পরিবর্তন হচ্ছে...";const password=new FormData(e.currentTarget).get("password");const {error}=await db.auth.updateUser({password});if(error){msg.textContent="পরিবর্তন হয়নি: "+error.message;}else{msg.textContent="পাসওয়ার্ড পরিবর্তন হয়েছে। এখন লগইন করুন।";await db.auth.signOut();document.querySelector("#resetPanel").hidden=true;loginPanel.hidden=false;}btn.disabled=false;});
 const newsForm=document.querySelector("#newsForm");
+window.populateNewsCategorySelect?.(newsForm?.elements.category, "ক্যাটাগরি নির্বাচন করুন");
 ["title","body"].forEach(name=>{const field=newsForm.elements[name];field.addEventListener("paste",()=>{newsForm.elements.paste_detected.value="true";newsMessage.textContent="লাল সতর্কতা: পেস্ট করা লেখা শনাক্ত হয়েছে। সংবাদটি অ্যাডমিনের বিশেষ যাচাইয়ের জন্য অপেক্ষমাণ থাকবে।";newsMessage.style.color="#c40000";});field.addEventListener("drop",()=>{newsForm.elements.paste_detected.value="true";newsMessage.textContent="লাল সতর্কতা: বাইরে থেকে আনা লেখা শনাক্ত হয়েছে। সংবাদটি অ্যাডমিনের বিশেষ যাচাইয়ের জন্য অপেক্ষমাণ থাকবে।";newsMessage.style.color="#c40000";});});
 async function api(method,body){
  const {data}=await db.auth.getSession();
