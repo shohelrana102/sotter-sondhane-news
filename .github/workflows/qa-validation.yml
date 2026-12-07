@@ -1,0 +1,25 @@
+name: Release candidate QA
+
+on:
+  push:
+    branches:
+      - release-candidate/2026-12-07
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run project validation
+        run: npm run check
