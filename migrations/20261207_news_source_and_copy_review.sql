@@ -11,8 +11,8 @@ ALTER TABLE public.news
 CREATE OR REPLACE FUNCTION public.reject_duplicate_news()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
+SECURITY INVOKER
+SET search_path = ''
 AS $$
 DECLARE
   new_text text;
@@ -37,6 +37,7 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+REVOKE ALL ON FUNCTION public.reject_duplicate_news() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS trg_reject_duplicate_news ON public.news;
 CREATE TRIGGER trg_reject_duplicate_news
