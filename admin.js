@@ -75,6 +75,8 @@ async function enter() {
   loadReporters();
   loadAdmin();
   setupLiveControls();
+  createFacebookFailedSection();
+  loadFacebookFailedPosts();
 }
 
 // লগইন অবস্থা
@@ -645,6 +647,81 @@ async function loadAdmin() {
     actions.appendChild(del);
     card.append(h, p, meta, actions);
     box.appendChild(card);
+  }
+}
+
+// Facebook-এ ব্যর্থ হওয়া প্রকাশনাগুলোর নিরাপদ পুনঃপ্রচার
+function createFacebookFailedSection() {
+  if (document.querySelector("#facebookFailedSection")) return;
+  const section = document.createElement("section");
+  section.id = "facebookFailedSection";
+  section.className = "panel";
+  const heading = document.createElement("h2");
+  heading.textContent = "Facebook-এ ব্যর্থ সংবাদ";
+  const note = document.createElement("p");
+  note.textContent = "শুধু ওয়েবসাইটে অনুমোদিত এবং Facebook-এ ব্যর্থ সংবাদ এখানে দেখাবে।";
+  const refresh = document.createElement("button");
+  refresh.type = "button";
+  refresh.className = "button outline";
+  refresh.textContent = "ব্যর্থ পোস্টের তালিকা রিফ্রেশ";
+  refresh.addEventListener("click", loadFacebookFailedPosts);
+  const list = document.createElement("div");
+  list.id = "facebookFailedList";
+  list.textContent = "লোড হচ্ছে...";
+  section.append(heading, note, refresh, list);
+  const newsPanel = document.querySelector("#adminNews")?.closest(".panel");
+  if (newsPanel) newsPanel.after(section);
+  else dash.append(section);
+}
+
+async function loadFacebookFailedPosts() {
+  const box = document.querySelector("#facebookFailedList");
+  if (!box || !db) return;
+  box.textContent = "Facebook ব্যর্থ পোস্ট লোড হচ্ছে...";
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error || !data.session?.access_token) throw new Error("অ্যাডমিন লগইন প্রয়োজন।");
+    const response = await fetch("/api/admin-facebook-publications", {
+      headers: { "Authorization": "Bearer " + data.session.access_token, "apikey": cfg.SUPABASE_ANON_KEY }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "তালিকা পাওয়া যায়নি।");
+    box.replaceChildren();
+    if (!result.items?.length) { box.textContent = "এখনো কোনো ব্যর্থ Facebook পোস্ট নেই।"; return; }
+    for (const item of result.items) {
+      const card = document.createElement("article");
+      card.className = "admin-card";
+      const title = document.createElement("h3");
+      title.textContent = item.news?.title || "সংবাদ #" + item.news_id;
+      const details = document.createElement("p");
+      details.textContent = "চেষ্টার সংখ্যা: " + item.attempts + " | শেষ সমস্যা: " + (item.last_error || "বিস্তারিত নেই");
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "button";
+      retry.textContent = "Facebook-এ পুনরায় প্রকাশ";
+      retry.addEventListener("click", async () => {
+        if (!confirm("এই অনুমোদিত সংবাদটি Facebook Page-এ আবার পাঠাবেন? আগে Page-এ একই পোস্ট আছে কি না নিশ্চিত করুন।")) return;
+        retry.disabled = true;
+        try {
+          const response = await fetch("/api/admin-facebook-publications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + data.session.access_token, "apikey": cfg.SUPABASE_ANON_KEY },
+            body: JSON.stringify({ id: item.news_id })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) throw new Error(result.error || result.message || "পুনঃপ্রচার ব্যর্থ হয়েছে।");
+          alert(result.message || "Facebook-এ পুনঃপ্রচার সম্পন্ন হয়েছে।");
+          await loadFacebookFailedPosts();
+        } catch (error) {
+          alert("পুনঃপ্রচার হয়নি: " + error.message);
+          retry.disabled = false;
+        }
+      });
+      card.append(title, details, retry);
+      box.append(card);
+    }
+  } catch (error) {
+    box.textContent = "সমস্যা: " + error.message;
   }
 }
 
