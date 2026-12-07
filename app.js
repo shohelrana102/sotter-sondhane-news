@@ -42,7 +42,7 @@ function message(el, text, kind = "") {
 const whatsappContact = document.createElement("a");
 whatsappContact.href =
   "https://wa.me/8801518739647?text=" +
-  encodeURIComponent("আসসালামু আলাইকুম। সত্যের সন্ধানে সব সময় নিউজ পোর্টাল থেকে যোগাযোগ করছি।");
+  encodeURIComponent("আসসালামু আলাইকুম, আমি পোর্টালের একজন সাংবাদিক। আপনার সঙ্গে যোগাযোগ করতে চাই।");
 whatsappContact.textContent = "☘ WhatsApp-এ যোগাযোগ করুন";
 whatsappContact.target = "_blank";
 whatsappContact.rel = "noopener noreferrer";
@@ -66,8 +66,7 @@ async function copyLink(url) {
 function addShareButtons(card, news) {
   const url =
     location.origin +
-    location.pathname +
-    "#news-" + encodeURIComponent(news.id);
+    "/news/" + encodeURIComponent(news.id);
 
   const title = news.title || "সত্যের সন্ধানে সব সময়";
   const shareText = title + "\n" + url;
@@ -177,24 +176,22 @@ async function loadNews() {
     return;
   }
 
+  const ticker = document.querySelector("#breakingNewsText");
+  if (ticker && data[0]?.title) ticker.textContent = data[0].title;
+
   for (const n of data) {
     const card = document.createElement("article");
     card.className = "news-card";
     card.id = "news-" + n.id;
 
-    const h = document.createElement("h3");
-    h.textContent = n.title || "শিরোনাম নেই";
-    card.appendChild(h);
-
     if (n.category) {
       const category = document.createElement("span");
       category.className = "news-category";
       category.textContent = n.category;
-      category.style.cssText = "display:inline-block;background:#e7f2ea;color:#176b43;padding:5px 10px;border-radius:16px;font-size:13px;font-weight:700;margin:0 0 10px;";
       card.appendChild(category);
     }
 
-    // শিরোনামের নিচে ছবি
+    // ছবিকে কার্ডের প্রধান ভিজ্যুয়াল হিসেবে দেখানো
     if (n.image_url) {
       const im = document.createElement("img");
       im.src = n.image_url;
@@ -221,6 +218,14 @@ async function loadNews() {
       }
     }
 
+    const h = document.createElement("h3");
+    const detailLink = document.createElement("a");
+    detailLink.href = "/news/" + encodeURIComponent(n.id);
+    detailLink.textContent = n.title || "শিরোনাম নেই";
+    detailLink.className = "news-detail-link";
+    h.appendChild(detailLink);
+    card.appendChild(h);
+
     const meta = document.createElement("small");
     meta.className = "news-byline";
     const reporterLink = document.createElement("a");
@@ -235,8 +240,13 @@ async function loadNews() {
       ? body.slice(0, 1000) + "…"
       : body;
 
-    // শিরোনাম → ছবি/ভিডিও → রিপোর্টারের নাম → সংবাদ বিবরণ
+    // কার্ডে সংক্ষিপ্ত অংশ; সম্পূর্ণ সংবাদ আলাদা পাতায় খুলবে
     card.append(reporterLink, meta, p);
+    const readMore = document.createElement("a");
+    readMore.href = "/news/" + encodeURIComponent(n.id);
+    readMore.className = "news-read-more";
+    readMore.textContent = "বিস্তারিত পড়ুন →";
+    card.appendChild(readMore);
 
     addShareButtons(card, n);
     list.appendChild(card);
