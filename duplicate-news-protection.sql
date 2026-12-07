@@ -4,8 +4,8 @@
 create or replace function public.reject_duplicate_news()
 returns trigger
 language plpgsql
-security definer
-set search_path = public
+SECURITY INVOKER
+SET search_path = ''
 as $$
 declare
   new_text text;
@@ -32,6 +32,7 @@ begin
   return new;
 end;
 $$;
+REVOKE ALL ON FUNCTION public.reject_duplicate_news() FROM PUBLIC, anon, authenticated;
 
 drop trigger if exists trg_reject_duplicate_news on public.news;
 create trigger trg_reject_duplicate_news
