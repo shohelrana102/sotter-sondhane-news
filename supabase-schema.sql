@@ -37,9 +37,9 @@ grant select on public.portal_admins to authenticated;
 
 create or replace function public.is_portal_admin()
 returns boolean language sql stable security invoker
-set search_path = '' as $
+set search_path = '' as $function$
   select exists(select 1 from public.portal_admins where user_id = (select auth.uid()));
-$;
+$function$;
 revoke all on function public.is_portal_admin() from public, anon;
 grant execute on function public.is_portal_admin() to authenticated;
 
