@@ -3,7 +3,7 @@ name: Release candidate QA
 on:
   push:
     branches:
-      - release-candidate/2026-12-07
+      - release-candidate/2026-12-07-clean
   pull_request:
     branches:
       - main
