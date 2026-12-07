@@ -91,7 +91,7 @@ export async function onRequest({ request, env }) {
         method: "PATCH", headers: { ...dbHeaders, Prefer: "return=minimal" },
         body: JSON.stringify({ status: "failed", last_error: safeMessage })
       });
-      return reply({ ok: true, facebook_status: "failed", message: "ওয়েবসাইটে সংবাদ প্রকাশিত হয়েছে, কিন্তু Facebook পোস্ট হয়নি। অ্যাডমিন পরে অবস্থা যাচাই করে পুনরায় চেষ্টা করতে পারবেন।" });
+      return reply({ ok: true, facebook_status: "failed", message: "ওয়েবসাইটে সংবাদ প্রকাশিত হয়েছে, কিন্তু Facebook পোস্ট হয়নি। Facebook Page সংযোগ ও সার্ভার সেটিংস যাচাই প্রয়োজন; নিরাপদ পুনঃপ্রচারের বাটন এখনো যুক্ত করা হয়নি।" });
     }
   } catch (error) {
     return reply({ error: "সার্ভারে সমস্যা হয়েছে।" }, 500);
