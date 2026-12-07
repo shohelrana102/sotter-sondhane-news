@@ -5,6 +5,7 @@ on:
     branches:
       - release-candidate/2026-12-07-clean
       - feature/facebook-page-auto-publish-foundation
+      - experiment/new-portal-categories
   pull_request:
     branches:
       - main
