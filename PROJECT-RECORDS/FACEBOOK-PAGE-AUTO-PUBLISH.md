@@ -1,43 +1,42 @@
-# Facebook Page auto-publication — implementation foundation
+# Facebook Page auto-publication
 
-## Intended workflow
-1. A representative submits a written story.
-2. It remains pending and is not sent to Facebook.
-3. An administrator reviews and explicitly approves it.
-4. The portal publishes the story and makes its canonical HTTPS article URL available.
-5. The server-side admin publish workflow claims a one-time Facebook publication record, then calls publishApprovedNewsPhotoToFacebook.
-6. The server stores the returned Facebook post ID and timestamp. If Facebook fails, the portal story stays published and the admin sees a retryable Facebook status.
+## Current implementation in this branch
+- The admin news moderation button now calls the server-side `/api/admin-update-news-status` endpoint instead of updating the news table directly from the browser.
+- The endpoint verifies the Supabase session and admin membership, then changes only a pending story to approved or rejected.
+- Rejected and pending stories are never sent to Facebook.
+- After an admin explicitly approves a story and the portal status becomes approved, the endpoint atomically claims a one-time Facebook publication record and attempts a Page photo post containing the story title, body, image, and canonical portal article link (`/news/{id}`).
+- If Facebook publication fails, the portal story remains published and the failure is recorded. If the result cannot be recorded after Facebook accepts the post, the endpoint warns not to retry until the Page is checked; this prevents accidental duplicate posts.
 
-## What is saved in this branch
-- functions/_shared/facebook-page-publisher.js: server-only helper for a Facebook Page photo post. It puts the approved story text in the caption and includes the portal article URL.
-- The helper is not a public API route and is not imported by browser code.
+## Files
+- `functions/_shared/facebook-page-publisher.js`: server-only Meta Graph API helper.
+- `functions/api/admin-update-news-status.js`: admin-only moderation and Facebook publication endpoint.
+- `migrations/20261208_facebook_news_publications.sql`: database table and atomic claim function.
+- `admin.js`: admin moderation button uses the server endpoint.
 
-## Not yet connected / not active
-This is a foundation, not an end-to-end feature. It is not wired into the existing admin approval/publish handler, no database idempotency table/RPC has been added, and no Facebook post has been sent. The exact publish handler and news schema must be verified before integration.
+## Required isolated TEST setup — not yet applied
+Apply the migration only to the isolated Test Supabase project after explicit approval. Do not apply it to Production yet.
 
-## Required setup later
-Configure these as Cloudflare Pages server-side secrets/environment variables (never in HTML, visitor JavaScript, GitHub commits, or chat):
-- FACEBOOK_PAGE_ID
-- FACEBOOK_PAGE_ACCESS_TOKEN — a Page access token with the minimum Meta permissions approved for publishing to the specific Page.
-- META_GRAPH_API_VERSION — a currently supported Graph API version.
+Configure the following as Cloudflare Pages server-side environment variables/secrets for a Preview environment:
+- `FACEBOOK_PAGE_ID`
+- `FACEBOOK_PAGE_ACCESS_TOKEN` (minimum Meta Page publishing permissions; never expose to browser code)
+- `META_GRAPH_API_VERSION` (a currently supported version such as `vXX.X`)
+- `PORTAL_PUBLIC_BASE_URL` (the exact HTTPS base URL for the Preview deployment)
 
-The Facebook Page and Meta app must be eligible and the token must have the required Page publishing permissions. The user must authorize this connection. Never ask for or store a Facebook password.
+The Page owner must authorize the Meta app and Page publishing permissions. Never provide a Facebook password. No Facebook post is sent until the Page connection is configured.
 
-## Required integration safeguards
-- Only an authenticated portal administrator can trigger the publication workflow.
-- Verify the story is explicitly admin-approved and already published on the portal.
-- Use an atomic database claim with a unique constraint on portal news ID so retries or duplicate requests cannot create duplicate Facebook posts.
-- Persist the Facebook post ID and status (publishing, published, failed) for audit and safe retry.
-- Never auto-publish pending, rejected, sensitive, or unapproved stories.
-- Keep portal publication successful even if Facebook is temporarily unavailable; show a clear retry status to admin.
-- Do not expose Page tokens in API responses, logs, client bundles, or error messages.
-- Use an approved, rights-cleared image URL that Facebook can fetch over HTTPS.
-- Test against a Page and Meta app in a controlled environment before enabling production posting.
+## Safety rules
+- Only an authenticated administrator may approve/reject a pending story.
+- Only an explicit transition from pending to approved can initiate Facebook publication.
+- Rejected stories and stories still pending are never posted.
+- The unique `news_id` primary key plus atomic claim function prevents parallel duplicate sends. A failed attempt may be claimed again; a `publishing` or `published` record is not claimed again automatically.
+- If Facebook accepted a post but saving its ID failed, check the Page manually before any retry.
+- Page tokens remain server-side and are never returned to the browser or written into the repository.
+- This feature is not active on Production; no Production migration, secret, deploy, or Page post has been performed.
 
-## Acceptance tests for the later integration
-- Pending story: no Facebook request.
-- Rejected story: no Facebook request.
-- Approved + published story: one photo post with title, approved details, image, and canonical portal URL.
-- Duplicate admin click/retry: no duplicate post.
-- Facebook API failure: story remains published; admin sees failure and can safely retry.
-- Missing/expired token or permission: safe error, no secret disclosure.
+## Remaining validation
+- Apply migration to Test project only and verify service-role RPC/table permissions.
+- Run static CI on this feature branch.
+- Run admin approval/rejection tests with real Test Supabase Auth users.
+- Verify Meta Page permissions and photo publishing against a controlled test Page.
+- Add an admin-visible retry/status interface before treating Facebook failures as self-service retryable.
+- Run Cloudflare Preview browser smoke tests before any Production decision.
