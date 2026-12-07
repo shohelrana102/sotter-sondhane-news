@@ -46,3 +46,10 @@
 - Initial CI caught a remaining Production Supabase URL fallback in `functions/api/public-reporter-profile.js`; corrected it.
 - GitHub Actions run #20 completed successfully: 16 JavaScript files and 11 HTML files passed the static project validator.
 - Test Supabase security/performance/health checks: no warning or critical findings. Informational RLS-no-policy findings relate to server-only tables with client access revoked.
+
+
+## Product-scope requirements still not implemented
+- The requested 8-hour auto-publish fallback is not present. Current representative submissions remain pending until an admin explicitly approves them; this is safer than automatic publication but does not yet meet the requested fallback. Sensitive categories must always require explicit admin approval if this feature is implemented.
+- Journalist Protection Desk is not included in this candidate; its separate feature branch/PR has not been integrated here.
+- The Bengali public pages do not yet have the requested English language switch/content variant.
+- Direct camera-originated portal streaming and automatic Facebook/YouTube multistream are not implemented; current Live TV displays existing public platform live links.
