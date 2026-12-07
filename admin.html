@@ -199,10 +199,7 @@
           <input id="adminVideoUrl" name="video_url" type="url" placeholder="https://www.youtube.com/watch?v=...">
           <small>YouTube ভিডিওর Share → Copy link থেকে লিংক দিন।</small>
           <label for="adminCategory">নিউজের ক্যাটাগরি</label>
-          <select id="adminCategory" name="category" required style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;">
-            <option value="">ক্যাটাগরি নির্বাচন করুন</option>
-            <option value="খেলাধুলার খবর">খেলাধুলার খবর</option><option value="রাজনৈতিক খবর">রাজনৈতিক খবর</option><option value="আন্তর্জাতিক খবর">আন্তর্জাতিক খবর</option><option value="সড়ক দুর্ঘটনা">সড়ক দুর্ঘটনা</option><option value="আত্মহত্যা">আত্মহত্যা</option><option value="জনদুর্ভোগ">জনদুর্ভোগ</option><option value="সারাদেশে">সারাদেশে</option><option value="গল্প">গল্প</option><option value="কবিতা">কবিতা</option><option value="আইন-কানুন">আইন-কানুন</option><option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option><option value="অর্থনীতি">অর্থনীতি</option>
-          </select>
+          <select id="adminCategory" name="category" required style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"><option value="">ক্যাটাগরি নির্বাচন করুন</option></select>
           <label for="adminBody">নিউজের বিস্তারিত</label>
           <textarea id="adminBody" name="body" minlength="20" maxlength="12000" required rows="8" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"></textarea>
           <button class="button" type="submit">সরাসরি প্রকাশ করুন</button>
@@ -233,6 +230,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="news-categories.js"></script>
   <script src="admin.js?v=20261202-admin-fix-1"></script>
 </body>
 </html>
