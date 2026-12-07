@@ -15,7 +15,7 @@ const requiredCategories = [
   "আত্মহত্যা", "জনদুর্ভোগ", "সারাদেশে", "গল্প", "কবিতা", "আইন-কানুন",
   "সোশ্যাল মিডিয়া", "অর্থনীতি"
 ];
-const expectedWhatsApp = "আসসালামু আলাইকুম, আমি পোর্টালের একজন সাংবাদিক। আপনার সঙ্গে যোগাযোগ করতে চাই.";
+const expectedWhatsApp = "আসসালামু আলাইকুম, আমি পোর্টালের একজন সাংবাদিক। আপনার সঙ্গে যোগাযোগ করতে চাই।";
 
 function walk(dir) {
   const out = [];
@@ -47,20 +47,20 @@ for (const file of jsFiles) checkSyntax(file, read(file));
 const htmlFiles = all.filter(f => f.endsWith(".html"));
 for (const file of htmlFiles) {
   const html = read(file);
-  if (/\\\\n\\s*<\\/(?:head|body)>/i.test(html)) fail(file + ": literal escaped newline before closing head/body");
-  const selects = [...html.matchAll(/<select\\b[^>]*>[\\s\\S]*?<\\/select>/gi)];
+  if (/\\n\s*<\/(?:head|body)>/i.test(html)) fail(file + ": literal escaped newline before closing head/body");
+  const selects = [...html.matchAll(/<select\b[^>]*>[\s\S]*?<\/select>/gi)];
   for (let i = 0; i < selects.length; i++) {
-    const options = [...selects[i][0].matchAll(/<option\\b[^>]*value=["']([^"']*)["'][^>]*>/gi)].map(m => m[1]);
+    const options = [...selects[i][0].matchAll(/<option\b[^>]*value=["']([^"']*)["'][^>]*>/gi)].map(m => m[1]);
     const nonempty = options.filter(Boolean);
     if (new Set(nonempty).size !== nonempty.length) fail(file + ": duplicate option value in select #" + (i + 1));
   }
   const refs = [
-    ...[...html.matchAll(/<link\\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)].map(m => m[1]),
-    ...[...html.matchAll(/<script\\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => m[1])
+    ...[...html.matchAll(/<link\b[^>]*href=["']([^"'#]+)["'][^>]*>/gi)].map(m => m[1]),
+    ...[...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => m[1])
   ];
   for (const ref of refs) {
-    if (/^(?:https?:|\\/\\/|data:|mailto:|tel:|javascript:)/i.test(ref) || ref.startsWith("#") || ref.startsWith("/api/")) continue;
-    const clean = decodeURIComponent(ref.split("?")[0].split("#")[0]).replace(/^\\/+/, "");
+    if (/^(?:https?:|\/\/|data:|mailto:|tel:|javascript:)/i.test(ref) || ref.startsWith("#") || ref.startsWith("/api/")) continue;
+    const clean = decodeURIComponent(ref.split("?")[0].split("#")[0]).replace(/^\/+/, "");
     if (!clean || clean.endsWith("/")) continue;
     if (clean === "config.js" && !fs.existsSync(path.join(root, clean))) {
       warnings.push(file + ": config.js is deployment-provided and is not committed; verify it in the Cloudflare preview.");
@@ -68,8 +68,8 @@ for (const file of htmlFiles) {
     }
     if (!fs.existsSync(path.join(root, clean))) fail(file + ": missing local asset " + ref);
   }
-  for (const match of html.matchAll(/<script\\b(?![^>]*\\bsrc=)([^>]*)>([\\s\\S]*?)<\\/script>/gi)) {
-    if (/application\\/ld\\+json/i.test(match[1])) continue;
+  for (const match of html.matchAll(/<script\b(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/application\/ld\+json/i.test(match[1])) continue;
     const source = match[2].trim();
     if (source) checkSyntax(file + " inline script", source);
   }
@@ -90,7 +90,7 @@ for (const category of requiredCategories) {
 const app = read("app.js");
 if (!app.includes(expectedWhatsApp)) fail("WhatsApp contact message does not match the approved preset.");
 const index = read("index.html");
-const links = [...index.matchAll(/https:\\/\\/wa\\.me\\/[^"'\\s]+/g)].map(m => m[0]);
+const links = [...index.matchAll(/https:\/\/wa\.me\/[^"'\s]+/g)].map(m => m[0]);
 if (links.length < 2) fail("Expected homepage and footer WhatsApp links.");
 for (const link of links) {
   try {
@@ -105,14 +105,14 @@ for (const file of serverFiles) {
   if (read(file).includes("https://juitlxjvqzmuzumlphos.supabase.co")) fail(file + ": hardcoded production Supabase URL; use deployment environment variables only.");
 }
 const schema = read("supabase-schema.sql");
-if (!/function public\\.is_portal_admin\\(\\)[\\s\\S]*?security invoker/i.test(schema)) fail("is_portal_admin must use SECURITY INVOKER.");
+if (!/function public\.is_portal_admin\(\)[\s\S]*?security invoker/i.test(schema)) fail("is_portal_admin must use SECURITY INVOKER.");
 const duplicateMigration = read("migrations/20261207_news_source_and_copy_review.sql");
-if (!/function public\\.reject_duplicate_news\\(\\)[\\s\\S]*?security invoker/i.test(duplicateMigration)) fail("Duplicate trigger must use SECURITY INVOKER.");
+if (!/function public\.reject_duplicate_news\(\)[\s\S]*?security invoker/i.test(duplicateMigration)) fail("Duplicate trigger must use SECURITY INVOKER.");
 
 if (warnings.length) for (const warning of [...new Set(warnings)]) console.log("WARN: " + warning);
 if (errors.length) {
   for (const error of errors) console.error("FAIL: " + error);
-  console.error("\\nRelease candidate validation failed with " + errors.length + " error(s).");
+  console.error("\nRelease candidate validation failed with " + errors.length + " error(s).");
   process.exit(1);
 }
 console.log("Release candidate static validation passed.");
