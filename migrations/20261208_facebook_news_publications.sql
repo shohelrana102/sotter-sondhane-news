@@ -19,7 +19,7 @@ GRANT ALL ON TABLE public.facebook_news_publications TO service_role;
 CREATE OR REPLACE FUNCTION public.claim_facebook_news_publication(p_news_id bigint)
 RETURNS boolean
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = ''
 AS $$
 DECLARE
