@@ -44,7 +44,7 @@ export async function publishApprovedNewsPhotoToFacebook({ env, news }) {
   const pageId = requiredString(env && env.FACEBOOK_PAGE_ID, "FACEBOOK_PAGE_ID");
   const pageToken = requiredString(env && env.FACEBOOK_PAGE_ACCESS_TOKEN, "FACEBOOK_PAGE_ACCESS_TOKEN");
   const graphVersion = requiredString(env && env.META_GRAPH_API_VERSION, "META_GRAPH_API_VERSION");
-  if (!/^v\\d+\\.\\d+$/.test(graphVersion)) throw new Error("META_GRAPH_API_VERSION must look like vXX.X");
+  if (!/^v\d+\.\d+$/.test(graphVersion)) throw new Error("META_GRAPH_API_VERSION must look like vXX.X");
   const imageUrl = safeHttpsUrl(news.imageUrl, "news.imageUrl");
   const caption = buildCaption(news);
   const endpoint = "https://graph.facebook.com/" + graphVersion + "/" + encodeURIComponent(pageId) + "/photos";
