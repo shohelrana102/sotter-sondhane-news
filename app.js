@@ -27,6 +27,13 @@ const db = ready && window.supabase
   : null;
 
 const form = document.querySelector("#submitForm");
+const categoryFilter = document.querySelector("#newsCategoryFilter");
+let activeNewsCategory = "";
+window.populateNewsCategorySelect?.(categoryFilter, "সব ক্যাটাগরি", true);
+categoryFilter?.addEventListener("change", () => {
+  activeNewsCategory = categoryFilter.value;
+  loadNews();
+});
 const msg = document.querySelector("#formMsg");
 
 const year = document.querySelector("#year");
@@ -171,15 +178,16 @@ async function loadNews() {
 
   list.innerHTML = "";
 
-  if (!data || data.length === 0) {
-    list.textContent = "এখনো কোনো সংবাদ প্রকাশিত হয়নি।";
+  const visibleNews = (data || []).filter(item => !activeNewsCategory || item.category === activeNewsCategory);
+  if (visibleNews.length === 0) {
+    list.textContent = data?.length ? "এই ক্যাটাগরিতে এখনো কোনো সংবাদ প্রকাশিত হয়নি।" : "এখনো কোনো সংবাদ প্রকাশিত হয়নি।";
     return;
   }
 
   const ticker = document.querySelector("#breakingNewsText");
   if (ticker && data[0]?.title) ticker.textContent = data[0].title;
 
-  for (const n of data) {
+  for (const n of visibleNews) {
     const card = document.createElement("article");
     card.className = "news-card";
     card.id = "news-" + n.id;
