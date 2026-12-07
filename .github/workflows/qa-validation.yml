@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release-candidate/2026-12-07-clean
+      - feature/facebook-page-auto-publish-foundation
   pull_request:
     branches:
       - main
