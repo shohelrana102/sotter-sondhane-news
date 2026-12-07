@@ -37,7 +37,7 @@ export async function onRequest({ request, env }) {
     const input = await request.json();
     const newsId = String(input.id || "");
     const nextStatus = input.status;
-    if (!/^\\d+$/.test(newsId) || !["approved", "rejected"].includes(nextStatus)) {
+    if (!/^\d+$/.test(newsId) || !["approved", "rejected"].includes(nextStatus)) {
       return reply({ error: "সংবাদ আইডি অথবা অবস্থা সঠিক নয়।" }, 400);
     }
     const dbHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" };
@@ -70,7 +70,7 @@ export async function onRequest({ request, env }) {
 
     try {
       const baseUrl = env.PORTAL_PUBLIC_BASE_URL;
-      if (!baseUrl || !/^https:\\/\\//i.test(baseUrl)) throw new Error("PORTAL_PUBLIC_BASE_URL server setting is missing or invalid.");
+      if (!baseUrl || !/^https:\/\//i.test(baseUrl)) throw new Error("PORTAL_PUBLIC_BASE_URL server setting is missing or invalid.");
       const articleUrl = new URL("/news/" + encodeURIComponent(newsId), baseUrl).toString();
       const result = await publishApprovedNewsPhotoToFacebook({
         env,
