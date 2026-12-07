@@ -74,7 +74,7 @@ export async function onRequest({request,env}){
    if(!r.ok){const detail=await r.text();if(detail.includes("portal_live_one_active_session_per_owner")||detail.includes("duplicate key"))return reply({error:"আপনার একটি লাইভ ইতিমধ্যে চলছে। আগে সেটি শেষ করুন।"},409);return reply({error:"নতুন লাইভ সেশন তৈরি হয়নি। প্রয়োজনীয় migration চালানো হয়েছে কি না যাচাই করুন।"},503);}
    const session=(await r.json())[0];
    const auditLogged=await audit(session.id,actor,role,"session_started",{title,origin,description,destinations:{youtube:!!yt,facebook:!!fb}});
-   return reply({ok:true,session,audit_logged:auditLogged,audit_warning:!auditLogged,message:"লাইভ সেশন পোর্টালে যুক্ত হয়েছে। মনে রাখবেন, এই ফিচারটি আপনার দেওয়া Facebook/YouTube লাইভ লিংক প্রদর্শন করে; এটি নিজে থেকে ক্যামেরা চালু বা প্ল্যাটফর্মে সম্প্রচার শুরু করে না."});
+   return reply({ok:true,session,audit_logged:auditLogged,audit_warning:!auditLogged,message:"লাইভ সেশন পোর্টালে যুক্ত হয়েছে। মনে রাখবেন, এই ফিচারটি আপনার দেওয়া Facebook/YouTube লাইভ লিংক প্রদর্শন করে; এটি নিজে থেকে ক্যামেরা চালু বা প্ল্যাটফর্মে সম্প্রচার শুরু করে না."+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
   }
   const sessionId=clean(input.session_id,64);
   if(input.action==="end"){
@@ -88,7 +88,7 @@ export async function onRequest({request,env}){
    if(!r.ok)return reply({error:"লাইভ শেষের সময় সংরক্ষণ হয়নি।"},503);
    const rows=await r.json();if(!rows.length)return reply({error:"এই লাইভটি ইতিমধ্যে শেষ হয়েছে।"},409);
    const auditLogged=await audit(sessionId,actor,role,"session_ended",{ended_at:now.toISOString(),ended_by:role});
-   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:"লাইভ শেষ হয়েছে। পোর্টালে আরও ২৪ ঘণ্টা থাকবে; এরপর স্বয়ংক্রিয়ভাবে লুকানো হবে। মূল Facebook/YouTube ভিডিও মুছবে না।"});
+   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:"লাইভ শেষ হয়েছে। পোর্টালে আরও ২৪ ঘণ্টা থাকবে; এরপর স্বয়ংক্রিয়ভাবে লুকানো হবে। মূল Facebook/YouTube ভিডিও মুছবে না।"+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
   }
   if(!admin)return reply({error:"এই নিয়ন্ত্রণ শুধু অ্যাডমিনের জন্য।"},403);
   if(input.action==="global_permission"){
@@ -96,7 +96,7 @@ export async function onRequest({request,env}){
    const r=await fetch(url+"/rest/v1/portal_live_settings?id=eq.1",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({representative_live_enabled:input.enabled,updated_at:new Date().toISOString(),updated_by:user.id})});
    if(!r.ok||!(await r.json()).length)return reply({error:"গ্লোবাল লাইভ সেটিংস পরিবর্তন হয়নি।"},503);
    const auditLogged=await audit(null,actor,"admin","global_permission_changed",{enabled:input.enabled});
-   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:input.enabled?"প্রতিনিধিদের নতুন লাইভ শুরু চালু করা হয়েছে।":"প্রতিনিধিদের নতুন লাইভ শুরু সাময়িক বন্ধ করা হয়েছে।"});
+   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:(input.enabled?"প্রতিনিধিদের নতুন লাইভ শুরু চালু করা হয়েছে।":"প্রতিনিধিদের নতুন লাইভ শুরু সাময়িক বন্ধ করা হয়েছে।")+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
   }
   if(input.action==="representative_permission"){
    const target=clean(input.user_id,64);if(!/^[0-9a-f-]{36}$/i.test(target)||typeof input.enabled!=="boolean")return reply({error:"প্রতিনিধি বা অনুমতির তথ্য সঠিক নয়।"},400);
@@ -104,7 +104,7 @@ export async function onRequest({request,env}){
    if(!r.ok)return reply({error:"প্রতিনিধির লাইভ অনুমতি পরিবর্তন হয়নি।"},503);
    const rows=await r.json();if(!rows.length)return reply({error:"সক্রিয় প্রতিনিধি পাওয়া যায়নি।"},404);
    const auditLogged=await audit(null,actor,"admin","representative_permission_changed",{user_id:target,enabled:input.enabled});
-   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:input.enabled?"প্রতিনিধির লাইভ অনুমতি চালু হয়েছে।":"প্রতিনিধির লাইভ অনুমতি বন্ধ হয়েছে।"});
+   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:(input.enabled?"প্রতিনিধির লাইভ অনুমতি চালু হয়েছে।":"প্রতিনিধির লাইভ অনুমতি বন্ধ হয়েছে।")+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
   }
   if(input.action==="feature"){
    if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(sessionId)||typeof input.featured!=="boolean")return reply({error:"সেশন বা featured তথ্য সঠিক নয়।"},400);
@@ -112,7 +112,7 @@ export async function onRequest({request,env}){
    if(!r.ok)return reply({error:"Featured অবস্থা পরিবর্তন হয়নি।"},503);
    const rows=await r.json();if(!rows.length)return reply({error:"সেশনটি পাওয়া যায়নি অথবা ২৪ ঘণ্টার মেয়াদ শেষ।"},404);
    const auditLogged=await audit(sessionId,actor,"admin","featured_status_changed",{featured:input.featured});
-   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:input.featured?"লাইভটি Featured করা হয়েছে।":"লাইভটি Featured থেকে সরানো হয়েছে।"});
+   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:(input.featured?"লাইভটি Featured করা হয়েছে।":"লাইভটি Featured থেকে সরানো হয়েছে।")+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
   }
   if(input.action==="visibility"){
    if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(sessionId)||typeof input.visible!=="boolean")return reply({error:"সেশন বা দৃশ্যমানতার তথ্য সঠিক নয়।"},400);
@@ -120,7 +120,7 @@ export async function onRequest({request,env}){
    if(!r.ok)return reply({error:"লাইভের দৃশ্যমানতা পরিবর্তন হয়নি।"},503);
    const rows=await r.json();if(!rows.length)return reply({error:"সেশনটি পাওয়া যায়নি অথবা ২৪ ঘণ্টার মেয়াদ শেষ।"},404);
    const auditLogged=await audit(sessionId,actor,"admin","portal_visibility_changed",{visible:input.visible});
-   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:input.visible?"লাইভটি পোর্টালে দেখানো হবে।":"লাইভটি পোর্টাল থেকে লুকানো হয়েছে।"});
+   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:(input.visible?"লাইভটি পোর্টালে দেখানো হবে।":"লাইভটি পোর্টাল থেকে লুকানো হয়েছে।")+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
   }
   return reply({error:"অনুরোধ সঠিক নয়।"},400);
  }catch(error){return reply({error:error?.message||"সার্ভারে সমস্যা হয়েছে।"},500);}
