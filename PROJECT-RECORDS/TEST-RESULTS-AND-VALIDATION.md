@@ -134,3 +134,10 @@ Branch: `release-candidate/2026-12-07-clean` (created from `main`, no production
 - Test project `get_issues`: zero warning and zero critical findings across security/performance/health checks. Five informational RLS-no-policy notices remain for server-only tables (`portal_live_sessions`, `portal_live_settings`, `portal_live_audit`, `portal_reporters`, `registration_requests`); anon/authenticated table access is revoked and server-side service-role access is intentional.
 - Test project privilege query: admin RPC is invoker-only; anon cannot execute it; authenticated can. Duplicate trigger is invoker-only and client roles cannot execute it. Live-session table is unreadable by anon/authenticated and readable by service_role.
 - No Cloudflare Preview, browser/mobile, real Auth, camera, or remote-viewer test has been performed.
+
+
+## Product-scope requirements still not implemented
+- The requested 8-hour auto-publish fallback is not present. Current representative submissions remain pending until an admin explicitly approves them; this is safer than automatic publication but does not yet meet the requested fallback. Sensitive categories must always require explicit admin approval if this feature is implemented.
+- Journalist Protection Desk is not included in this candidate; its separate feature branch/PR has not been integrated here.
+- The Bengali public pages do not yet have the requested English language switch/content variant.
+- Direct camera-originated portal streaming and automatic Facebook/YouTube multistream are not implemented; current Live TV displays existing public platform live links.
