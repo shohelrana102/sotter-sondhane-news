@@ -645,22 +645,30 @@ async function loadAdmin() {
   }
 }
 
-// নিউজের অবস্থা পরিবর্তন
+// নিউজের অবস্থা পরিবর্তন — সার্ভার অ্যাডমিন যাচাই করে এবং অনুমোদনের পর Facebook প্রকাশ করে
 async function updateStatus(id, status) {
-  const { error } = await db
-    .from("news")
-    .update({ status })
-    .eq("id", id);
-
-  if (error) {
-    alert("পরিবর্তন করা যায়নি: " + error.message);
-  } else {
-    alert(
-      status === "approved"
-        ? "নিউজ প্রকাশ করা হয়েছে।"
-        : "নিউজ বাতিল করা হয়েছে।"
-    );
+  try {
+    const { data, error: sessionError } = await db.auth.getSession();
+    if (sessionError || !data.session?.access_token) {
+      throw new Error("অ্যাডমিন লগইন সেশন পাওয়া যায়নি। আবার লগইন করুন।");
+    }
+    const response = await fetch("/api/admin-update-news-status", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + data.session.access_token,
+        "apikey": cfg.SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ id, status })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "সংবাদের অবস্থা পরিবর্তন করা যায়নি।");
+    }
+    alert(result.message || (status === "approved" ? "নিউজ প্রকাশ করা হয়েছে।" : "নিউজ বাতিল করা হয়েছে।"));
     loadAdmin();
+  } catch (error) {
+    alert("পরিবর্তন করা যায়নি: " + (error.message || "অজানা সমস্যা"));
   }
 }
 
