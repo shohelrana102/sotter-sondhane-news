@@ -66,3 +66,21 @@
 This implementation registers and displays already-started public Facebook/YouTube live URLs. It does not start a phone camera, generate RTMP credentials, or relay one stream to Facebook and YouTube automatically. A secure encoder/provider integration remains a separate task and must not be claimed as complete.
 
 - Admin Live Control Center also includes elapsed session duration, per-session Featured toggle, and an audit event when a representative attempts to stop another owner's session.
+
+
+## 2026-12-07 — Release candidate hardening
+
+Branch: `release-candidate/2026-12-07-clean`.
+
+- Fixed HTML escaped-newline markup in `reporter.html`, `reporter-profile.html`, and `login.html`.
+- Aligned admin category values with the exact representative/server category allowlist; enforced the same list in `functions/api/admin-publish-news.js`.
+- Updated homepage and floating WhatsApp contact actions to the owner-approved preset message.
+- Removed hardcoded Production Supabase URL fallbacks from server-side functions; deployment-specific Supabase settings must be provided through environment variables.
+- Added missing-configuration guards to login/password-reset pages.
+- Preserved the admin-only future investment panel with official provider links and no payment action.
+- Added `migrations/20261207_harden_admin_role_check.sql`; `is_portal_admin()` is SECURITY INVOKER and authenticated users can read only their own admin-membership row.
+- Changed duplicate-news trigger function to SECURITY INVOKER and revoked direct client-role execution.
+- Added `scripts/check-project.mjs`, `npm run check`, and `.github/workflows/qa-validation.yml` for static validation only; workflow does not deploy.
+- Added `QA_NOTES.md` and `RELEASE_AUDIT_BN.md` with executed tests and remaining blockers.
+
+No production merge, deployment, or migration was performed.
