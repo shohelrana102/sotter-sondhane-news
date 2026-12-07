@@ -15,6 +15,9 @@ function getYouTubeVideoId(value) {
 
 const cfg = window.PORTAL_CONFIG || {};
 
+// Populate the administrator news form from the shared category taxonomy.
+window.populateNewsCategorySelect?.(document.querySelector("#adminCategory"), "ক্যাটাগরি নির্বাচন করুন");
+
 const ready =
   cfg.SUPABASE_URL?.startsWith("https://") &&
   cfg.SUPABASE_ANON_KEY?.length > 30;
