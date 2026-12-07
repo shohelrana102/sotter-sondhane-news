@@ -118,6 +118,7 @@ if (!/function public\.reject_duplicate_news\(\)[\s\S]*?security invoker/i.test(
 const facebookApi = read("functions/api/admin-update-news-status.js");
 const facebookHelper = read("functions/_shared/facebook-page-publisher.js");
 const facebookMigration = read("migrations/20261208_facebook_news_publications.sql");
+const facebookRetryApi = read("functions/api/admin-facebook-publications.js");
 const adminScript = read("admin.js");
 if (!adminScript.includes("/api/admin-update-news-status")) fail("Admin moderation must use the server-side status endpoint.");
 if (!facebookApi.includes('nextStatus === "rejected"')) fail("Rejected news must be excluded from Facebook publication.");
@@ -126,6 +127,11 @@ if (!facebookApi.includes('"/news/"')) fail("Facebook caption must link to the c
 if (!facebookHelper.includes("FACEBOOK_PAGE_ACCESS_TOKEN")) fail("Facebook Page token must be read from server environment only.");
 if (!facebookHelper.includes("news.adminApproved !== true")) fail("Facebook helper must require explicit admin approval.");
 if (!facebookMigration.includes("news_id bigint PRIMARY KEY")) fail("Facebook publication tracking must enforce one row per news item.");
+if (!facebookRetryApi.includes('publication.status !== "failed"')) fail("Facebook retry must be limited to failed publications.");
+if (!facebookRetryApi.includes('news.status !== "approved"')) fail("Facebook retry must require an approved portal story.");
+if (!facebookRetryApi.includes("claim_facebook_news_publication")) fail("Facebook retry must use the atomic claim RPC.");
+if (!adminScript.includes("/api/admin-facebook-publications")) fail("Admin UI must use the server-side Facebook retry API.");
+if (!adminScript.includes("Facebook-এ পুনরায় প্রকাশ")) fail("Admin UI is missing the Facebook retry action.");
 
 if (warnings.length) for (const warning of [...new Set(warnings)]) console.log("WARN: " + warning);
 if (errors.length) {
