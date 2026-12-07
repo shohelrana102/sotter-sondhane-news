@@ -1,7 +1,8 @@
 const SITE = "https://sotter-sondhane-news.pages.dev";
 export async function onRequest({ env }) {
-  const base = env.SUPABASE_URL || "https://juitlxjvqzmuzumlphos.supabase.co";
+  const base = env.SUPABASE_URL;
   const key = env.SUPABASE_ANON_KEY;
+  if (!base || !key) return new Response("Sitemap configuration unavailable", { status: 503 });
   const urls = [`<url><loc>${SITE}/</loc></url>`];
   if (key) {
     const endpoint = new URL(base + "/rest/v1/news");
