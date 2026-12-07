@@ -57,3 +57,10 @@ Production branch: `main` (not modified)
 
 ## Release decision
 **NOT APPROVED FOR PRODUCTION YET.** The candidate is suitable for continued isolated preview testing. Do not merge to `main`, deploy to the production Pages branch, or apply migrations to the production Supabase project until the remaining blocked tests pass and the owner gives separate explicit approval.
+
+
+## CI follow-up — 2026-12-07
+- First GitHub Actions run found one additional hardcoded Production Supabase URL in `functions/api/public-reporter-profile.js`.
+- Removed that fallback; the endpoint now requires its deployment-specific `SUPABASE_URL` environment variable.
+- Second GitHub Actions run #20: **PASS** — static validation completed successfully; 16 JavaScript files and 11 HTML files checked.
+- Supabase Test project issues: zero warning-or-critical findings. Informational RLS-without-policy notices remain for server-only tables by design; anon/authenticated have no direct access to those tables.
