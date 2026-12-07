@@ -13,6 +13,11 @@ create table if not exists public.news (
   phone text not null default '',
   image_url text not null default '',
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  news_country text not null default 'বাংলাদেশ',
+  source_name text not null default '',
+  source_url text not null default '',
+  copy_review_required boolean not null default false,
+  copy_review_reason text not null default '',
   created_at timestamptz not null default now()
 );
 create index if not exists news_status_created_idx on public.news(status,created_at desc);
@@ -25,17 +30,26 @@ create table if not exists public.portal_admins (
 alter table public.news enable row level security;
 alter table public.portal_admins enable row level security;
 
+drop policy if exists "Users can read own admin membership" on public.portal_admins;
+create policy "Users can read own admin membership" on public.portal_admins
+for select to authenticated using (user_id = (select auth.uid()));
+grant select on public.portal_admins to authenticated;
+
 create or replace function public.is_portal_admin()
-returns boolean language sql stable security definer
-set search_path = '' as $$
+returns boolean language sql stable security invoker
+set search_path = '' as $function$
   select exists(select 1 from public.portal_admins where user_id = (select auth.uid()));
-$$;
-revoke all on function public.is_portal_admin() from public;
+$function$;
+revoke all on function public.is_portal_admin() from public, anon;
 grant execute on function public.is_portal_admin() to authenticated;
 
 drop policy if exists "Anyone can read approved news" on public.news;
-create policy "Anyone can read approved news" on public.news
-for select to anon, authenticated using (status = 'approved' or public.is_portal_admin());
+drop policy if exists "Public can read approved news" on public.news;
+drop policy if exists "Authenticated can read approved news and admin news" on public.news;
+create policy "Public can read approved news" on public.news
+for select to anon using (status = 'approved');
+create policy "Authenticated can read approved news and admin news" on public.news
+for select to authenticated using (status = 'approved' or public.is_portal_admin());
 
 drop policy if exists "Admins can update news" on public.news;
 create policy "Admins can update news" on public.news
