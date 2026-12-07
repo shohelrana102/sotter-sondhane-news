@@ -1,7 +1,9 @@
-
 {
   "name": "sotter-sondhane-shob-shomoy",
   "version": "1.0.0",
   "private": true,
-  "description": "সত্যের সন্ধানে সব সময় নিউজ পোর্টাল"
+  "description": "সত্যের সন্ধানে সব সময় নিউজ পোর্টাল",
+  "scripts": {
+    "check": "node scripts/check-project.mjs"
+  }
 }
