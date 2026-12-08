@@ -32,7 +32,7 @@ export async function onRequest({request,env}){
     ?"id,title,origin,description,started_by,started_by_role,started_by_name,youtube_url,facebook_url,is_live,portal_visible,is_featured,started_at,ended_at,portal_expires_at"
     :"id,title,origin,description,started_by_name,youtube_url,facebook_url,is_live,portal_visible,is_featured,started_at,ended_at,portal_expires_at";
    let q="/rest/v1/portal_live_sessions?select="+sessionFields+"&order=is_featured.desc,started_at.desc";
-   if(!admin)q+="&portal_visible=eq.true&or=(is_live.eq.true,portal_expires_at.gt."+encodeURIComponent(new Date().toISOString())+")";
+   if(!admin)q+="&portal_visible=eq.true&lifecycle_state=neq.paused&lifecycle_state=neq.deleted&or=(is_live.eq.true,portal_expires_at.gt."+encodeURIComponent(new Date().toISOString())+")";
    const r=await fetch(url+q,{headers:serviceHeaders});
    if(!r.ok)return reply({error:"লাইভ তালিকা পাওয়া যায়নি। migration চালানো হয়েছে কি না যাচাই করুন।"},503);
    const sessions=await r.json();
@@ -58,7 +58,7 @@ export async function onRequest({request,env}){
   const actor={id:user.id},role=admin?"admin":"representative";
   if(input.action==="start"){
    const title=clean(input.title,160),origin=clean(input.origin,180),description=clean(input.description,1200);
-   const ytRaw=clean(input.youtube_url,500),fbRaw=clean(input.facebook_url,500);
+   const ytRaw=clean(input.youtube_url,500),fbRaw=clean(input.facebook_url,500);\n   const policyVersion="live-policy-2026-12-08";\n   if(input.policy_accepted!==true||input.policy_version!==policyVersion)return reply({error:"লাইভ সম্প্রচার নীতিমালা পড়ে সম্মতি দিন।"},400);
    const yt=ytRaw?youtubeUrl(ytRaw):"",fb=fbRaw?facebookUrl(fbRaw):"";
    if(title.length<5||origin.length<2||description.length<10)return reply({error:"লাইভের শিরোনাম, কোথা থেকে লাইভ করছেন এবং কমপক্ষে ১০ অক্ষরের সংক্ষিপ্ত বিবরণ বাধ্যতামূলক।"},400);
    if((ytRaw&&!yt)||(fbRaw&&!fb)||(!yt&&!fb))return reply({error:"অন্তত একটি বৈধ HTTPS YouTube অথবা Facebook Live লিংক দিন।"},400);
@@ -71,7 +71,7 @@ export async function onRequest({request,env}){
     if(setting.representative_live_enabled===false)return reply({error:"অ্যাডমিন সাময়িকভাবে প্রতিনিধিদের নতুন লাইভ শুরু বন্ধ রেখেছেন।"},403);
    }
    const name=admin?clean(user.user_metadata?.full_name||user.email||"অ্যাডমিন",160):profile.full_name;
-   const payload={title,origin,description,started_by:user.id,started_by_role:role,started_by_name:name,youtube_url:yt,facebook_url:fb,is_live:true,portal_visible:true,is_featured:false,started_at:new Date().toISOString(),ended_at:null,portal_expires_at:null};
+   const payload={title,origin,description,started_by:user.id,started_by_role:role,started_by_name:name,youtube_url:yt,facebook_url:fb,is_live:true,portal_visible:true,is_featured:false,started_at:new Date().toISOString(),ended_at:null,portal_expires_at:null,lifecycle_state:"live",policy_accepted_at:new Date().toISOString(),policy_version:policyVersion};
    const r=await fetch(url+"/rest/v1/portal_live_sessions",{method:"POST",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify(payload)});
    if(!r.ok){const detail=await r.text();if(detail.includes("portal_live_one_active_session_per_owner")||detail.includes("duplicate key"))return reply({error:"আপনার একটি লাইভ ইতিমধ্যে চলছে। আগে সেটি শেষ করুন।"},409);return reply({error:"নতুন লাইভ সেশন তৈরি হয়নি। প্রয়োজনীয় migration চালানো হয়েছে কি না যাচাই করুন।"},503);}
    const session=(await r.json())[0];
@@ -86,13 +86,30 @@ export async function onRequest({request,env}){
    const session=(await get.json())[0];if(!session||!session.is_live)return reply({error:"এই লাইভটি সক্রিয় নেই অথবা আগেই শেষ হয়েছে।"},409);
    if(!admin&&session.started_by!==user.id){try{await audit(sessionId,actor,role,"unauthorized_stop_attempt",{session_owner:session.started_by});}catch{}return reply({error:"নিরাপত্তার কারণে অন্য প্রতিনিধির লাইভ আপনি বন্ধ করতে পারবেন না।"},403);}
    const now=new Date(),expires=new Date(now.getTime()+24*HOUR);
-   const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&is_live=eq.true",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({is_live:false,ended_at:now.toISOString(),portal_expires_at:expires.toISOString(),updated_at:now.toISOString()})});
+   const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&is_live=eq.true&lifecycle_state=in.(live,paused)",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({is_live:false,lifecycle_state:"ended",ended_at:now.toISOString(),portal_expires_at:expires.toISOString(),updated_at:now.toISOString()})});
    if(!r.ok)return reply({error:"লাইভ শেষের সময় সংরক্ষণ হয়নি।"},503);
    const rows=await r.json();if(!rows.length)return reply({error:"এই লাইভটি ইতিমধ্যে শেষ হয়েছে।"},409);
    const auditLogged=await audit(sessionId,actor,role,"session_ended",{ended_at:now.toISOString(),ended_by:role});
    return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:"লাইভ শেষ হয়েছে। পোর্টালে আরও ২৪ ঘণ্টা থাকবে; এরপর স্বয়ংক্রিয়ভাবে লুকানো হবে। মূল Facebook/YouTube ভিডিও মুছবে না।"+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
   }
   if(!admin)return reply({error:"এই নিয়ন্ত্রণ শুধু অ্যাডমিনের জন্য।"},403);
+  if(input.action==="pause"||input.action==="resume"||input.action==="delete"){
+   if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(sessionId))return reply({error:"সঠিক লাইভ সেশন নির্বাচন করুন।"},400);
+   if(input.action==="delete"&&input.confirm_delete!=="DELETE")return reply({error:"স্থায়ীভাবে মুছতে DELETE নিশ্চিতকরণ প্রয়োজন।"},400);
+   const expected=input.action==="pause"?"live":input.action==="resume"?"paused":"in.(live,paused,ended)";
+   const now=new Date(),expires=new Date(now.getTime()+24*HOUR);
+   const patch=input.action==="pause"
+    ?{lifecycle_state:"paused",paused_at:now.toISOString(),paused_by:user.id,updated_at:now.toISOString()}
+    :input.action==="resume"
+     ?{lifecycle_state:"live",resumed_at:now.toISOString(),resumed_by:user.id,updated_at:now.toISOString()}
+     :{lifecycle_state:"deleted",is_live:false,portal_visible:false,is_featured:false,ended_at:now.toISOString(),portal_expires_at:now.toISOString(),retired_at:now.toISOString(),retired_by:user.id,updated_at:now.toISOString()};
+   const r=await fetch(url+"/rest/v1/portal_live_sessions?id=eq."+encodeURIComponent(sessionId)+"&lifecycle_state="+expected,{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify(patch)});
+   if(!r.ok)return reply({error:"লাইভের অবস্থা পরিবর্তন হয়নি। moderation migration প্রয়োগ করা হয়েছে কি না যাচাই করুন।"},503);
+   const rows=await r.json();if(!rows.length)return reply({error:"লাইভটি এই অবস্থায় নেই; তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।"},409);
+   const action=input.action==="pause"?"session_paused":input.action==="resume"?"session_resumed":"session_deleted";
+   const auditLogged=await audit(sessionId,actor,"admin",action,{lifecycle_state:patch.lifecycle_state,reason:clean(input.reason,300)});
+   return reply({ok:true,audit_logged:auditLogged,audit_warning:!auditLogged,message:(input.action==="pause"?"অ্যাডমিন লাইভটি সাময়িক Pause করেছেন।":input.action==="resume"?"অ্যাডমিন লাইভটি Resume করেছেন।":"লাইভটি পোর্টাল থেকে স্থায়ীভাবে অপসারণ করা হয়েছে।")+(auditLogged?"":" সতর্কতা: Audit Log সংরক্ষণ হয়নি; অ্যাডমিনকে জানান।")});
+  }
   if(input.action==="global_permission"){
    if(typeof input.enabled!=="boolean")return reply({error:"সঠিক চালু/বন্ধ অবস্থা দিন।"},400);
    const r=await fetch(url+"/rest/v1/portal_live_settings?id=eq.1",{method:"PATCH",headers:{...serviceHeaders,Prefer:"return=representation"},body:JSON.stringify({representative_live_enabled:input.enabled,updated_at:new Date().toISOString(),updated_by:user.id})});
