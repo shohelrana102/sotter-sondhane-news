@@ -74,3 +74,27 @@ The production design must use a provider adapter so the portal can later connec
 
 ## Release guardrail
 This branch is isolated. Do not merge to main, deploy production, apply migrations to production Supabase, or activate any paid streaming provider without separate explicit owner approval. The current release candidate remains NOT APPROVED FOR PRODUCTION.
+
+
+## Implementation progress — 2026-12-08
+Implemented on the isolated design branch:
+- Added `migrations/20261208_live_moderation_lifecycle.sql` with live/paused/ended/deleted lifecycle, pause/resume/retirement actor timestamps, and policy acceptance metadata. Paused sessions keep `is_live=true` so the existing one-active-session-per-owner index reserves the owner's slot.
+- Extended `functions/api/live-sessions.js` with admin-only pause, resume, and soft-retirement actions; server-side DELETE confirmation; lifecycle state in the response; public listing excludes paused/deleted sessions; start requires the current policy version and explicit acceptance.
+- Added admin dashboard controls for pausing, resuming, ending and permanently retiring one session at a time. Existing global and representative permission controls remain.
+- Added representative policy consent before submitting an existing platform Live URL.
+- Added static validation assertions for server-side admin gate, representative ownership check, deletion confirmation, policy acceptance, UI controls, and migration fields.
+- Fixed a pre-existing malformed string concatenation in `admin.js` that prevented JavaScript parsing.
+
+## Verification result
+- GitHub Actions static-validation run #55 for commit `a1f22bc05ef847cdacea275a506f8259db368be7`: **PASS**.
+- This is a source/static check only. It does not prove the SQL migration executes on the actual test database, does not prove real Supabase Auth/RPC behavior, and does not validate concurrent runtime requests or browser rendering.
+
+## Still not implemented / not release-ready
+- Phone camera/microphone capture and a real WebRTC/RTMP ingest pipeline.
+- Relay/multistream to Facebook and YouTube; no provider selected or credentials configured.
+- Scheduled cleanup for any provider-side temporary media; current portal records retain ended sessions for 24 hours, and soft-deleted sessions are hidden immediately. External platform archives remain outside portal control.
+- Test-Supabase migration execution and real multi-user authorization tests.
+- Android device camera/microphone, real remote viewer, Facebook/YouTube embed, and load/concurrency tests.
+- Cloudflare preview browser smoke test.
+
+Release remains **NOT APPROVED FOR PRODUCTION**. Do not apply this migration to production, merge to main, deploy production, or enable paid provider services without separate explicit owner approval.
