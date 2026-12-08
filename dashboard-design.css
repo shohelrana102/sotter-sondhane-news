@@ -154,3 +154,89 @@ body:has(#newsForm) #newsMessage,body:has(#newsForm) #profileMessage{font-weight
 body:has(#newsForm) main>p:last-child{text-align:center;padding:18px;color:#65766b}
 body:has(#newsForm) main>p:last-child a{color:#17613f;font-weight:700}
 @media(max-width:640px){body:has(#newsForm) .wrap{width:calc(100% - 18px)!important;margin:10px auto!important}body:has(#newsForm) .hero{border-radius:15px!important;padding:23px 18px!important}body:has(#newsForm) .panel{padding:15px!important;margin:12px 0!important}body:has(#newsForm) .profile img{width:82px!important;height:82px!important}}
+
+
+/* Representative portal v2 — focused workspace hierarchy and mobile-first polish */
+body:has(#newsForm) .wrap{max-width:1160px!important}
+body:has(#newsForm) #portal{display:block;min-width:0}
+body:has(#newsForm) #portal>.panel:first-child{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px 20px;
+  padding:clamp(18px,3vw,28px)!important;
+  border-top:4px solid #d8ad4b!important;
+}
+body:has(#newsForm) #portal>.panel:first-child .profile{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  min-width:0;
+  padding:0 0 17px!important;
+  margin:0 0 4px!important;
+}
+body:has(#newsForm) #portal>.panel:first-child .profile>div{min-width:0}
+body:has(#newsForm) #profileName{font-size:clamp(20px,3vw,26px)!important;margin:0 0 4px!important;color:#173e2c!important}
+body:has(#newsForm) #profilePost{display:inline-flex;align-items:center;padding:5px 10px;border-radius:30px;background:#edf5ef;color:#17613f;font-weight:800;font-size:13px}
+body:has(#newsForm) #profileContact,
+body:has(#newsForm) #profileAddress,
+body:has(#newsForm) #profileCollectionArea{overflow-wrap:anywhere;line-height:1.7}
+body:has(#newsForm) #newProfilePhoto{max-width:100%;margin:6px 0!important}
+body:has(#newsForm) #saveProfilePhoto{justify-self:start}
+body:has(#newsForm) #logout{justify-self:end;background:#fff!important;color:#8e3434!important;border:1px solid #efdada!important;box-shadow:none!important}
+body:has(#newsForm) #representativeLivePanel{border-top:4px solid #c83c3c!important}
+body:has(#newsForm) #representativeLivePanel>h2{display:flex;align-items:center;gap:9px}
+body:has(#newsForm) #representativeLivePanel>h2:before{content:"";width:9px;height:9px;border-radius:50%;background:#d33;box-shadow:0 0 0 5px #fce9e9}
+body:has(#newsForm) #representativeLiveForm{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 18px;
+}
+body:has(#newsForm) #representativeLiveForm>label:nth-child(3),
+body:has(#newsForm) #representativeLiveForm>.copy-warning,
+body:has(#newsForm) #representativeLiveForm>p,
+body:has(#newsForm) #representativeLiveForm>button{grid-column:1/-1}
+body:has(#newsForm) #representativeLiveForm .copy-warning{margin:12px 0 16px!important}
+body:has(#newsForm) #representativeLiveForm>button{justify-self:start;min-width:210px}
+body:has(#newsForm) #representativeLiveSessions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+body:has(#newsForm) #representativeLiveSessions .news-item{margin:0!important;min-width:0}
+body:has(#newsForm) #newsForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+body:has(#newsForm) #newsForm>label,
+body:has(#newsForm) #newsForm>.copy-warning,
+body:has(#newsForm) #newsForm>button{grid-column:1/-1}
+body:has(#newsForm) #newsForm>label:has(textarea[name="body"]),
+body:has(#newsForm) #newsForm>label:has(input[name="title"]){grid-column:1/-1}
+body:has(#newsForm) #newsForm>button{justify-self:start;min-width:190px}
+body:has(#newsForm) #myNews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+body:has(#newsForm) #myNews .news-item{margin:0!important;min-width:0}
+body:has(#newsForm) #myNews .news-item h3{margin-top:0;overflow-wrap:anywhere}
+body:has(#newsForm) #myNews .status{width:max-content;max-width:100%}
+body:has(#newsForm) input[type=file]{display:block;width:100%;max-width:100%;padding:10px!important;border:1px dashed #b9cbbd!important;border-radius:10px;background:#f8fbf8}
+body:has(#newsForm) input[type=checkbox]{width:19px!important;height:19px;min-height:19px!important;accent-color:#17613f;flex:0 0 auto}
+body:has(#newsForm) #representativeLiveForm .copy-warning label{display:flex!important;align-items:flex-start;gap:10px;line-height:1.7}
+body:has(#newsForm) #representativeLiveMessage,
+body:has(#newsForm) #newsMessage,
+body:has(#newsForm) #profileMessage{padding:8px 0;overflow-wrap:anywhere}
+body:has(#newsForm) button:focus-visible,
+body:has(#newsForm) a:focus-visible,
+body:has(#newsForm) input:focus-visible,
+body:has(#newsForm) select:focus-visible,
+body:has(#newsForm) textarea:focus-visible{outline:3px solid #d9b45c!important;outline-offset:3px!important}
+@media(max-width:700px){
+  body:has(#newsForm) #portal>.panel:first-child{grid-template-columns:1fr}
+  body:has(#newsForm) #portal>.panel:first-child .profile{grid-column:1;align-items:flex-start}
+  body:has(#newsForm) #logout{justify-self:start}
+  body:has(#newsForm) #representativeLiveForm,
+  body:has(#newsForm) #newsForm{grid-template-columns:1fr}
+  body:has(#newsForm) #representativeLiveForm>label,
+  body:has(#newsForm) #representativeLiveForm>.copy-warning,
+  body:has(#newsForm) #representativeLiveForm>p,
+  body:has(#newsForm) #representativeLiveForm>button,
+  body:has(#newsForm) #newsForm>label,
+  body:has(#newsForm) #newsForm>.copy-warning,
+  body:has(#newsForm) #newsForm>button{grid-column:1}
+  body:has(#newsForm) #representativeLiveForm>button,
+  body:has(#newsForm) #newsForm>button{width:100%;justify-self:stretch}
+}
