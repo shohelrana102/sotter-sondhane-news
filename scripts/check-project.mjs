@@ -108,6 +108,21 @@ const schema = read("supabase-schema.sql");
 if (!/function public\.is_portal_admin\(\)[\s\S]*?security invoker/i.test(schema)) fail("is_portal_admin must use SECURITY INVOKER.");
 const duplicateMigration = read("migrations/20261207_news_source_and_copy_review.sql");
 if (!/function public\.reject_duplicate_news\(\)[\s\S]*?security invoker/i.test(duplicateMigration)) fail("Duplicate trigger must use SECURITY INVOKER.");
+const liveApi = read("functions/api/live-sessions.js");
+const liveAdmin = read("admin.js");
+const liveReporter = read("reporter-dashboard.html");
+const liveMigration = read("migrations/20261208_live_moderation_lifecycle.sql");
+for (const action of ['"pause"', '"resume"', '"delete"']) {
+  if (!liveApi.includes("input.action===" + action)) fail("Live API missing admin lifecycle action " + action + ".");
+}
+if (!liveApi.includes('if(!admin)return reply({error:"এই নিয়ন্ত্রণ শুধু অ্যাডমিনের জন্য।"},403);')) fail("Live moderation actions must be admin-only.");
+if (!liveApi.includes('session.started_by!==user.id')) fail("Representative ownership check missing for ending a live.");
+if (!liveApi.includes('input.confirm_delete!=="DELETE"')) fail("Server-side permanent-delete confirmation missing.");
+if (!liveApi.includes('input.policy_accepted!==true')) fail("Server-side live policy acceptance check missing.");
+if (!liveAdmin.includes('action:"pause"') || !liveAdmin.includes('action:"resume"') || !liveAdmin.includes('action:"delete"')) fail("Admin UI is missing one or more live moderation controls.");
+if (!liveReporter.includes('name="policy_accepted"') || !liveReporter.includes('payload.policy_version="live-policy-2026-12-08"')) fail("Representative live policy consent UI/version missing.");
+if (!liveMigration.includes("lifecycle_state") || !liveMigration.includes("paused_by") || !liveMigration.includes("policy_accepted_at")) fail("Live moderation migration is incomplete.");
+
 
 if (warnings.length) for (const warning of [...new Set(warnings)]) console.log("WARN: " + warning);
 if (errors.length) {
