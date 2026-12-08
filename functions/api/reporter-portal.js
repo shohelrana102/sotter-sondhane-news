@@ -83,7 +83,9 @@ export async function onRequest({request,env}){
    if(!storage.ok)return reply({error:"ছবি আপলোড হয়নি: "+(await storage.text()).slice(0,250)},400);
    image_url=url+"/storage/v1/object/public/news-images/"+uploadedImagePath;
   }
-  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify({title,body,category,author:profile.full_name,phone:profile.phone||"",image_url,video_url,news_country,source_name,source_url,copy_review_required:copyReviewRequired,copy_review_reason:copyReviewReason,status:"pending",reporter_id:user.id})});
+  // Build the byline only from the active, admin-approved reporter profile (never from form input).
+  const authorByline=[profile.full_name,profile.reporter_post,profile.news_collection_area].filter(value=>typeof value==="string"&&value.trim()).map(value=>value.trim()).join(" · ");
+  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify({title,body,category,author:authorByline,phone:profile.phone||"",image_url,video_url,news_country,source_name,source_url,copy_review_required:copyReviewRequired,copy_review_reason:copyReviewReason,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
    const insertError=await insert.text();
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
