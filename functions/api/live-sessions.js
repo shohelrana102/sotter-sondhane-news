@@ -29,7 +29,7 @@ export async function onRequest({request,env}){
   if(request.method==="GET"){
    const user=await authenticate(),admin=user?await isAdmin():false;
    const sessionFields=admin
-    ?"id,title,origin,description,started_by,started_by_role,started_by_name,youtube_url,facebook_url,is_live,portal_visible,is_featured,started_at,ended_at,portal_expires_at"
+    ?"id,title,origin,description,started_by,started_by_role,started_by_name,youtube_url,facebook_url,is_live,lifecycle_state,paused_at,portal_visible,is_featured,started_at,ended_at,portal_expires_at"
     :"id,title,origin,description,started_by_name,youtube_url,facebook_url,is_live,portal_visible,is_featured,started_at,ended_at,portal_expires_at";
    let q="/rest/v1/portal_live_sessions?select="+sessionFields+"&order=is_featured.desc,started_at.desc";
    if(!admin)q+="&portal_visible=eq.true&lifecycle_state=neq.paused&lifecycle_state=neq.deleted&or=(is_live.eq.true,portal_expires_at.gt."+encodeURIComponent(new Date().toISOString())+")";
