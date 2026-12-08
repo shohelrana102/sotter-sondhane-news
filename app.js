@@ -230,7 +230,7 @@ async function loadNews() {
     meta.className = "news-byline";
     const reporterLink = document.createElement("a");
     reporterLink.href = n.reporter_id ? "reporter-profile.html?id=" + encodeURIComponent(n.reporter_id) : "#";
-    reporterLink.textContent = "সাংবাদিক: " + (n.author || "নাম উল্লেখ নেই");
+    reporterLink.textContent = "প্রতিনিধি: " + (n.author || "নাম উল্লেখ নেই");
     reporterLink.style.cssText = "display:block;color:#176b43;font-weight:bold;margin:8px 0;text-decoration:underline;";
     meta.textContent = new Date(n.created_at).toLocaleString("bn-BD");
 
