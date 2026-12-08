@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release-candidate/2026-12-07-clean
+      - design/newsroom-refresh-2026-12-08
   pull_request:
     branches:
       - main
