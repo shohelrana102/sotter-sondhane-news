@@ -98,3 +98,12 @@ Implemented on the isolated design branch:
 - Cloudflare preview browser smoke test.
 
 Release remains **NOT APPROVED FOR PRODUCTION**. Do not apply this migration to production, merge to main, deploy production, or enable paid provider services without separate explicit owner approval.
+
+
+## Representative dashboard design progress — 2026-12-08
+- Extended dashboard-design.css with a dedicated representative workspace layer while preserving existing HTML IDs, form names, and JavaScript handlers.
+- Added a clearer representative profile card, role/status styling, profile-photo/logout action layout, distinct live panel, responsive two-column live/news forms on wide screens, stacked single-column forms on mobile, and card grids for the representative's live sessions and submitted news.
+- Added visible keyboard-focus treatment; reduced-motion-aware behavior already present in the shared stylesheet is retained.
+- No authentication, news submission, image upload, live-session API, or authorization logic was intentionally changed for this design pass.
+- Source checks: stylesheet braces balanced; dashboard links the stylesheet; representative-specific selectors, live/news form layout, mobile breakpoint, and focus styles are present.
+- Not yet verified: rendered browser screenshots, real Android/iOS viewport behavior, accessibility audit, or end-to-end form/auth flows. The repository workflow was not triggered for this CSS-only commit, so this is not a GitHub Actions PASS.
