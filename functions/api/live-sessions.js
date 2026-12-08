@@ -58,7 +58,9 @@ export async function onRequest({request,env}){
   const actor={id:user.id},role=admin?"admin":"representative";
   if(input.action==="start"){
    const title=clean(input.title,160),origin=clean(input.origin,180),description=clean(input.description,1200);
-   const ytRaw=clean(input.youtube_url,500),fbRaw=clean(input.facebook_url,500);\n   const policyVersion="live-policy-2026-12-08";\n   if(input.policy_accepted!==true||input.policy_version!==policyVersion)return reply({error:"লাইভ সম্প্রচার নীতিমালা পড়ে সম্মতি দিন।"},400);
+   const ytRaw=clean(input.youtube_url,500),fbRaw=clean(input.facebook_url,500);
+   const policyVersion="live-policy-2026-12-08";
+   if(input.policy_accepted!==true||input.policy_version!==policyVersion)return reply({error:"লাইভ সম্প্রচার নীতিমালা পড়ে সম্মতি দিন।"},400);
    const yt=ytRaw?youtubeUrl(ytRaw):"",fb=fbRaw?facebookUrl(fbRaw):"";
    if(title.length<5||origin.length<2||description.length<10)return reply({error:"লাইভের শিরোনাম, কোথা থেকে লাইভ করছেন এবং কমপক্ষে ১০ অক্ষরের সংক্ষিপ্ত বিবরণ বাধ্যতামূলক।"},400);
    if((ytRaw&&!yt)||(fbRaw&&!fb)||(!yt&&!fb))return reply({error:"অন্তত একটি বৈধ HTTPS YouTube অথবা Facebook Live লিংক দিন।"},400);
