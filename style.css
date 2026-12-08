@@ -718,3 +718,54 @@ body.home-page{margin:0;background:#f4f6f4;color:#1d2a23;font-family:"Noto Sans 
 #newsList .news-card>.share-actions a,#newsList .news-card>.share-actions button{font-size:11px;padding:7px 9px}
 .news-loading{grid-column:1/-1;background:#fff;border:1px solid #e2e9e3;border-radius:12px;padding:30px;text-align:center;color:#68796e}
 @media(max-width:650px){.breaking-inner{gap:8px}.breaking-label{font-size:11px;padding:6px 8px}.breaking-copy{font-size:12px}.breaking-more{font-size:11px}#newsList{grid-template-columns:1fr!important;gap:14px}#newsList .news-card>img{height:220px}#newsList .news-card>h3{font-size:19px}.news-area{padding-left:0;padding-right:0}}
+
+
+/* International newsroom front page — scoped to public homepage */
+.home-page .newsroom-intro{background:#fff;border-bottom:1px solid #e3e8e4;padding:22px 0 18px}
+.newsroom-intro-inner{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.newsroom-intro h1{margin:4px 0 2px;color:#172f24;font-size:clamp(22px,3vw,30px);line-height:1.35;font-weight:800}
+.newsroom-intro p{margin:4px 0 0;color:#637168;font-size:13px}
+.newsroom-jump{display:inline-flex;align-items:center;gap:12px;padding:10px 15px;border:1px solid #d7e0d9;border-radius:5px;color:#1b563a;font-size:12px;font-weight:800;white-space:nowrap}
+.home-page .news-area{padding-top:28px}
+.home-page .section-heading{border-bottom:2px solid #183e2d}
+.home-page .section-heading h2{font-size:25px}
+.home-page #newsList{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:stretch}
+.home-page #newsList .news-card{border-radius:5px;padding:12px;box-shadow:none;border-color:#e0e5e1}
+.home-page #newsList .news-card:first-child{grid-column:span 2;grid-row:span 2;padding:14px}
+.home-page #newsList .news-card:first-child img{aspect-ratio:16/9;max-height:390px}
+.home-page #newsList .news-card:first-child h3{font-size:clamp(21px,2.4vw,29px);line-height:1.45}
+.home-page #newsList .news-card:not(:first-child) img{aspect-ratio:16/9;max-height:145px}
+.home-page #newsList .news-card:not(:first-child) h3{font-size:15px;line-height:1.5}
+.home-page #newsList .news-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:7px 0}
+.home-page #newsList .news-card:first-child p{-webkit-line-clamp:5;font-size:14px}
+.home-page #newsList .news-card .actions a,.home-page #newsList .news-card .actions button{padding:6px 8px;font-size:10px}
+.home-page .live-tv-section{margin-top:34px;margin-bottom:30px;padding:22px;background:#fff;border:1px solid #e1e7e2;border-radius:7px}
+.home-page .live-tv-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e4e9e5;padding-bottom:12px;margin-bottom:16px}
+.home-page .live-tv-heading h2{margin:3px 0;color:#173b2b;font-size:25px}
+.home-page .live-tv-heading p{margin:0;color:#68766d;font-size:12px}
+.home-page .live-kicker{font-size:11px;color:#b3262d;font-weight:800}
+.home-page .live-pulse{display:inline-block;width:7px;height:7px;background:#c62828;border-radius:50%;margin-right:5px}
+.home-page .live-tv-frame{background:#101a15;border-radius:5px;overflow:hidden;padding:12px}
+.home-page .live-placeholder{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.home-page .live-placeholder p{color:#c4d0c8;font-size:12px}
+.home-page .live-play-icon{font-size:27px;color:#e6b84f}
+.home-page .live-tv-note{display:flex;align-items:center;gap:10px;margin-top:12px;color:#5c6b61;font-size:12px}
+.home-page .live-tv-note p{flex:1;margin:0}
+.home-page .live-tv-note a{color:#17613e;font-weight:800;white-space:nowrap}
+@media(max-width:900px){
+ .home-page #newsList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-page #newsList .news-card:first-child{grid-column:span 2;grid-row:auto}
+}
+@media(max-width:600px){
+ .newsroom-intro{padding:16px 0}
+ .newsroom-intro-inner{align-items:flex-start}
+ .newsroom-intro h1{font-size:21px}
+ .newsroom-intro p{font-size:11px}
+ .newsroom-jump{padding:7px 9px;font-size:10px}
+ .home-page #newsList{grid-template-columns:1fr}
+ .home-page #newsList .news-card:first-child{grid-column:auto}
+ .home-page #newsList .news-card:first-child h3{font-size:21px}
+ .home-page #newsList .news-card:not(:first-child) img{max-height:220px}
+ .home-page .live-tv-section{padding:14px;margin-top:22px}
+ .home-page .live-tv-note{align-items:flex-start;flex-wrap:wrap}
+}
