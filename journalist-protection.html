@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123524">
+<title>সাংবাদিক সুরক্ষা ডেস্ক | সত্যের সন্ধানে সব সময়</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.safety-wrap{max-width:820px;margin:28px auto;padding:16px}.safety-card{background:#fff;border:1px solid #dbe4dd;border-radius:16px;padding:clamp(18px,4vw,32px);box-shadow:0 8px 28px #12352412}.safety-card label{display:block;font-weight:600;margin:15px 0}.safety-card input,.safety-card select,.safety-card textarea{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid #b9c8bd;border-radius:8px;font:inherit}.safety-card button{background:#176b3a;color:#fff;border:0;border-radius:8px;padding:13px 20px;font:inherit;font-weight:700}.safety-note{background:#fff8e8;border-left:4px solid #c58a22;padding:13px;line-height:1.65}.safety-status{white-space:pre-wrap;margin-top:14px;font-weight:700}
+</style>
+</head>
+<body>
+<main class="safety-wrap">
+<p><a href="/">← মূল পোর্টালে ফিরে যান</a></p>
+<section class="safety-card">
+<h1>সাংবাদিক সুরক্ষা ডেস্ক</h1>
+<p>সাংবাদিক বা সংবাদ সংগ্রহের কাজে যুক্ত কেউ হুমকি, হয়রানি, আইনি জটিলতা বা ডিজিটাল নিরাপত্তা-সংক্রান্ত সমস্যায় পড়লে এখানে যোগাযোগের অনুরোধ জানাতে পারেন।</p>
+<div class="safety-note"><strong>গোপনীয়তা ও জরুরি সতর্কতা:</strong> প্রয়োজনের অতিরিক্ত ব্যক্তিগত তথ্য দেবেন না। যোগাযোগের তথ্য ঐচ্ছিক; যোগাযোগে সম্মতি না দিলে আমরা আপনার সঙ্গে যোগাযোগের চেষ্টা করব না। তথ্য সীমিতভাবে অনুমোদিত ডেস্ক-অ্যাডমিনদের কাছে দৃশ্যমান হবে, তবে ওয়েবসাইটে তথ্য পাঠানো মানেই সম্পূর্ণ বেনামি থাকা বা আইনি/শারীরিক সুরক্ষার নিশ্চয়তা নয়। তাৎক্ষণিক বিপদে স্থানীয় জরুরি সেবা বা আইনশৃঙ্খলা বাহিনীর সহায়তা নিন; এই ফর্ম জরুরি সেবা নয়।</div>
+<form id="safetyForm">
+<label>সহায়তার ধরন *
+<select name="category" required><option value="">নির্বাচন করুন</option><option value="threat">হুমকি বা নিরাপত্তা ঝুঁকি</option><option value="harassment">হয়রানি বা ভয়ভীতি</option><option value="legal">আইনি সহায়তা/আইনি জটিলতা</option><option value="digital_security">ডিজিটাল নিরাপত্তা</option><option value="other">অন্যান্য</option></select></label>
+<label>জরুরিতার মাত্রা *
+<select name="urgency" required><option value="normal">সাধারণ</option><option value="urgent">জরুরি</option><option value="immediate">তাৎক্ষণিক ঝুঁকি (জরুরি সেবার বিকল্প নয়)</option></select></label>
+<label>ঘটনার বিবরণ *<textarea name="incident_summary" rows="7" minlength="30" maxlength="5000" required placeholder="কী ঘটেছে, কখন ঘটেছে এবং কী ধরনের সহায়তা প্রয়োজন—শুধু প্রয়োজনীয় তথ্য লিখুন।"></textarea></label>
+<label>ঘটনার স্থান (ঐচ্ছিক)<input name="incident_location" maxlength="300"></label>
+<label>ঘটনার তারিখ/সময় (ঐচ্ছিক)<input name="occurred_at" type="datetime-local"></label>
+<h2>যোগাযোগের তথ্য (ঐচ্ছিক)</h2>
+<p>যোগাযোগের তথ্য না দিলেও আবেদন জমা দিতে পারবেন।</p>
+<label>নাম<input name="contact_name" maxlength="100"></label>
+<label>ইমেইল<input name="contact_email" type="email" maxlength="254"></label>
+<label>ফোন<input name="contact_phone" type="tel" maxlength="30"></label>
+<label>যোগাযোগের পদ্ধতি<select name="contact_preference"><option value="email">ইমেইল</option><option value="phone">ফোন</option><option value="none">যোগাযোগ নয়</option></select></label>
+<label style="display:flex;gap:10px;align-items:flex-start"><input style="width:auto;margin-top:4px" type="checkbox" name="consent_to_contact">আমি দেওয়া যোগাযোগের তথ্য ব্যবহার করে আমার সঙ্গে যোগাযোগে সম্মতি দিচ্ছি।</label>
+<button type="submit">নিরাপত্তা ডেস্কে পাঠান</button>
+</form>
+<p id="safetyStatus" class="safety-status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+const form=document.querySelector("#safetyForm"),statusBox=document.querySelector("#safetyStatus");
+form.addEventListener("submit",async event=>{
+ event.preventDefault();const button=form.querySelector("button");button.disabled=true;statusBox.textContent="তথ্য নিরাপদে পাঠানো হচ্ছে...";
+ const data=Object.fromEntries(new FormData(form));data.consent_to_contact=form.elements.consent_to_contact.checked;
+ if(data.occurred_at)data.occurred_at=new Date(data.occurred_at).toISOString();
+ try{const response=await fetch("/api/journalist-safety-desk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.error||"আবেদন পাঠানো যায়নি।");statusBox.textContent=result.message+"\nরেফারেন্স: "+result.reference_code;form.reset();}
+ catch(error){statusBox.textContent=error.message;}
+ finally{button.disabled=false;}
+});
+</script>
+</body></html>
