@@ -14,6 +14,21 @@ function getYouTubeVideoId(value) {
 
 
 const cfg = window.PORTAL_CONFIG || {};
+const language = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "bn";
+const textFor = (bn, en) => language === "en" ? en : bn;
+const languageToggle = document.querySelector("#languageToggle");
+if (languageToggle) {
+  languageToggle.textContent = language === "en" ? "বাংলা" : "English";
+  languageToggle.addEventListener("click", () => {
+    const next = new URL(location.href);
+    if (language === "en") next.searchParams.delete("lang"); else next.searchParams.set("lang", "en");
+    location.href = next.toString();
+  });
+}
+if (language === "en") {
+  const translations = new Map([["প্রচ্ছদ","Home"],["সর্বশেষ সংবাদ","Latest News"],["জাতীয়","National"],["সারাদেশ","Across Bangladesh"],["আন্তর্জাতিক","International"],["রাজনীতি","Politics"],["অর্থনীতি","Economy"],["খেলাধুলা","Sports"],["আমাদের সম্পর্কে","About Us"],["সাংবাদিক সুরক্ষা ডেস্ক","Journalist Protection Desk"],["লগইন","Login"],["সাংবাদিক আবেদন","Representative Application"],["দেশ-বিদেশের খবর, এক জায়গায়","News from Home and Around the World"],["সত্য, নিরপেক্ষতা ও জনস্বার্থকে সামনে রেখে সর্বশেষ সংবাদ পড়ুন।","Read the latest news with truth, fairness and public interest at the forefront."],["আজকের সংবাদ","Today’s News"],["সংবাদ রিফ্রেশ","Refresh News"],["বিস্তারিত পড়ুন →","Read More →"]]);
+  document.querySelectorAll("a,button,h1,h2,h3,p,span").forEach(node => { const value=node.textContent.trim(); if(translations.has(value)) node.textContent=translations.get(value); });
+}
 
 const ready =
   cfg.SUPABASE_URL?.startsWith("https://") &&
@@ -159,7 +174,7 @@ async function loadNews() {
 
   const { data, error } = await db
     .from("news")
-    .select("id,title,body,author,image_url,video_url,category,reporter_id,created_at")
+    .select("id,title,body,title_en,body_en,author,image_url,video_url,category,reporter_id,created_at")
     .eq("status", "approved")
     .order("created_at", { ascending: false })
     .limit(60);
@@ -177,7 +192,9 @@ async function loadNews() {
   }
 
   const ticker = document.querySelector("#breakingNewsText");
-  if (ticker && data[0]?.title) ticker.textContent = data[0].title;
+  const displayTitle = n => language === "en" ? (n.title_en || n.title) : n.title;
+  const displayBody = n => language === "en" ? (n.body_en || n.body) : n.body;
+  if (ticker && data[0]?.title) ticker.textContent = displayTitle(data[0]);
 
   for (const n of data) {
     const card = document.createElement("article");
@@ -195,7 +212,7 @@ async function loadNews() {
     if (n.image_url) {
       const im = document.createElement("img");
       im.src = n.image_url;
-      im.alt = n.title || "সংবাদের ছবি";
+      im.alt = displayTitle(n) || textFor("সংবাদের ছবি", "News image");
       im.loading = "lazy";
       im.onerror = () => {
         im.alt = "ছবিটি লোড করা যায়নি";
@@ -209,7 +226,7 @@ async function loadNews() {
       if (videoId) {
         const frame = document.createElement("iframe");
         frame.src = "https://www.youtube-nocookie.com/embed/" + videoId;
-        frame.title = n.title || "সংবাদের ভিডিও";
+        frame.title = displayTitle(n) || textFor("সংবাদের ভিডিও", "News video");
         frame.loading = "lazy";
         frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         frame.allowFullscreen = true;
@@ -221,7 +238,7 @@ async function loadNews() {
     const h = document.createElement("h3");
     const detailLink = document.createElement("a");
     detailLink.href = "/news/" + encodeURIComponent(n.id);
-    detailLink.textContent = n.title || "শিরোনাম নেই";
+    detailLink.textContent = displayTitle(n) || textFor("শিরোনাম নেই", "Untitled");
     detailLink.className = "news-detail-link";
     h.appendChild(detailLink);
     card.appendChild(h);
@@ -230,12 +247,12 @@ async function loadNews() {
     meta.className = "news-byline";
     const reporterLink = document.createElement("a");
     reporterLink.href = n.reporter_id ? "reporter-profile.html?id=" + encodeURIComponent(n.reporter_id) : "#";
-    reporterLink.textContent = "প্রতিনিধি: " + (n.author || "নাম উল্লেখ নেই");
+    reporterLink.textContent = textFor("প্রতিনিধি: ", "Representative: ") + (n.author || textFor("নাম উল্লেখ নেই", "Name not provided"));
     reporterLink.style.cssText = "display:block;color:#176b43;font-weight:bold;margin:8px 0;text-decoration:underline;";
-    meta.textContent = new Date(n.created_at).toLocaleString("bn-BD");
+    meta.textContent = new Date(n.created_at).toLocaleString(language === "en" ? "en-GB" : "bn-BD");
 
     const p = document.createElement("p");
-    const body = String(n.body || "");
+    const body = String(displayBody(n) || "");
     p.textContent = body.length > 1000
       ? body.slice(0, 1000) + "…"
       : body;
@@ -245,7 +262,7 @@ async function loadNews() {
     const readMore = document.createElement("a");
     readMore.href = "/news/" + encodeURIComponent(n.id);
     readMore.className = "news-read-more";
-    readMore.textContent = "বিস্তারিত পড়ুন →";
+    readMore.textContent = textFor("বিস্তারিত পড়ুন →", "Read More →");
     card.appendChild(readMore);
 
     addShareButtons(card, n);
