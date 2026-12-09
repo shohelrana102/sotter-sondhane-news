@@ -39,6 +39,9 @@ export async function onRequest({ request, env }) {
     const input = await request.json();
     const title = typeof input.title === "string" ? input.title.trim() : "";
     const body = typeof input.body === "string" ? input.body.trim() : "";
+    const title_en = typeof input.title_en === "string" ? input.title_en.trim().slice(0, 180) : "";
+    const body_en = typeof input.body_en === "string" ? input.body_en.trim().slice(0, 12000) : "";
+    if ((title_en && !body_en) || (!title_en && body_en) || (title_en && title_en.length < 5) || (body_en && body_en.length < 20)) return reply({ error: "ইংরেজি অনুবাদ দিলে শিরোনাম ও বিস্তারিত দুটিই পূরণ করুন।" }, 400);
     const author = typeof input.author === "string" ? input.author.trim() : "";
     const phone = typeof input.phone === "string" ? input.phone.trim().slice(0, 30) : "";
     let image_url = typeof input.image_url === "string" ? input.image_url.trim().slice(0, 500) : "";
@@ -121,7 +124,7 @@ export async function onRequest({ request, env }) {
         "Content-Type": "application/json",
         Prefer: "return=representation"
       },
-      body: JSON.stringify({ title, body, author, phone, image_url, video_url, category, status: "approved" })
+      body: JSON.stringify({ title, body, title_en, body_en, language_status: title_en && body_en ? "bilingual" : "bn_only", author, phone, image_url, video_url, category, status: "approved" })
     });
     if (!insertRes.ok) {
       const detail = await insertRes.text();
