@@ -124,6 +124,31 @@ if (!liveReporter.includes('name="policy_accepted"') || !liveReporter.includes('
 if (!liveMigration.includes("lifecycle_state") || !liveMigration.includes("paused_by") || !liveMigration.includes("policy_accepted_at")) fail("Live moderation migration is incomplete.");
 
 
+
+const safetyPage = read("journalist-protection.html");
+const safetyAdminPage = read("safety-desk-admin.html");
+const safetyApi = read("functions/api/journalist-safety-desk.js");
+const safetyMigration = read("migrations/20261210_safety_bilingual_autopublish.sql");
+const safetyRateLimitMigration = read("migrations/20261210_safety_intake_rate_limit.sql");
+const autoPublishApi = read("functions/api/auto-publish.js");
+const autoPublishWorkflow = read(".github/workflows/auto-publish.yml");
+const bilingualDetail = read("functions/news/[id].js");
+if (!safetyPage.includes("/api/journalist-safety-desk") || !safetyPage.includes("সম্পূর্ণ বেনামি")) fail("Public Journalist Protection Desk form/privacy disclosure missing.");
+if (!safetyApi.includes("consume_safety_intake_limit") || !safetyApi.includes("is_portal_admin") || !safetyApi.includes("journalist_safety_reports")) fail("Safety Desk API must rate-limit public intake and require verified admin access for review.");
+if (!safetyMigration.includes("journalist_safety_reports") || !safetyMigration.includes("revoke all on public.journalist_safety_reports from anon, authenticated")) fail("Safety Desk data table must be protected from direct client access.");
+if (!safetyRateLimitMigration.includes("security definer") || !safetyRateLimitMigration.includes("request_count")) fail("Safety Desk atomic rate-limit migration is incomplete.");
+if (!safetyAdminPage.includes("Authorization") || !safetyAdminPage.includes("/api/journalist-safety-desk")) fail("Admin Safety Desk review page must use authenticated server API.");
+if (!index.includes("journalist-protection.html") || !adminHtml.includes("safety-desk-admin.html")) fail("Public and admin entry points for Safety Desk are missing.");
+if (!schema.includes("title_en") && !read("migrations/20261210_safety_bilingual_autopublish.sql").includes("title_en")) fail("Bilingual article fields migration is missing.");
+if (!app.includes("title_en") || !app.includes('get("lang") === "en"')) fail("Homepage bilingual article rendering/language switch is missing.");
+if (!bilingualDetail.includes("title_en") || !bilingualDetail.includes("body_en")) fail("Article detail route must support English fields.");
+if (!reporterApi.includes("title_en") || !adminApi.includes("title_en")) fail("Representative/admin publishing APIs must persist English translation fields.");
+if (!dashboard.includes('name="title_en"') || !adminHtml.includes('name="title_en"')) fail("Representative/admin bilingual input fields are missing.");
+if (!safetyMigration.includes("enabled boolean not null default false")) fail("Auto-publish must be disabled by default.");
+if (!autoPublishApi.includes("AUTO_PUBLISH_CRON_SECRET") || !autoPublishApi.includes("is_portal_admin") || !autoPublishApi.includes("auto_publish_eligible_news")) fail("Auto-publish API must require a cron secret or verified admin.");
+if (!autoPublishWorkflow.includes("*/15 * * * *") || !autoPublishWorkflow.includes("AUTO_PUBLISH_CRON_SECRET")) fail("Auto-publish scheduled workflow/secret gate is missing.");
+if (!read("migrations/20261210_autopublish_conservative_allowlist.sql").includes("in ('গল্প','কবিতা')")) fail("Auto-publish allowlist must remain restricted to low-risk categories.");
+
 if (warnings.length) for (const warning of [...new Set(warnings)]) console.log("WARN: " + warning);
 if (errors.length) {
   for (const error of errors) console.error("FAIL: " + error);
