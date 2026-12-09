@@ -1,6 +1,4 @@
 const PRODUCTION_HOST = "sotter-sondhane-news.pages.dev";
-const PRODUCTION_SUPABASE = "https://juitlxjvqzmuzumlphos.supabase.co";
-const TEST_SUPABASE = "https://hycxeszjdaavtnoetinv.supabase.co";
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -12,14 +10,15 @@ export async function onRequest(context) {
   }
 
   const isProductionHost = url.hostname === PRODUCTION_HOST;
-  const expectedSupabase = isProductionHost ? PRODUCTION_SUPABASE : TEST_SUPABASE;
+  const expectedEnvironment = isProductionHost ? "production" : "test";
 
-  // Fail closed: never let a preview deployment call production data.
-  if (env.SUPABASE_URL !== expectedSupabase) {
+  // Cloudflare must define PORTAL_ENVIRONMENT separately for Production and Preview.
+  // Fail closed: never allow Preview API calls unless Preview is explicitly marked test.
+  if (env.PORTAL_ENVIRONMENT !== expectedEnvironment) {
     return new Response(JSON.stringify({
       error: isProductionHost
-        ? "Production API configuration mismatch. Requests are blocked for safety."
-        : "Preview API is safely disabled until Cloudflare Preview environment variables point to the isolated Test Supabase project."
+        ? "Production API environment marker mismatch. Requests are blocked for safety."
+        : "Preview API is safely disabled until Cloudflare Preview variables are configured for the isolated Test Supabase project."
     }), {
       status: 503,
       headers: {
