@@ -72,6 +72,7 @@ async function enter() {
   loadReporters();
   loadAdmin();
   setupLiveControls();
+  setupAutoPublishControls();
 }
 
 // লগইন অবস্থা
@@ -825,4 +826,46 @@ function setupLiveControls(){
  p.querySelector("#toggleRepresentativeLives").onclick=async()=>{const enabled=p.dataset.representativeLiveEnabled!=="true";if(!enabled&&!confirm("প্রতিনিধিদের নতুন লাইভ শুরু সাময়িক বন্ধ করবেন? চলমান লাইভ বন্ধ হবে না।"))return;try{msg.textContent=(await send({action:"global_permission",enabled})).message;await refresh();}catch(e){msg.textContent=e.message;}};
  p.querySelector("#refreshLiveCenter").onclick=refresh;
  refresh();
+}
+
+
+function setupAutoPublishControls() {
+  if (document.querySelector("#autoPublishPanel")) return;
+  const panel = document.createElement("section");
+  panel.id = "autoPublishPanel";
+  panel.className = "panel";
+  panel.innerHTML = '<h2>⏱️ ৮ ঘণ্টার স্বয়ংক্রিয় প্রকাশ</h2><p>শুধু নির্দিষ্ট সাধারণ ক্যাটাগরির সংবাদ, ৮ ঘণ্টার বেশি অপেক্ষমাণ থাকলে এবং কপি/বিশেষ যাচাইয়ের সতর্কতা না থাকলে প্রকাশের যোগ্য হবে। রাজনৈতিক, আন্তর্জাতিক, দুর্ঘটনা, আত্মহত্যা, অপরাধ/অভিযোগ বা অন্যান্য সংবেদনশীল সংবাদ কখনো স্বয়ংক্রিয়ভাবে প্রকাশ হবে না। ডিফল্টভাবে ব্যবস্থা বন্ধ।</p><label>অপেক্ষার সময় <select id="autoPublishDelay"><option value="8">৮ ঘণ্টা</option><option value="12">১২ ঘণ্টা</option><option value="24">২৪ ঘণ্টা</option><option value="48">৪৮ ঘণ্টা</option></select></label><p id="autoPublishState" role="status">সেটিংস লোড হচ্ছে...</p><button class="button" id="enableAutoPublish" type="button">স্বয়ংক্রিয় প্রকাশ চালু করুন</button><button class="button danger" id="disableAutoPublish" type="button">স্বয়ংক্রিয় প্রকাশ বন্ধ করুন</button><small>বন্ধ করলে পরবর্তী scheduler run থেকে স্বয়ংক্রিয় প্রকাশ থেমে যাবে। ইতিমধ্যে প্রকাশিত সংবাদে প্রভাব পড়বে না।</small>';
+  dash.insertBefore(panel, dash.firstChild);
+  const state = panel.querySelector("#autoPublishState");
+  const request = async (method, body) => {
+    const { data, error } = await db.auth.getSession();
+    if (error || !data.session?.access_token) throw new Error("অ্যাডমিন লগইন করুন।");
+    const response = await fetch("/api/auto-publish", {
+      method,
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + data.session.access_token },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "অনুরোধ সম্পন্ন হয়নি।");
+    return result;
+  };
+  const refresh = async () => {
+    try {
+      const result = await request("GET");
+      const settings = result.settings || { enabled: false, delay_hours: 8 };
+      panel.querySelector("#autoPublishDelay").value = String(settings.delay_hours);
+      state.textContent = settings.enabled ? "অবস্থা: চালু · বিলম্ব: " + settings.delay_hours + " ঘণ্টা" : "অবস্থা: বন্ধ (নিরাপদ ডিফল্ট)";
+    } catch (error) { state.textContent = error.message; }
+  };
+  const configure = async enabled => {
+    const buttons = panel.querySelectorAll("button"); buttons.forEach(button => button.disabled = true);
+    try {
+      const result = await request("POST", { action: "configure", enabled, delay_hours: Number(panel.querySelector("#autoPublishDelay").value) });
+      state.textContent = result.message + " · বিলম্ব: " + result.settings.delay_hours + " ঘণ্টা";
+    } catch (error) { state.textContent = error.message; }
+    finally { buttons.forEach(button => button.disabled = false); }
+  };
+  panel.querySelector("#enableAutoPublish").addEventListener("click", () => configure(true));
+  panel.querySelector("#disableAutoPublish").addEventListener("click", () => configure(false));
+  refresh();
 }
