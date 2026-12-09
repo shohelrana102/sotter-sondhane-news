@@ -97,6 +97,7 @@
       display: none !important;
     }
   </style>
+  <link rel="stylesheet" href="dashboard-design.css">
 </head>
 
 <body>
@@ -138,6 +139,42 @@
     </section>
 
     <section id="dashboard" hidden>
+      <div class="panel"><h2>🛡️ সাংবাদিক সুরক্ষা ডেস্ক</h2><p>নিরাপত্তা-সংক্রান্ত আবেদন শুধু অনুমোদিত অ্যাডমিন দেখতে পারবেন।</p><a class="button" href="safety-desk-admin.html">সুরক্ষা ডেস্কের আবেদন পর্যালোচনা</a></div>
+<section class="panel" id="futureInvestmentPanel">
+        <h2>💼 ভবিষ্যৎ উন্নয়ন ও বিনিয়োগ</h2>
+        <p>এখান থেকে পোর্টালের প্রযুক্তিগত সেবার অফিসিয়াল মূল্যতালিকা ও ড্যাশবোর্ড দেখতে পারবেন। এখনই কোনো পেমেন্ট বা আপগ্রেড করা হবে না।</p>
+        <div class="admin-card">
+          <h3>বর্তমান নীতি: বিনামূল্যে ব্যবহার</h3>
+          <p>প্রথম পর্যায়ে বিনামূল্যের সীমার মধ্যে পোর্টাল চালানো হবে। কোনো ফ্রি সীমা শেষ হলে আগে সতর্কতা দেখাতে হবে; স্বয়ংক্রিয়ভাবে পেইড প্ল্যানে যাওয়া বা বিল তৈরি করা যাবে না।</p>
+        </div>
+        <div class="admin-card">
+          <h3>Cloudflare — ওয়েবসাইট হোস্টিং</h3>
+          <p>ওয়েবসাইট প্রকাশ ও হোস্টিংয়ের পরিকল্পনা এবং অ্যাকাউন্টের বিলিং তথ্য দেখুন।</p>
+          <p><a href="https://developers.cloudflare.com/pages/platform/limits/" target="_blank" rel="noopener noreferrer">ফ্রি প্ল্যানের সীমা ও মূল্যতথ্য</a> · <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare Dashboard</a></p>
+        </div>
+        <div class="admin-card">
+          <h3>Supabase — ডেটাবেস ও লগইন</h3>
+          <p>ডেটাবেস, ফাইল স্টোরেজ, ব্যবহার ও প্রজেক্টের বিলিং তথ্য দেখুন। কোনো পরিবর্তনের আগে সঠিক Production project নির্বাচন করবেন।</p>
+          <p><a href="https://supabase.com/pricing" target="_blank" rel="noopener noreferrer">Supabase মূল্যতালিকা</a> · <a href="https://supabase.com/dashboard/" target="_blank" rel="noopener noreferrer">Supabase Dashboard</a></p>
+        </div>
+        <div class="admin-card">
+          <h3>LiveKit — ভবিষ্যৎ সরাসরি লাইভ সম্প্রচার</h3>
+          <p>পোর্টালের ক্যামেরা-ভিত্তিক লাইভের জন্য সম্ভাব্য ভিডিও সেবা। ফ্রি ব্যবহারের সীমা ও প্রকৃত খরচ যাচাই করে তবেই সিদ্ধান্ত নেবেন।</p>
+          <p><a href="https://livekit.com/pricing" target="_blank" rel="noopener noreferrer">LiveKit মূল্যতালিকা</a> · <a href="https://cloud.livekit.io/" target="_blank" rel="noopener noreferrer">LiveKit Dashboard</a></p>
+        </div>
+        <div class="admin-card">
+          <h3>পেমেন্টের আগে বাধ্যতামূলক যাচাই</h3>
+          <ul>
+            <li>কোন সুবিধার জন্য অর্থ লাগবে এবং কেন লাগবে তা লিখে নিন।</li>
+            <li>এককালীন খরচ, মাসিক/বার্ষিক খরচ, কর ও অতিরিক্ত ব্যবহারের চার্জ যাচাই করুন।</li>
+            <li>ফ্রি সীমা শেষ হলে সেবা থামবে নাকি অতিরিক্ত বিল হবে—শর্ত পড়ে নিশ্চিত হোন।</li>
+            <li>সঠিক অ্যাকাউন্ট ও Production project নির্বাচন করুন; Test project-এ ভুল করে অর্থ ব্যয় করবেন না।</li>
+            <li>অ্যাডমিন প্যানেলের এই লিংকগুলো কেবল অফিসিয়াল সাইটে নিয়ে যায়; এগুলো কোনো পেমেন্ট করে না।</li>
+          </ul>
+          <p><strong>নিরাপত্তা:</strong> পোর্টাল কখনো কার্ড নম্বর, পাসওয়ার্ড, API key বা service-role key চাইবে না। কোনো স্বয়ংক্রিয় পেইড আপগ্রেড নেই।</p>
+        </div>
+      </section>
+
       <div class="panel">
         <h2>অ্যাডমিন ড্যাশবোর্ড</h2>
         <p>লগইন করা হয়েছে: <strong id="who"></strong></p>
@@ -149,7 +186,7 @@
       <section class="panel">
         <h2>✍️ নতুন নিউজ প্রকাশ করুন</h2>
         <form id="adminNewsForm">
-          <label for="adminTitle">নিউজের শিরোনাম</label>
+          <label for="adminTitle">নিউজের শিরোনাম (বাংলা)</label>
           <input id="adminTitle" name="title" minlength="5" maxlength="180" required>
           <label for="adminAuthor">প্রতিনিধির নাম</label>
           <input id="adminAuthor" name="author" minlength="2" maxlength="80" required>
@@ -165,10 +202,14 @@
           <label for="adminCategory">নিউজের ক্যাটাগরি</label>
           <select id="adminCategory" name="category" required style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;">
             <option value="">ক্যাটাগরি নির্বাচন করুন</option>
-            <option value="খেলার খবর">খেলার খবর</option><option value="রাজনৈতিক খবর">রাজনৈতিক খবর</option><option value="আন্তর্জাতিক খবর">আন্তর্জাতিক খবর</option><option value="সড়ক দুর্ঘটনা">সড়ক দুর্ঘটনা</option><option value="আত্মহত্যা">আত্মহত্যা</option><option value="জন দুর্ভোগ">জন দুর্ভোগ</option><option value="সারাদেশ">সারাদেশ</option><option value="গল্প">গল্প</option><option value="কবিতা">কবিতা</option><option value="আইন-কানুন">আইন-কানুন</option><option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option><option value="অর্থনীতি">অর্থনীতি</option><option value="শিক্ষা">শিক্ষা</option><option value="স্বাস্থ্য">স্বাস্থ্য</option><option value="প্রযুক্তি">প্রযুক্তি</option><option value="ধর্ম">ধর্ম</option><option value="বিনোদন">বিনোদন</option><option value="অন্যান্য">অন্যান্য</option>
+            <option value="খেলাধুলার খবর">খেলাধুলার খবর</option><option value="রাজনৈতিক খবর">রাজনৈতিক খবর</option><option value="আন্তর্জাতিক খবর">আন্তর্জাতিক খবর</option><option value="সড়ক দুর্ঘটনা">সড়ক দুর্ঘটনা</option><option value="আত্মহত্যা">আত্মহত্যা</option><option value="জনদুর্ভোগ">জনদুর্ভোগ</option><option value="সারাদেশে">সারাদেশে</option><option value="গল্প">গল্প</option><option value="কবিতা">কবিতা</option><option value="আইন-কানুন">আইন-কানুন</option><option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option><option value="অর্থনীতি">অর্থনীতি</option>
           </select>
-          <label for="adminBody">নিউজের বিস্তারিত</label>
+          <label for="adminTitleEn">English headline (optional)</label>
+          <input id="adminTitleEn" name="title_en" maxlength="180" placeholder="English headline">
+          <label for="adminBody">নিউজের বিস্তারিত (বাংলা)</label>
           <textarea id="adminBody" name="body" minlength="20" maxlength="12000" required rows="8" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"></textarea>
+          <label for="adminBodyEn">English story (optional)</label>
+          <textarea id="adminBodyEn" name="body_en" minlength="20" maxlength="12000" rows="8" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"></textarea>
           <button class="button" type="submit">সরাসরি প্রকাশ করুন</button>
           <p id="adminPublishMsg" aria-live="polite"></p>
         </form>
@@ -197,6 +238,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="admin.js?v=20261128-image-required-1"></script>
+  <script src="admin.js?v=20261202-admin-fix-1"></script>
 </body>
 </html>

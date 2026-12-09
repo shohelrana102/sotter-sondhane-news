@@ -20,6 +20,7 @@ button:disabled{opacity:.6}
 .copy-warning{color:#c40000;font-weight:bold;background:#fff0f0;border:1px solid #efb4b4;padding:10px;border-radius:8px}
 [hidden]{display:none!important}
 </style>
+  <link rel="stylesheet" href="dashboard-design.css">
 </head>
 <body><main class="wrap">
 <header class="hero"><h1>সত্যের সন্ধানে সব সময়</h1><h2>সাংবাদিক পোর্টাল</h2><p>আপনার নিজস্ব সংবাদ জমা ও প্রোফাইল</p></header>
@@ -36,18 +37,41 @@ button:disabled{opacity:.6}
 <section id="portal" hidden>
 <section class="panel">
 <div class="profile"><img id="profilePhoto" alt="সাংবাদিকের ছবি"><div><h2 id="profileName"></h2><p id="profilePost"></p><p id="profileContact" class="muted"></p></div></div>
-<p id="profileAddress"></p><label>নতুন প্রোফাইল ছবি<input id="newProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="saveProfilePhoto" type="button">প্রোফাইল ছবি পরিবর্তন করুন</button><p id="profileMessage" role="status"></p><button id="logout" type="button">লগআউট</button>
+<p id="profileAddress"></p><p id="profileCollectionArea"></p><label>নতুন প্রোফাইল ছবি<input id="newProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="saveProfilePhoto" type="button">প্রোফাইল ছবি পরিবর্তন করুন</button><p id="profileMessage" role="status"></p><button id="logout" type="button">লগআউট</button>
+</section>
+<section class="panel" id="representativeSafetyDesk"><h2>🛡️ সাংবাদিক সুরক্ষা সহায়তা</h2><p>হুমকি, হয়রানি বা আইনি/ডিজিটাল নিরাপত্তা সমস্যায় পড়লে সুরক্ষা ডেস্কে গোপনীয়তা-সচেতনভাবে সহায়তার অনুরোধ পাঠান।</p><a href="journalist-protection.html">সুরক্ষা ডেস্কে আবেদন করুন</a></section>
+<section class="panel" id="representativeLivePanel">
+<h2>🔴 লাইভ সম্প্রচার</h2>
+<p class="muted">একাধিক প্রতিনিধি একই সময়ে লাইভ করতে পারবেন। লাইভ শুরু করার আগে শিরোনাম, সম্প্রচারের স্থান ও সংক্ষিপ্ত বিবরণ পূরণ করুন। আপনার লাইভ শুধু আপনিই বন্ধ করতে পারবেন।</p>
+<form id="representativeLiveForm">
+<label>লাইভের শিরোনাম *<input name="title" required minlength="5" maxlength="160" placeholder="যেমন: সীমান্ত পরিস্থিতির সর্বশেষ খবর"></label>
+<label>কোথা থেকে লাইভ করছেন? *<input name="origin" required minlength="2" maxlength="180" placeholder="এলাকা, শহর ও দেশ"></label>
+<label>লাইভের সংক্ষিপ্ত বিবরণ *<textarea name="description" required minlength="10" maxlength="1200" rows="3" placeholder="কোন বিষয় নিয়ে সরাসরি কথা বলবেন তা সংক্ষেপে লিখুন"></textarea></label>
+<label>YouTube Live লিংক<input name="youtube_url" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
+<label>Facebook Live লিংক<input name="facebook_url" type="url" placeholder="https://www.facebook.com/..."></label>
+<div class="copy-warning" style="color:#6b3d00;background:#fff8e8;border-color:#e7c98c"><strong>লাইভ সম্প্রচার নীতিমালা</strong><ol><li>যাচাইহীন খবর, গুজব বা মিথ্যা দাবি প্রচার করবেন না।</li><li>অভিযোগকে অভিযোগ হিসেবেই বলবেন; প্রমাণ ছাড়া কাউকে অপরাধী বলবেন না।</li><li>সম্ভব হলে একাধিক নির্ভরযোগ্য সূত্রে তথ্য যাচাই করুন; পুরোনো ভিডিওকে বর্তমান বলে দেখাবেন না।</li><li>সাম্প্রদায়িক উসকানি, ঘৃণা, সহিংসতা, হুমকি বা হয়রানি করা যাবে না।</li><li>শিশু, ভুক্তভোগী, নির্যাতন-পরবর্তী ব্যক্তি ও ঝুঁকিপূর্ণ মানুষের পরিচয়-গোপনীয়তা ও মর্যাদা রক্ষা করুন।</li><li>অপ্রয়োজনীয় ভয়াবহ দৃশ্য, ব্যক্তিগত বাড়ি/চিকিৎসা/ব্যক্তিগত কথোপকথন অনুমতি বা জনস্বার্থ ছাড়া প্রকাশ করবেন না।</li><li>ভুল হলে দ্রুত ও স্পষ্টভাবে সংশোধন করুন; নিজের প্রতিনিধি পরিচয় স্পষ্ট রাখুন।</li><li>জরুরি সেবায় বাধা দেবেন না; আইন ও ব্যক্তিগত নিরাপত্তা মেনে চলুন।</li><li>বিজ্ঞাপন বা অর্থের বিনিময়ে সংবাদকে প্রভাবিত করবেন না।</li></ol><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="policy_accepted" required style="width:auto;margin-top:4px">আমি নীতিমালা পড়েছি এবং মেনে চলতে সম্মত।</label></div><p class="muted">বর্তমান সংস্করণে এই ফর্ম শুধু আগে থেকে চালু Facebook/YouTube Live লিংক পোর্টালে যুক্ত করে; ফোনের ক্যামেরা থেকে সরাসরি সম্প্রচার শুরু করে না।</p>
+<button type="submit">লাইভ সেশন শুরু করুন</button>
+</form>
+<p id="representativeLiveMessage" role="status"></p>
+<h3>আমার লাইভ সেশন</h3><div id="representativeLiveSessions" aria-live="polite">লাইভের তথ্য লোড হচ্ছে...</div>
 </section>
 <section class="panel">
 <h2>নতুন সংবাদ জমা দিন</h2>
 <p class="muted">আপনার সংবাদ অ্যাডমিন অনুমোদনের পর মূল ওয়েবসাইটে প্রকাশিত হবে।</p>
 <form id="newsForm">
-<p class="copy-warning">সতর্কতা: অন্য জায়গা থেকে কপি-পেস্ট করা যাবে না। সংবাদ নিজের ভাষায় লিখুন। কপি বা পুরোনো সংবাদের সঙ্গে বেশি মিল পেলে জমা বাতিল হবে।</p>
-<label>সংবাদের শিরোনাম<input name="title" required minlength="5" maxlength="180"></label>
+<p class="copy-warning">সতর্কতা: সংবাদ নিজের ভাষায় লিখুন এবং তথ্যের সূত্র উল্লেখ করুন। কপি বা অন্য সংবাদের সঙ্গে বেশি মিল পাওয়া গেলে সংবাদটি লাল সতর্কতাসহ অ্যাডমিনের বিশেষ যাচাইয়ের অপেক্ষায় থাকবে; স্বয়ংক্রিয়ভাবে প্রকাশিত হবে না।</p>
+<input type="hidden" name="paste_detected" value="false">
+<label>সংবাদের ক্যাটাগরি নির্বাচন করুন *<select name="category" required><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="খেলাধুলার খবর">খেলাধুলার খবর</option><option value="রাজনৈতিক খবর">রাজনৈতিক খবর</option><option value="আন্তর্জাতিক খবর">আন্তর্জাতিক খবর</option><option value="সড়ক দুর্ঘটনা">সড়ক দুর্ঘটনা</option><option value="আত্মহত্যা">আত্মহত্যা</option><option value="জনদুর্ভোগ">জনদুর্ভোগ</option><option value="সারাদেশে">সারাদেশে</option><option value="গল্প">গল্প</option><option value="কবিতা">কবিতা</option><option value="আইন-কানুন">আইন-কানুন</option><option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option><option value="অর্থনীতি">অর্থনীতি</option></select></label>
+<label>সংবাদটি কোন দেশের? *<input name="news_country" required maxlength="100" value="বাংলাদেশ" placeholder="যেমন: বাংলাদেশ, ইরান, ফিলিস্তিন"></label>
+<label>সংবাদের মূল সূত্র/উৎসের নাম <small>(বাংলাদেশের বাইরের দেশের সংবাদে বাধ্যতামূলক)</small><input name="source_name" maxlength="180" placeholder="যেমন: Reuters, BBC, সরকারি বিবৃতি, প্রত্যক্ষদর্শী"></label>
+<label>সূত্রের লিংক (যদি থাকে)<input name="source_url" type="url" maxlength="500" placeholder="https://..."></label>
+<label>সংবাদের শিরোনাম (বাংলা) *<input name="title" required minlength="5" maxlength="180"></label>
+<label>English headline (optional)<input name="title_en" maxlength="180" placeholder="English headline"></label>
 <label>সংবাদের ছবি লিংক (ছবি আপলোড না করলে দিন)<input name="image_url" type="url" placeholder="https://..."></label>
 <label>অথবা সংবাদ ছবি আপলোড করুন *<input name="image_file" id="newsImageFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG অথবা WEBP; সর্বোচ্চ ৫ MB। ছবি বাধ্যতামূলক।</small></label>
 <label>YouTube ভিডিও লিংক (ঐচ্ছিক)<input name="video_url" type="url" placeholder="https://..."></label>
-<label>সংবাদের বিস্তারিত<textarea name="body" required minlength="20" maxlength="12000" rows="8"></textarea></label>
+<label>সংবাদের বিস্তারিত (বাংলা) *<textarea name="body" required minlength="20" maxlength="12000" rows="8"></textarea></label>
+<label>English story (optional)<textarea name="body_en" minlength="20" maxlength="12000" rows="8" placeholder="English translation"></textarea></label>
 <button type="submit">সংবাদ জমা দিন</button>
 </form><p id="newsMessage" role="status"></p>
 </section>
@@ -66,12 +90,41 @@ document.querySelector("#forgotPassword").addEventListener("click",async e=>{e.p
 db?.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){loginPanel.hidden=true;portal.hidden=true;document.querySelector("#resetPanel").hidden=false;}});
 document.querySelector("#resetForm").addEventListener("submit",async e=>{e.preventDefault();const msg=document.querySelector("#resetMessage"),btn=e.currentTarget.querySelector("button");btn.disabled=true;msg.textContent="পাসওয়ার্ড পরিবর্তন হচ্ছে...";const password=new FormData(e.currentTarget).get("password");const {error}=await db.auth.updateUser({password});if(error){msg.textContent="পরিবর্তন হয়নি: "+error.message;}else{msg.textContent="পাসওয়ার্ড পরিবর্তন হয়েছে। এখন লগইন করুন।";await db.auth.signOut();document.querySelector("#resetPanel").hidden=true;loginPanel.hidden=false;}btn.disabled=false;});
 const newsForm=document.querySelector("#newsForm");
-["title","body"].forEach(name=>{const field=newsForm.elements[name];field.addEventListener("paste",e=>{e.preventDefault();newsMessage.textContent="কপি নিউজ! এখানে কপি-পেস্ট করা যাবে না। নিজের ভাষায় লিখুন।";newsMessage.style.color="#c40000";});field.addEventListener("drop",e=>{e.preventDefault();newsMessage.textContent="কপি করা লেখা টেনে এনে বসানো যাবে না।";newsMessage.style.color="#c40000";});});
+["title","body"].forEach(name=>{const field=newsForm.elements[name];field.addEventListener("paste",()=>{newsForm.elements.paste_detected.value="true";newsMessage.textContent="লাল সতর্কতা: পেস্ট করা লেখা শনাক্ত হয়েছে। সংবাদটি অ্যাডমিনের বিশেষ যাচাইয়ের জন্য অপেক্ষমাণ থাকবে।";newsMessage.style.color="#c40000";});field.addEventListener("drop",()=>{newsForm.elements.paste_detected.value="true";newsMessage.textContent="লাল সতর্কতা: বাইরে থেকে আনা লেখা শনাক্ত হয়েছে। সংবাদটি অ্যাডমিনের বিশেষ যাচাইয়ের জন্য অপেক্ষমাণ থাকবে।";newsMessage.style.color="#c40000";});});
 async function api(method,body){
  const {data}=await db.auth.getSession();
  const r=await fetch("/api/reporter-portal",{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":cfg.SUPABASE_ANON_KEY},body:body?JSON.stringify(body):undefined});
  const j=await r.json();if(!r.ok)throw new Error(j.error||"সমস্যা হয়েছে।");return j;
 }
+async function liveApi(method="GET",body){
+ const {data}=await db.auth.getSession();if(!data.session?.access_token)throw new Error("আবার লগইন করুন।");
+ const r=await fetch("/api/live-sessions",{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token,"apikey":cfg.SUPABASE_ANON_KEY},body:body?JSON.stringify(body):undefined});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||"লাইভ অনুরোধ সম্পন্ন হয়নি।");return d;
+}
+async function loadRepresentativeLives(){
+ const box=document.querySelector("#representativeLiveSessions");if(!box)return;
+ try{
+  const d=await liveApi();box.innerHTML="";
+  const {data}=await db.auth.getUser();const ownId=data.user?.id;
+  if(!d.sessions.length){box.textContent="এখনো কোনো লাইভ সেশন নেই।";return;}
+  for(const item of d.sessions){
+   const card=document.createElement("article");card.className="news-item";
+   const h=document.createElement("h3");h.textContent=item.title;card.append(h);
+   const p=document.createElement("p");p.textContent="স্থান: "+item.origin+" · "+(item.is_live?"সরাসরি সম্প্রচার চলছে":"সম্প্রচার শেষ");card.append(p);
+   const desc=document.createElement("p");desc.textContent=item.description;card.append(desc);
+   const when=document.createElement("small");when.textContent="শুরু: "+new Date(item.started_at).toLocaleString("bn-BD");card.append(when);
+   if(item.is_live&&item.started_by===ownId){const end=document.createElement("button");end.type="button";end.textContent="আমার এই লাইভ বন্ধ করুন";end.addEventListener("click",async()=>{if(!confirm("আপনার এই লাইভ সেশনটি বন্ধ করবেন?"))return;end.disabled=true;try{const result=await liveApi("POST",{action:"end",session_id:item.id});document.querySelector("#representativeLiveMessage").textContent=result.message;await loadRepresentativeLives();}catch(e){document.querySelector("#representativeLiveMessage").textContent=e.message;end.disabled=false;}});card.append(end);}
+   box.append(card);
+  }
+ }catch(e){box.textContent="লাইভ তথ্য লোড হয়নি: "+e.message;}
+}
+document.querySelector("#representativeLiveForm").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),msg=document.querySelector("#representativeLiveMessage");
+ button.disabled=true;msg.textContent="লাইভ সেশন তৈরি হচ্ছে...";
+ try{const payload=Object.fromEntries(new FormData(form));payload.policy_accepted=form.elements.policy_accepted.checked;payload.policy_version="live-policy-2026-12-08";const result=await liveApi("POST",{action:"start",...payload});msg.textContent=result.message;form.reset();await loadRepresentativeLives();}
+ catch(err){msg.textContent="লাইভ শুরু হয়নি: "+err.message;}
+ finally{button.disabled=false;}
+});
 async function loadPortal(){
  try{
   const d=await api("GET");
@@ -81,6 +134,8 @@ async function loadPortal(){
   document.querySelector("#profilePost").textContent="পদ: "+d.profile.reporter_post;
   document.querySelector("#profileContact").textContent="মোবাইল: "+d.profile.phone+" · "+d.profile.email;
   document.querySelector("#profileAddress").textContent="ঠিকানা: "+d.profile.address;
+  document.querySelector("#profileCollectionArea").textContent="সংবাদ সংগ্রহের এলাকা: "+(d.profile.news_collection_area||"উল্লেখ নেই");
+  await loadRepresentativeLives();
   const box=document.querySelector("#myNews");box.innerHTML="";
   if(!d.news.length){box.textContent="এখনো কোনো সংবাদ জমা দেননি।";return;}
   for(const n of d.news){const item=document.createElement("article");item.className="news-item";
