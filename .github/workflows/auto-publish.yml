@@ -1,0 +1,31 @@
+name: Guarded 8-hour news auto-publish
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guarded-news-auto-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-eligible:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run guarded auto-publish routine
+        env:
+          AUTO_PUBLISH_CRON_SECRET: ${{ secrets.AUTO_PUBLISH_CRON_SECRET }}
+        run: |
+          if [ -z "$AUTO_PUBLISH_CRON_SECRET" ]; then
+            echo "::error::Add AUTO_PUBLISH_CRON_SECRET to GitHub Actions secrets before enabling this workflow."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            -X POST "https://sotter-sondhane-news.pages.dev/api/auto-publish" \
+            -H "X-Auto-Publish-Secret: $AUTO_PUBLISH_CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            --data '{}'
