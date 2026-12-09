@@ -138,7 +138,7 @@ if (!safetyApi.includes("consume_safety_intake_limit") || !safetyApi.includes("i
 if (!safetyMigration.includes("journalist_safety_reports") || !safetyMigration.includes("revoke all on public.journalist_safety_reports from anon, authenticated")) fail("Safety Desk data table must be protected from direct client access.");
 if (!safetyRateLimitMigration.includes("security definer") || !safetyRateLimitMigration.includes("request_count")) fail("Safety Desk atomic rate-limit migration is incomplete.");
 if (!safetyAdminPage.includes("Authorization") || !safetyAdminPage.includes("/api/journalist-safety-desk")) fail("Admin Safety Desk review page must use authenticated server API.");
-if (!index.includes("journalist-protection.html") || !adminHtml.includes("safety-desk-admin.html")) fail("Public and admin entry points for Safety Desk are missing.");
+if (!index.includes("journalist-protection.html") || !adminHtml.includes("safety-desk-admin.html") || !dashboard.includes("journalist-protection.html")) fail("Public, representative and admin entry points for Safety Desk are missing.");
 if (!schema.includes("title_en") && !read("migrations/20261210_safety_bilingual_autopublish.sql").includes("title_en")) fail("Bilingual article fields migration is missing.");
 if (!app.includes("title_en") || !app.includes('get("lang") === "en"')) fail("Homepage bilingual article rendering/language switch is missing.");
 if (!bilingualDetail.includes("title_en") || !bilingualDetail.includes("body_en")) fail("Article detail route must support English fields.");
