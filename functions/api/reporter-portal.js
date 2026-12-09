@@ -32,6 +32,9 @@ export async function onRequest({request,env}){
   if(!allowedCategories.includes(category))return reply({error:"সংবাদ জমা দেওয়ার আগে সঠিক ক্যাটাগরি নির্বাচন করুন।"},400);
   const title=typeof input.title==="string"?input.title.trim():"";
   const body=typeof input.body==="string"?input.body.trim():"";
+  const title_en=typeof input.title_en==="string"?input.title_en.trim().slice(0,180):"";
+  const body_en=typeof input.body_en==="string"?input.body_en.trim().slice(0,12000):"";
+  if((title_en&&!body_en)||(!title_en&&body_en)|| (title_en.length>0&&title_en.length<5) || (body_en.length>0&&body_en.length<20))return reply({error:"ইংরেজি অনুবাদ দিলে শিরোনাম ও বিস্তারিত দুটিই পূরণ করুন।"},400);
   const news_country=typeof input.news_country==="string"?input.news_country.trim().slice(0,100):"";
   const source_name=typeof input.source_name==="string"?input.source_name.trim().slice(0,180):"";
   const source_url=typeof input.source_url==="string"?input.source_url.trim().slice(0,500):"";
@@ -85,7 +88,7 @@ export async function onRequest({request,env}){
   }
   // Build the byline only from the active, admin-approved reporter profile (never from form input).
   const authorByline=[profile.full_name,profile.reporter_post,profile.news_collection_area].filter(value=>typeof value==="string"&&value.trim()).map(value=>value.trim()).join(" · ");
-  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify({title,body,category,author:authorByline,phone:profile.phone||"",image_url,video_url,news_country,source_name,source_url,copy_review_required:copyReviewRequired,copy_review_reason:copyReviewReason,status:"pending",reporter_id:user.id})});
+  const insert=await fetch(url+"/rest/v1/news",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify({title,body,title_en,body_en,language_status:title_en&&body_en?"bilingual":"bn_only",category,author:authorByline,phone:profile.phone||"",image_url,video_url,news_country,source_name,source_url,copy_review_required:copyReviewRequired,copy_review_reason:copyReviewReason,status:"pending",reporter_id:user.id})});
   if(!insert.ok){
    const insertError=await insert.text();
    if(uploadedImagePath)await fetch(url+"/storage/v1/object/news-images/"+uploadedImagePath,{method:"DELETE",headers:{apikey:service,Authorization:"Bearer "+service}});
