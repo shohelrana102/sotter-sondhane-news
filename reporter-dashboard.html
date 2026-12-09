@@ -64,11 +64,13 @@ button:disabled{opacity:.6}
 <label>সংবাদটি কোন দেশের? *<input name="news_country" required maxlength="100" value="বাংলাদেশ" placeholder="যেমন: বাংলাদেশ, ইরান, ফিলিস্তিন"></label>
 <label>সংবাদের মূল সূত্র/উৎসের নাম <small>(বাংলাদেশের বাইরের দেশের সংবাদে বাধ্যতামূলক)</small><input name="source_name" maxlength="180" placeholder="যেমন: Reuters, BBC, সরকারি বিবৃতি, প্রত্যক্ষদর্শী"></label>
 <label>সূত্রের লিংক (যদি থাকে)<input name="source_url" type="url" maxlength="500" placeholder="https://..."></label>
-<label>সংবাদের শিরোনাম<input name="title" required minlength="5" maxlength="180"></label>
+<label>সংবাদের শিরোনাম (বাংলা) *<input name="title" required minlength="5" maxlength="180"></label>
+<label>English headline (optional)<input name="title_en" maxlength="180" placeholder="English headline"></label>
 <label>সংবাদের ছবি লিংক (ছবি আপলোড না করলে দিন)<input name="image_url" type="url" placeholder="https://..."></label>
 <label>অথবা সংবাদ ছবি আপলোড করুন *<input name="image_file" id="newsImageFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG অথবা WEBP; সর্বোচ্চ ৫ MB। ছবি বাধ্যতামূলক।</small></label>
 <label>YouTube ভিডিও লিংক (ঐচ্ছিক)<input name="video_url" type="url" placeholder="https://..."></label>
-<label>সংবাদের বিস্তারিত<textarea name="body" required minlength="20" maxlength="12000" rows="8"></textarea></label>
+<label>সংবাদের বিস্তারিত (বাংলা) *<textarea name="body" required minlength="20" maxlength="12000" rows="8"></textarea></label>
+<label>English story (optional)<textarea name="body_en" minlength="20" maxlength="12000" rows="8" placeholder="English translation"></textarea></label>
 <button type="submit">সংবাদ জমা দিন</button>
 </form><p id="newsMessage" role="status"></p>
 </section>
