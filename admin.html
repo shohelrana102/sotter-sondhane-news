@@ -186,7 +186,7 @@
       <section class="panel">
         <h2>✍️ নতুন নিউজ প্রকাশ করুন</h2>
         <form id="adminNewsForm">
-          <label for="adminTitle">নিউজের শিরোনাম</label>
+          <label for="adminTitle">নিউজের শিরোনাম (বাংলা)</label>
           <input id="adminTitle" name="title" minlength="5" maxlength="180" required>
           <label for="adminAuthor">প্রতিনিধির নাম</label>
           <input id="adminAuthor" name="author" minlength="2" maxlength="80" required>
@@ -204,8 +204,12 @@
             <option value="">ক্যাটাগরি নির্বাচন করুন</option>
             <option value="খেলাধুলার খবর">খেলাধুলার খবর</option><option value="রাজনৈতিক খবর">রাজনৈতিক খবর</option><option value="আন্তর্জাতিক খবর">আন্তর্জাতিক খবর</option><option value="সড়ক দুর্ঘটনা">সড়ক দুর্ঘটনা</option><option value="আত্মহত্যা">আত্মহত্যা</option><option value="জনদুর্ভোগ">জনদুর্ভোগ</option><option value="সারাদেশে">সারাদেশে</option><option value="গল্প">গল্প</option><option value="কবিতা">কবিতা</option><option value="আইন-কানুন">আইন-কানুন</option><option value="সোশ্যাল মিডিয়া">সোশ্যাল মিডিয়া</option><option value="অর্থনীতি">অর্থনীতি</option>
           </select>
-          <label for="adminBody">নিউজের বিস্তারিত</label>
+          <label for="adminTitleEn">English headline (optional)</label>
+          <input id="adminTitleEn" name="title_en" maxlength="180" placeholder="English headline">
+          <label for="adminBody">নিউজের বিস্তারিত (বাংলা)</label>
           <textarea id="adminBody" name="body" minlength="20" maxlength="12000" required rows="8" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"></textarea>
+          <label for="adminBodyEn">English story (optional)</label>
+          <textarea id="adminBodyEn" name="body_en" minlength="20" maxlength="12000" rows="8" style="display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ccc;border-radius:7px;font-size:16px;"></textarea>
           <button class="button" type="submit">সরাসরি প্রকাশ করুন</button>
           <p id="adminPublishMsg" aria-live="polite"></p>
         </form>
