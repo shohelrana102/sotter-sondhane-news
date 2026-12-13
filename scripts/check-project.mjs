@@ -147,7 +147,7 @@ if (!dashboard.includes('name="title_en"') || !adminHtml.includes('name="title_e
 if (!safetyMigration.includes("enabled boolean not null default false")) fail("Auto-publish must be disabled by default.");
 if (!autoPublishApi.includes("AUTO_PUBLISH_CRON_SECRET") || !autoPublishApi.includes("is_portal_admin") || !autoPublishApi.includes("auto_publish_eligible_news")) fail("Auto-publish API must require a cron secret or verified admin.");
 if (!autoPublishWorkflow.includes("*/15 * * * *") || !autoPublishWorkflow.includes("AUTO_PUBLISH_CRON_SECRET")) fail("Auto-publish scheduled workflow/secret gate is missing.");
-if (!read("migrations/20261210_autopublish_conservative_allowlist.sql").includes("in ('গল্প','কবিতা')")) fail("Auto-publish allowlist must remain restricted to low-risk categories.");
+if (!safetyMigration.includes("in ('গল্প','কবিতা')") || !read("migrations/20261210_autopublish_conservative_allowlist.sql").includes("in ('গল্প','কবিতা')")) fail("Every auto-publish migration must preserve the low-risk গল্প/কবিতা-only allowlist, regardless of migration order.");
 
 if (warnings.length) for (const warning of [...new Set(warnings)]) console.log("WARN: " + warning);
 if (errors.length) {
