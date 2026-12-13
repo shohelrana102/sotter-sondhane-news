@@ -88,7 +88,7 @@ begin
    where n.status = 'pending'
      and n.created_at <= p_now - make_interval(hours => cfg.delay_hours)
      and coalesce(n.copy_review_required, false) = false
-     and coalesce(n.category, '') in ('গল্প','কবিতা','সোশ্যাল মিডিয়া','অর্থনীতি','খেলাধুলার খবর')
+     and coalesce(n.category, '') in ('গল্প','কবিতা')
      and char_length(trim(coalesce(n.title,''))) between 5 and 180
      and char_length(trim(coalesce(n.body,''))) between 20 and 12000
      and length(trim(coalesce(n.image_url,''))) > 0
