@@ -769,3 +769,10 @@ body.home-page{margin:0;background:#f4f6f4;color:#1d2a23;font-family:"Noto Sans 
  .home-page .live-tv-section{padding:14px;margin-top:22px}
  .home-page .live-tv-note{align-items:flex-start;flex-wrap:wrap}
 }
+
+
+/* Explicit bilingual controls shared by reader home and article detail pages */
+.language-switch{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-inline-start:12px}
+.language-switch button,.language-switch a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #668074;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.language-switch button[aria-pressed="true"],.language-switch a[aria-pressed="true"],.language-switch button.active{background:#f0c96b;border-color:#f0c96b;color:#173d2e}
+@media(max-width:600px){.language-switch{gap:4px;margin-inline-start:6px}.language-switch button,.language-switch a{min-height:32px;padding:6px 8px;font-size:12px}}
