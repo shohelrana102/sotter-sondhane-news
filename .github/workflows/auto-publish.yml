@@ -1,8 +1,6 @@
-name: Guarded 8-hour news auto-publish
+name: Manually gated auto-publish (scheduled runs paused)
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,7 +14,7 @@ jobs:
   publish-eligible:
     runs-on: ubuntu-latest
     steps:
-      - name: Run guarded auto-publish routine
+      - name: Run manually gated auto-publish routine
         env:
           AUTO_PUBLISH_CRON_SECRET: ${{ secrets.AUTO_PUBLISH_CRON_SECRET }}
         run: |
@@ -24,8 +22,11 @@ jobs:
             echo "::warning::AUTO_PUBLISH_CRON_SECRET is not configured yet; scheduled publishing is skipped safely."
             exit 0
           fi
+          echo "Manual run only. Confirm the intended environment and API URL before enabling this workflow."
+          test -n "${{ vars.AUTO_PUBLISH_API_URL }}" || { echo "::error::Set AUTO_PUBLISH_API_URL as a repository variable only after environment verification."; exit 1; }
+          case "${{ vars.AUTO_PUBLISH_API_URL }}" in https://*.pages.dev/api/auto-publish) ;; *) echo "::error::AUTO_PUBLISH_API_URL must be an HTTPS Pages API endpoint."; exit 1;; esac
           curl --fail-with-body --silent --show-error \
-            -X POST "https://sotter-sondhane-news.pages.dev/api/auto-publish" \
+            -X POST "${{ vars.AUTO_PUBLISH_API_URL }}" \
             -H "X-Auto-Publish-Secret: $AUTO_PUBLISH_CRON_SECRET" \
             -H "Content-Type: application/json" \
             --data '{}'
