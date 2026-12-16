@@ -133,6 +133,9 @@ const safetyRateLimitMigration = read("migrations/20261210_safety_intake_rate_li
 const autoPublishApi = read("functions/api/auto-publish.js");
 const autoPublishWorkflow = read(".github/workflows/auto-publish.yml");
 const bilingualDetail = read("functions/news/[id].js");
+const readerHtml = read("index.html");
+const articleHtml = read("news.html");
+const articleClient = read("news.js");
 if (!safetyPage.includes("/api/journalist-safety-desk") || !safetyPage.includes("সম্পূর্ণ বেনামি")) fail("Public Journalist Protection Desk form/privacy disclosure missing.");
 if (!safetyApi.includes("consume_safety_intake_limit") || !safetyApi.includes("is_portal_admin") || !safetyApi.includes("journalist_safety_reports")) fail("Safety Desk API must rate-limit public intake and require verified admin access for review.");
 if (!safetyMigration.includes("journalist_safety_reports") || !safetyMigration.includes("revoke all on public.journalist_safety_reports from anon, authenticated")) fail("Safety Desk data table must be protected from direct client access.");
@@ -142,6 +145,9 @@ if (!index.includes("journalist-protection.html") || !adminHtml.includes("safety
 if (!schema.includes("title_en") && !read("migrations/20261210_safety_bilingual_autopublish.sql").includes("title_en")) fail("Bilingual article fields migration is missing.");
 if (!app.includes("title_en") || !app.includes('get("lang") === "en"')) fail("Homepage bilingual article rendering/language switch is missing.");
 if (!bilingualDetail.includes("title_en") || !bilingualDetail.includes("body_en")) fail("Article detail route must support English fields.");
+if (!readerHtml.includes('data-language="bn"') || !readerHtml.includes('data-language="en"') || !app.includes('localStorage.setItem("portal-language", language)')) fail("Reader site must provide persistent Bangla and English controls.");
+if (!articleHtml.includes('data-language="bn"') || !articleHtml.includes('data-language="en"') || !articleClient.includes("English translation unavailable")) fail("Article detail page must provide both languages and an explicit missing-translation state.");
+if (!bilingualDetail.includes('href="${canonical}?lang=bn"') || !bilingualDetail.includes('href="${canonical}?lang=en"') || !bilingualDetail.includes("missingEnglish")) fail("Server-rendered article pages must expose both language choices and disclose missing English translations.");
 if (!reporterApi.includes("title_en") || !adminApi.includes("title_en")) fail("Representative/admin publishing APIs must persist English translation fields.");
 if (!dashboard.includes('name="title_en"') || !adminHtml.includes('name="title_en"')) fail("Representative/admin bilingual input fields are missing.");
 if (!safetyMigration.includes("enabled boolean not null default false")) fail("Auto-publish must be disabled by default.");
