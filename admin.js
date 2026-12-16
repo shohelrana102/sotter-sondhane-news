@@ -71,6 +71,8 @@ async function enter() {
   createReporterManagementSection();
   loadReporters();
   loadAdmin();
+  setupLiveControls();
+  setupAutoPublishControls();
 }
 
 // লগইন অবস্থা
@@ -201,12 +203,13 @@ async function loadReporters() {
       const detail = document.createElement("p");
       detail.style.whiteSpace = "pre-line";
       detail.textContent = "পদ: " + (r.reporter_post || "উল্লেখ নেই") +
-        "\\nমোবাইল: " + (r.phone || "নেই") +
-        "\\nইমেইল: " + (r.email || "নেই") +
-        "\\nঠিকানা: " + (r.address || "নেই") +
-        "\\nনাগরিকত্ব: " + (r.citizenship_country || "উল্লেখ নেই") +
-        "\\nপ্রবাসী: " + (r.is_expatriate === true ? "হ্যাঁ" : r.is_expatriate === false ? "না" : "উল্লেখ নেই") +
-        "\\nবর্তমান দেশ: " + (r.current_country || "উল্লেখ নেই");
+        "\nমোবাইল: " + (r.phone || "নেই") +
+        "\nইমেইল: " + (r.email || "নেই") +
+        "\nঠিকানা: " + (r.address || "নেই") +
+        "\nসংবাদ সংগ্রহের এলাকা: " + (r.news_collection_area || "উল্লেখ নেই") +
+        "\nনাগরিকত্ব: " + (r.citizenship_country || "উল্লেখ নেই") +
+        "\nপ্রবাসী: " + (r.is_expatriate === true ? "হ্যাঁ" : r.is_expatriate === false ? "না" : "উল্লেখ নেই") +
+        "\nবর্তমান দেশ: " + (r.current_country || "উল্লেখ নেই");
       const state = document.createElement("p");
       state.textContent = r.can_submit === false ? "অবস্থা: সংবাদ জমা সাময়িক বন্ধ" : "অবস্থা: সংবাদ জমা চালু";
       state.style.color = r.can_submit === false ? "#b42318" : "#176b3a";
@@ -339,6 +342,9 @@ async function loadRequests() {
     const address = document.createElement("p");
     address.textContent = "ঠিকানা: " + (request.address || "দেওয়া হয়নি");
 
+    const collectionArea = document.createElement("p");
+    collectionArea.textContent = "সংবাদ সংগ্রহের এলাকা: " + (request.news_collection_area || "উল্লেখ নেই");
+
     const post = document.createElement("p");
     post.textContent = "আবেদনকৃত পদ: " + (request.reporter_post || "উল্লেখ নেই");
 
@@ -438,7 +444,7 @@ async function loadRequests() {
     };
 
     actions.append(approve, reject, deleteRequest);
-    card.append(name, email, phone, address, post, citizenship, expatriate, currentCountry, date, info, actions);
+    card.append(name, email, phone, address, collectionArea, post, citizenship, expatriate, currentCountry, date, info, actions);
     box.appendChild(card);
   }
 }
@@ -581,6 +587,15 @@ async function loadAdmin() {
       }
     }
 
+    if(n.copy_review_required){
+      const warning=document.createElement("p");
+      warning.textContent="⚠️ বিশেষ যাচাই প্রয়োজন: "+(n.copy_review_reason||"সম্ভাব্য কপি/পেস্ট বা পূর্বের সংবাদের সঙ্গে মিল শনাক্ত হয়েছে।");
+      warning.style.cssText="color:#b00020;background:#fff0f0;border:1px solid #e4a0a8;padding:10px;border-radius:8px;font-weight:700";
+      card.appendChild(warning);
+    }
+    const source=document.createElement("p");
+    source.textContent="সংবাদ-দেশ: "+(n.news_country||"উল্লেখ নেই")+" · সূত্র: "+(n.source_name||"উল্লেখ নেই")+(n.source_url?" · "+n.source_url:"");
+    card.appendChild(source);
     const p = document.createElement("p");
     p.textContent = n.body || "";
 
@@ -735,11 +750,11 @@ function setupAdminPublishForm() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "নিউজ প্রকাশ করা যায়নি।");
 
-      say(msg, result.message || "নিউজ প্রকাশিত হয়েছে।", "success");
+      say(msg, result.message || "নিউজ প্রকাশিত হয়েছে।", result.pending_review ? "error" : "success");
       form.reset();
-      currentStatus = "approved";
+      currentStatus = result.pending_review ? "pending" : "approved";
       document.querySelectorAll(".tab").forEach((x) => {
-        x.classList.toggle("active", x.dataset.status === "approved");
+        x.classList.toggle("active", x.dataset.status === currentStatus);
       });
       await loadAdmin();
     } catch (error) {
@@ -748,4 +763,109 @@ function setupAdminPublishForm() {
       btn.disabled = false;
     }
   });
+}
+
+function setupLiveControls(){
+ if(document.querySelector("#liveControlPanel"))return;
+ const p=document.createElement("section");p.id="liveControlPanel";p.className="panel";
+ p.innerHTML='<h2>🔴 Live Control Center — একাধিক লাইভ</h2><p>একাধিক প্রতিনিধি একই সময়ে লাইভ করতে পারবেন। অ্যাডমিন সব লাইভ দেখতে, যেকোনো লাইভ বন্ধ করতে এবং পোর্টাল থেকে লুকাতে পারবেন।</p><div id="liveGlobalState"></div><button class="button" id="toggleRepresentativeLives" type="button">প্রতিনিধিদের নতুন লাইভ বন্ধ/চালু</button><hr><h3>অ্যাডমিনের নিজস্ব লাইভ সেশন</h3><form id="adminLiveStart"><label>লাইভের শিরোনাম *<input name="title" required minlength="5" maxlength="160"></label><label>কোথা থেকে লাইভ করছেন? *<input name="origin" required minlength="2" maxlength="180"></label><label>সংক্ষিপ্ত বিবরণ *<textarea name="description" required minlength="10" maxlength="1200"></textarea></label><label>YouTube Live লিংক<input name="youtube_url" type="url"></label><label>Facebook Live লিংক<input name="facebook_url" type="url"></label><label><input name="policy_accepted" type="checkbox" required> লাইভ সম্প্রচার নীতিমালা পড়েছি ও মেনে চলতে সম্মত</label><button class="button" type="submit">অ্যাডমিন লাইভ সেশন যুক্ত করুন</button></form><p id="liveControlMsg" role="status"></p><h3>সকল লাইভ সেশন</h3><button class="button" id="refreshLiveCenter" type="button">তালিকা রিফ্রেশ</button><div id="liveSessionList" aria-live="polite">লোড হচ্ছে...</div><hr><h3>প্রতিনিধিদের লাইভ অনুমতি</h3><div id="liveRepresentativePermissions"></div><hr><h3>সাম্প্রতিক কার্যক্রম</h3><div id="liveAuditList"></div><small>লাইভের লিংক যুক্ত করা মানে এই পোর্টাল ক্যামেরা/এনকোডার চালু করছে না। প্রতিনিধিকে Facebook বা YouTube-এ সম্প্রচার শুরু করে তার Public Live URL দিতে হবে।</small>';
+ dash.insertBefore(p,dash.firstChild.nextSibling);
+ const msg=p.querySelector("#liveControlMsg");
+ const send=async(payload)=>{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  const token=data.session?.access_token;if(!token)throw Error("অ্যাডমিন লগইন করুন।");
+  const r=await fetch("/api/live-sessions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":cfg.SUPABASE_ANON_KEY},body:JSON.stringify(payload)});
+  const d=await r.json();if(!r.ok)throw Error(d.error||"অনুরোধ সম্পন্ন হয়নি।");return d;
+ };
+ const get=async()=>{
+  const {data}=await db.auth.getSession();const token=data.session?.access_token;if(!token)throw Error("অ্যাডমিন লগইন করুন।");
+  const r=await fetch("/api/live-sessions",{headers:{"Authorization":"Bearer "+token,"apikey":cfg.SUPABASE_ANON_KEY}});
+  const d=await r.json();if(!r.ok)throw Error(d.error||"লাইভ তালিকা পাওয়া যায়নি।");return d;
+ };
+ const node=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e;};
+ const refresh=async()=>{
+  const list=p.querySelector("#liveSessionList"),reps=p.querySelector("#liveRepresentativePermissions"),audit=p.querySelector("#liveAuditList");
+  list.textContent="লাইভ সেশন লোড হচ্ছে...";
+  try{
+   const d=await get();p.dataset.representativeLiveEnabled=String(d.settings?.representative_live_enabled!==false);
+   p.querySelector("#liveGlobalState").textContent=d.settings?.representative_live_enabled===false?"অবস্থা: প্রতিনিধিদের নতুন লাইভ সাময়িক বন্ধ":"অবস্থা: প্রতিনিধিদের নতুন লাইভ চালু";
+   list.innerHTML="";
+   if(!d.sessions.length)list.textContent="কোনো লাইভ সেশন নেই।";
+   for(const item of d.sessions){
+    const card=document.createElement("article");card.className="news-item";
+    card.append(node("h4",item.title));
+    card.append(node("p","প্রতিনিধি/অ্যাডমিন: "+item.started_by_name+" · "+item.started_by_role+" · অবস্থা: "+(item.lifecycle_state|| (item.is_live?"live":"ended"))));
+    card.append(node("p","স্থান: "+item.origin));
+    card.append(node("p","বিবরণ: "+item.description));
+    const elapsedMs=Math.max(0,(item.ended_at?Date.parse(item.ended_at):Date.now())-Date.parse(item.started_at));const elapsedText=Math.floor(elapsedMs/3600000)+" ঘ "+Math.floor((elapsedMs%3600000)/60000)+" মি";card.append(node("small","Session ID: "+item.id+" · শুরু: "+new Date(item.started_at).toLocaleString("bn-BD")+" · সময়কাল: "+elapsedText+(item.ended_at?" · শেষ: "+new Date(item.ended_at).toLocaleString("bn-BD"):"")));
+    card.append(node("p","পোর্টালে দৃশ্যমান: "+(item.portal_visible?"হ্যাঁ":"না")+" · YouTube: "+(item.youtube_url?"লিংক যুক্ত":"নেই")+" · Facebook: "+(item.facebook_url?"লিংক যুক্ত":"নেই")));
+    if((item.lifecycle_state|| (item.is_live?"live":"ended"))==="live"){
+     const pause=node("button","লাইভ Pause করুন");pause.type="button";pause.className="button outline";pause.onclick=async()=>{const reason=prompt("Pause করার কারণ (ঐচ্ছিক):")||"";if(!confirm("শুধু এই লাইভটি Pause করবেন?"))return;pause.disabled=true;try{msg.textContent=(await send({action:"pause",session_id:item.id,reason})).message;await refresh();}catch(e){msg.textContent=e.message;pause.disabled=false;}};card.append(pause);
+     const end=node("button","এই লাইভ বন্ধ করুন");end.type="button";end.className="button danger";end.onclick=async()=>{if(!confirm("এই লাইভটি স্থায়ীভাবে শেষ করবেন?"))return;end.disabled=true;try{msg.textContent=(await send({action:"end",session_id:item.id})).message;await refresh();}catch(e){msg.textContent=e.message;end.disabled=false;}};card.append(end);
+    } else if(item.lifecycle_state==="paused"){
+     const resume=node("button","লাইভ Resume করুন");resume.type="button";resume.className="button";resume.onclick=async()=>{if(!confirm("এই লাইভটি আবার চালু করবেন?"))return;resume.disabled=true;try{msg.textContent=(await send({action:"resume",session_id:item.id})).message;await refresh();}catch(e){msg.textContent=e.message;resume.disabled=false;}};card.append(resume);const finishPaused=node("button","এই Pause করা লাইভ শেষ করুন");finishPaused.type="button";finishPaused.className="button danger";finishPaused.onclick=async()=>{if(!confirm("Pause করা এই লাইভটি শেষ করবেন?"))return;finishPaused.disabled=true;try{msg.textContent=(await send({action:"end",session_id:item.id})).message;await refresh();}catch(e){msg.textContent=e.message;finishPaused.disabled=false;}};card.append(finishPaused);
+    }
+    if(item.lifecycle_state!=="deleted"){
+     const retire=node("button","লাইভ স্থায়ীভাবে মুছুন");retire.type="button";retire.className="button danger";retire.onclick=async()=>{if(!confirm("সতর্কতা: এই লাইভটি পোর্টাল থেকে স্থায়ীভাবে সরানো হবে। Audit Log থাকবে।"))return;const typed=prompt("নিশ্চিত করতে DELETE লিখুন:");if(typed!=="DELETE")return;retire.disabled=true;try{msg.textContent=(await send({action:"delete",session_id:item.id,confirm_delete:"DELETE",reason:"Admin confirmed permanent retirement"})).message;await refresh();}catch(e){msg.textContent=e.message;retire.disabled=false;}};card.append(retire);
+    }
+    if(item.lifecycle_state!=="deleted"&&(item.is_live||Date.parse(item.portal_expires_at||"")>Date.now())){const visibility=node("button",item.portal_visible?"পোর্টাল থেকে লুকান":"পোর্টালে আবার দেখান");visibility.type="button";visibility.className="button";visibility.onclick=async()=>{visibility.disabled=true;try{msg.textContent=(await send({action:"visibility",session_id:item.id,visible:!item.portal_visible})).message;await refresh();}catch(e){msg.textContent=e.message;visibility.disabled=false;}};card.append(visibility);const feature=node("button",item.is_featured?"Featured থেকে সরান":"Featured করুন");feature.type="button";feature.className="button";feature.onclick=async()=>{feature.disabled=true;try{msg.textContent=(await send({action:"feature",session_id:item.id,featured:!item.is_featured})).message;await refresh();}catch(e){msg.textContent=e.message;feature.disabled=false;}};card.append(feature);}
+    list.append(card);
+   }
+   reps.innerHTML="";
+   for(const rep of d.representatives||[]){
+    const row=document.createElement("div");row.className="news-item";
+    row.append(node("span",rep.full_name+" · "+(rep.reporter_post||"প্রতিনিধি")+" · লাইভ অনুমতি: "+(rep.live_enabled===false?"বন্ধ":"চালু")+" "));
+    const btn=node("button",rep.live_enabled===false?"লাইভ অনুমতি চালু করুন":"লাইভ অনুমতি বন্ধ করুন");btn.type="button";btn.onclick=async()=>{btn.disabled=true;try{msg.textContent=(await send({action:"representative_permission",user_id:rep.user_id,enabled:rep.live_enabled===false})).message;await refresh();}catch(e){msg.textContent=e.message;btn.disabled=false;}};row.append(btn);reps.append(row);
+   }
+   audit.innerHTML="";
+   if(!d.audit?.length)audit.textContent="এখনো কোনো কার্যক্রমের রেকর্ড নেই।";
+   for(const log of (d.audit||[]).slice(0,30)){audit.append(node("p",new Date(log.created_at).toLocaleString("bn-BD")+" · "+log.actor_role+" · "+log.action+" · "+(log.session_id||"সিস্টেম")));}
+  }catch(e){list.textContent="লাইভ তালিকা লোড হয়নি: "+e.message;}
+ };
+ p.querySelector("#adminLiveStart").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,btn=form.querySelector("button");btn.disabled=true;try{const payload=Object.fromEntries(new FormData(form));payload.policy_accepted=form.elements.policy_accepted.checked;payload.policy_version="live-policy-2026-12-08";msg.textContent=(await send({action:"start",...payload})).message;form.reset();await refresh();}catch(err){msg.textContent="লাইভ সেশন তৈরি হয়নি: "+err.message;}finally{btn.disabled=false;}});
+ p.querySelector("#toggleRepresentativeLives").onclick=async()=>{const enabled=p.dataset.representativeLiveEnabled!=="true";if(!enabled&&!confirm("প্রতিনিধিদের নতুন লাইভ শুরু সাময়িক বন্ধ করবেন? চলমান লাইভ বন্ধ হবে না।"))return;try{msg.textContent=(await send({action:"global_permission",enabled})).message;await refresh();}catch(e){msg.textContent=e.message;}};
+ p.querySelector("#refreshLiveCenter").onclick=refresh;
+ refresh();
+}
+
+
+function setupAutoPublishControls() {
+  if (document.querySelector("#autoPublishPanel")) return;
+  const panel = document.createElement("section");
+  panel.id = "autoPublishPanel";
+  panel.className = "panel";
+  panel.innerHTML = '<h2>⏱️ ৮ ঘণ্টার স্বয়ংক্রিয় প্রকাশ</h2><p>শুধু নির্দিষ্ট সাধারণ ক্যাটাগরির সংবাদ, ৮ ঘণ্টার বেশি অপেক্ষমাণ থাকলে এবং কপি/বিশেষ যাচাইয়ের সতর্কতা না থাকলে প্রকাশের যোগ্য হবে। রাজনৈতিক, আন্তর্জাতিক, দুর্ঘটনা, আত্মহত্যা, অপরাধ/অভিযোগ বা অন্যান্য সংবেদনশীল সংবাদ কখনো স্বয়ংক্রিয়ভাবে প্রকাশ হবে না। ডিফল্টভাবে ব্যবস্থা বন্ধ।</p><label>অপেক্ষার সময় <select id="autoPublishDelay"><option value="8">৮ ঘণ্টা</option><option value="12">১২ ঘণ্টা</option><option value="24">২৪ ঘণ্টা</option><option value="48">৪৮ ঘণ্টা</option></select></label><p id="autoPublishState" role="status">সেটিংস লোড হচ্ছে...</p><button class="button" id="enableAutoPublish" type="button">স্বয়ংক্রিয় প্রকাশ চালু করুন</button><button class="button danger" id="disableAutoPublish" type="button">স্বয়ংক্রিয় প্রকাশ বন্ধ করুন</button><small>বন্ধ করলে পরবর্তী scheduler run থেকে স্বয়ংক্রিয় প্রকাশ থেমে যাবে। ইতিমধ্যে প্রকাশিত সংবাদে প্রভাব পড়বে না।</small>';
+  dash.insertBefore(panel, dash.firstChild);
+  const state = panel.querySelector("#autoPublishState");
+  const request = async (method, body) => {
+    const { data, error } = await db.auth.getSession();
+    if (error || !data.session?.access_token) throw new Error("অ্যাডমিন লগইন করুন।");
+    const response = await fetch("/api/auto-publish", {
+      method,
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + data.session.access_token },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "অনুরোধ সম্পন্ন হয়নি।");
+    return result;
+  };
+  const refresh = async () => {
+    try {
+      const result = await request("GET");
+      const settings = result.settings || { enabled: false, delay_hours: 8 };
+      panel.querySelector("#autoPublishDelay").value = String(settings.delay_hours);
+      state.textContent = settings.enabled ? "অবস্থা: চালু · বিলম্ব: " + settings.delay_hours + " ঘণ্টা" : "অবস্থা: বন্ধ (নিরাপদ ডিফল্ট)";
+    } catch (error) { state.textContent = error.message; }
+  };
+  const configure = async enabled => {
+    const buttons = panel.querySelectorAll("button"); buttons.forEach(button => button.disabled = true);
+    try {
+      const result = await request("POST", { action: "configure", enabled, delay_hours: Number(panel.querySelector("#autoPublishDelay").value) });
+      state.textContent = result.message + " · বিলম্ব: " + result.settings.delay_hours + " ঘণ্টা";
+    } catch (error) { state.textContent = error.message; }
+    finally { buttons.forEach(button => button.disabled = false); }
+  };
+  panel.querySelector("#enableAutoPublish").addEventListener("click", () => configure(true));
+  panel.querySelector("#disableAutoPublish").addEventListener("click", () => configure(false));
+  refresh();
 }

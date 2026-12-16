@@ -4,13 +4,13 @@ export async function onRequest({ request, env }) {
   });
   if (request.method !== "POST") return reply({ error: "শুধু POST গ্রহণযোগ্য।" }, 405);
   try {
-    const url = env.SUPABASE_URL || "https://juitlxjvqzmuzumlphos.supabase.co", service = env.SUPABASE_SERVICE_ROLE_KEY, anon = request.headers.get("apikey") || env.SUPABASE_ANON_KEY;
+    const url = env.SUPABASE_URL, service = env.SUPABASE_SERVICE_ROLE_KEY, anon = env.SUPABASE_ANON_KEY;
     const auth = request.headers.get("Authorization") || "";
     if (!url || !service || !anon || !auth.startsWith("Bearer ")) return reply({ error: "অ্যাডমিন লগইন প্রয়োজন।" }, 401);
     const who = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: auth } });
     if (!who.ok) return reply({ error: "লগইন যাচাই হয়নি।" }, 401);
     const user = await who.json();
-    const check = await fetch(`${url}/rest/v1/portal_admins?user_id=eq.${encodeURIComponent(user.id)}&select=user_id`, { headers: { apikey: service } });
+    const check = await fetch(`${url}/rest/v1/portal_admins?user_id=eq.${encodeURIComponent(user.id)}&select=user_id`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
     if (!check.ok || !(await check.json()).length) return reply({ error: "শুধু অ্যাডমিন এই কাজ করতে পারবেন।" }, 403);
     const body = await request.json();
     const headers = { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" };

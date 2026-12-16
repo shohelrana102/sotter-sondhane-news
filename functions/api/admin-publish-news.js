@@ -15,9 +15,9 @@ export async function onRequest({ request, env }) {
   if (request.method !== "POST") return reply({ error: "শুধু POST অনুরোধ গ্রহণযোগ্য।" }, 405);
 
   try {
-    const url = env.SUPABASE_URL || "https://juitlxjvqzmuzumlphos.supabase.co";
+    const url = env.SUPABASE_URL;
     const secret = env.SUPABASE_SERVICE_ROLE_KEY;
-    const anon = request.headers.get("apikey") || env.SUPABASE_ANON_KEY;
+    const anon = env.SUPABASE_ANON_KEY;
     if (!url || !secret || !anon) return reply({ error: "Cloudflare-এর Supabase ভেরিয়েবল পাওয়া যায়নি।" }, 500);
 
     const authorization = request.headers.get("Authorization");
@@ -39,6 +39,9 @@ export async function onRequest({ request, env }) {
     const input = await request.json();
     const title = typeof input.title === "string" ? input.title.trim() : "";
     const body = typeof input.body === "string" ? input.body.trim() : "";
+    const title_en = typeof input.title_en === "string" ? input.title_en.trim().slice(0, 180) : "";
+    const body_en = typeof input.body_en === "string" ? input.body_en.trim().slice(0, 12000) : "";
+    if ((title_en && !body_en) || (!title_en && body_en) || (title_en && title_en.length < 5) || (body_en && body_en.length < 20)) return reply({ error: "ইংরেজি অনুবাদ দিলে শিরোনাম ও বিস্তারিত দুটিই পূরণ করুন।" }, 400);
     const author = typeof input.author === "string" ? input.author.trim() : "";
     const phone = typeof input.phone === "string" ? input.phone.trim().slice(0, 30) : "";
     let image_url = typeof input.image_url === "string" ? input.image_url.trim().slice(0, 500) : "";
@@ -48,7 +51,8 @@ export async function onRequest({ request, env }) {
     const category = typeof input.category === "string" ? input.category.trim() : "";
     const video_url = typeof input.video_url === "string" ? input.video_url.trim().slice(0, 500) : "";
 
-    if (!category) return reply({ error: "নিউজের ক্যাটাগরি নির্বাচন করুন।" }, 400);
+    const allowedCategories = ["খেলাধুলার খবর","রাজনৈতিক খবর","আন্তর্জাতিক খবর","সড়ক দুর্ঘটনা","আত্মহত্যা","জনদুর্ভোগ","সারাদেশে","গল্প","কবিতা","আইন-কানুন","সোশ্যাল মিডিয়া","অর্থনীতি"];
+    if (!allowedCategories.includes(category)) return reply({ error: "নিউজের সঠিক ক্যাটাগরি নির্বাচন করুন।" }, 400);
     if (title.length < 5 || title.length > 180 || body.length < 20 || body.length > 12000 || author.length < 2 || author.length > 80) {
       return reply({ error: "শিরোনাম ৫–১৮০ অক্ষর, বিস্তারিত ২০–১২০০০ অক্ষর এবং প্রতিনিধির নাম ২–৮০ অক্ষরের মধ্যে দিন।" }, 400);
     }
@@ -120,7 +124,7 @@ export async function onRequest({ request, env }) {
         "Content-Type": "application/json",
         Prefer: "return=representation"
       },
-      body: JSON.stringify({ title, body, author, phone, image_url, video_url, category, status: "approved" })
+      body: JSON.stringify({ title, body, title_en, body_en, language_status: title_en && body_en ? "bilingual" : "bn_only", author, phone, image_url, video_url, category, status: "approved" })
     });
     if (!insertRes.ok) {
       const detail = await insertRes.text();
@@ -133,7 +137,11 @@ export async function onRequest({ request, env }) {
       return reply({ error: "নিউজ প্রকাশ করা যায়নি: " + detail.slice(0, 500) }, 400);
     }
     const rows = await insertRes.json();
-    return reply({ ok: true, message: "নিউজ সরাসরি প্রকাশিত হয়েছে।", news: rows[0] || null });
+    const saved = rows[0] || null;
+    if (saved?.copy_review_required === true || saved?.status === "pending") {
+      return reply({ ok: true, pending_review: true, message: "লাল সতর্কতা: সম্ভাব্য ডুপ্লিকেট/কপি নিউজ শনাক্ত হয়েছে। নিউজটি সরাসরি প্রকাশ না করে অ্যাডমিনের বিশেষ যাচাইয়ের অপেক্ষমাণ তালিকায় রাখা হয়েছে।", news: saved });
+    }
+    return reply({ ok: true, message: "নিউজ সরাসরি প্রকাশিত হয়েছে।", news: saved });
   } catch (error) {
     return reply({ error: error.message || "অজানা সমস্যা হয়েছে।" }, 500);
   }
