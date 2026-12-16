@@ -14,21 +14,32 @@ function getYouTubeVideoId(value) {
 
 
 const cfg = window.PORTAL_CONFIG || {};
-const language = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "bn";
+const languageParams = new URLSearchParams(location.search);
+let language = languageParams.get("lang") === "en" ? "en" : (languageParams.get("lang") === "bn" ? "bn" : (localStorage.getItem("portal-language") === "en" ? "en" : "bn"));
 const textFor = (bn, en) => language === "en" ? en : bn;
-const languageToggle = document.querySelector("#languageToggle");
-if (languageToggle) {
-  languageToggle.textContent = language === "en" ? "বাংলা" : "English";
-  languageToggle.addEventListener("click", () => {
-    const next = new URL(location.href);
-    if (language === "en") next.searchParams.delete("lang"); else next.searchParams.set("lang", "en");
-    location.href = next.toString();
+const translations = new Map([
+  ["প্রচ্ছদ","Home"],["সর্বশেষ সংবাদ","Latest News"],["জাতীয়","National"],["সারাদেশ","Across Bangladesh"],["আন্তর্জাতিক","International"],["রাজনীতি","Politics"],["অর্থনীতি","Economy"],["খেলাধুলা","Sports"],["আমাদের সম্পর্কে","About Us"],["সাংবাদিক সুরক্ষা ডেস্ক","Journalist Protection Desk"],["লগইন","Login"],["দেশ-বিদেশের খবর, এক জায়গায়","News from Home and Around the World"],["সত্য, নিরপেক্ষতা ও জনস্বার্থকে সামনে রেখে সর্বশেষ সংবাদ পড়ুন।","Read the latest news with truth, fairness and public interest at the forefront."],["আজকের সংবাদ","Today's News"],["সংবাদ রিফ্রেশ","Refresh News"],["বিস্তারিত পড়ুন →","Read More →"],["সর্বশেষ গুরুত্বপূর্ণ সংবাদ জানতে চোখ রাখুন সত্যের সন্ধানে সব সময়-এ","Follow us for the latest important news."],["জনগণের কণ্ঠস্বর • সত্যের পক্ষে নির্ভীক","The people's voice • Fearless for truth"],["আপডেট থাকুন","Stay Updated"],["আমাদের অঙ্গীকার","Our Commitment"],["জনসাধারণের সংবাদ পোর্টাল","Public News Portal"],["সত্য প্রকাশে নির্ভীক, জনতার পাশে সর্বদা","Fearless in publishing truth, always beside the people"],["সরাসরি সম্প্রচার","Live Broadcast"],["সরাসরি সংবাদ সম্প্রচার","Live News Broadcast"],["সম্প্রচার শুরু হলে এখানে লাইভ ভিডিও দেখা যাবে।","Live video will appear here when a broadcast starts."],["এই মুহূর্তে কোনো লাইভ সম্প্রচার নেই।","There is no live broadcast at the moment."],["সংবাদ লোড হচ্ছে...","Loading news..."],["এখনো কোনো সংবাদ প্রকাশিত হয়নি।","No news has been published yet."],["সংবাদ লোড করা যায়নি: ","Could not load news: "],["Supabase সেটিংস যাচাই করুন।","Please check the Supabase settings."],["সংবাদের ছবি","News image"],["ছবিটি লোড করা যায়নি","Image could not be loaded"],["শিরোনাম নেই","Untitled"],["নাম উল্লেখ নেই","Name not provided"],["সূত্র","Source"],["রাজনৈতিক খবর","Politics"],["খেলাধুলার খবর","Sports"],["আন্তর্জাতিক খবর","International"],["সড়ক দুর্ঘটনা","Road Accident"],["জনদুর্ভোগ","Public Hardship"],["অর্থনীতি","Economy"],["গল্প","Stories"],["কবিতা","Poetry"]
+]);
+function applyReaderLanguage() {
+  document.documentElement.lang = language;
+  document.querySelectorAll("a,button,h1,h2,h3,p,span,small").forEach(node => {
+    if (node.closest("#newsList") || node.closest("#languageButtons")) return;
+    const value = node.textContent.trim();
+    if (translations.has(value)) node.textContent = translations.get(value);
+  });
+  document.querySelectorAll("#languageButtons [data-language]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.language === language));
+    button.classList.toggle("active", button.dataset.language === language);
   });
 }
-if (language === "en") {
-  const translations = new Map([["প্রচ্ছদ","Home"],["সর্বশেষ সংবাদ","Latest News"],["জাতীয়","National"],["সারাদেশ","Across Bangladesh"],["আন্তর্জাতিক","International"],["রাজনীতি","Politics"],["অর্থনীতি","Economy"],["খেলাধুলা","Sports"],["আমাদের সম্পর্কে","About Us"],["সাংবাদিক সুরক্ষা ডেস্ক","Journalist Protection Desk"],["লগইন","Login"],["সাংবাদিক আবেদন","Representative Application"],["দেশ-বিদেশের খবর, এক জায়গায়","News from Home and Around the World"],["সত্য, নিরপেক্ষতা ও জনস্বার্থকে সামনে রেখে সর্বশেষ সংবাদ পড়ুন।","Read the latest news with truth, fairness and public interest at the forefront."],["আজকের সংবাদ","Today’s News"],["সংবাদ রিফ্রেশ","Refresh News"],["বিস্তারিত পড়ুন →","Read More →"]]);
-  document.querySelectorAll("a,button,h1,h2,h3,p,span").forEach(node => { const value=node.textContent.trim(); if(translations.has(value)) node.textContent=translations.get(value); });
-}
+document.querySelectorAll("#languageButtons [data-language]").forEach(button => button.addEventListener("click", () => {
+  language = button.dataset.language === "en" ? "en" : "bn";
+  localStorage.setItem("portal-language", language);
+  const next = new URL(location.href);
+  next.searchParams.set("lang", language);
+  location.href = next.toString();
+}));
+applyReaderLanguage();
 
 const ready =
   cfg.SUPABASE_URL?.startsWith("https://") &&
@@ -192,8 +203,8 @@ async function loadNews() {
   }
 
   const ticker = document.querySelector("#breakingNewsText");
-  const displayTitle = n => language === "en" ? (n.title_en || n.title) : n.title;
-  const displayBody = n => language === "en" ? (n.body_en || n.body) : n.body;
+  const displayTitle = n => language === "en" ? (n.title_en || ("[English translation unavailable] " + (n.title || ""))) : n.title;
+  const displayBody = n => language === "en" ? (n.body_en || "English translation unavailable. Original Bengali text is available on the Bangla version.") : n.body;
   if (ticker && data[0]?.title) ticker.textContent = displayTitle(data[0]);
 
   for (const n of data) {
@@ -204,7 +215,7 @@ async function loadNews() {
     if (n.category) {
       const category = document.createElement("span");
       category.className = "news-category";
-      category.textContent = n.category;
+      category.textContent = language === "en" ? (translations.get(n.category) || n.category) : n.category;
       card.appendChild(category);
     }
 
