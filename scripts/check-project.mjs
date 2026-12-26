@@ -146,6 +146,8 @@ if (!schema.includes("title_en") && !read("migrations/20261210_safety_bilingual_
 if (!app.includes("title_en") || !app.includes('get("lang") === "en"')) fail("Homepage bilingual article rendering/language switch is missing.");
 if (!bilingualDetail.includes("title_en") || !bilingualDetail.includes("body_en")) fail("Article detail route must support English fields.");
 if (!readerHtml.includes('data-language="bn"') || !readerHtml.includes('data-language="en"') || !app.includes('localStorage.setItem("portal-language", language)')) fail("Reader site must provide persistent Bangla and English controls.");
+if (!readerHtml.includes('data-language="bn" class="header-link">বাংলা</button>') || !readerHtml.includes('data-language="en" class="header-link">English</button>')) fail("Public language switch labels must read বাংলা and English.");
+if (readerHtml.includes('href="reporter.html"')) fail("Public reader homepage must not expose the representative application link.");
 if (!articleHtml.includes('data-language="bn"') || !articleHtml.includes('data-language="en"') || !articleClient.includes("English translation unavailable")) fail("Article detail page must provide both languages and an explicit missing-translation state.");
 if (!bilingualDetail.includes('href="${canonical}?lang=bn"') || !bilingualDetail.includes('href="${canonical}?lang=en"') || !bilingualDetail.includes("missingEnglish")) fail("Server-rendered article pages must expose both language choices and disclose missing English translations.");
 if (!reporterApi.includes("title_en") || !adminApi.includes("title_en")) fail("Representative/admin publishing APIs must persist English translation fields.");
