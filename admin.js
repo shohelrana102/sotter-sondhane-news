@@ -72,7 +72,8 @@ async function enter() {
   loadReporters();
   loadAdmin();
   setupLiveControls();
-  setupAutoPublishControls();\n  setupOfficeContactSettings();
+  setupAutoPublishControls();
+  setupOfficeContactSettings();
 }
 
 // লগইন অবস্থা
@@ -870,7 +871,8 @@ function setupAutoPublishControls() {
   refresh();
 }
 
-\nfunction setupOfficeContactSettings(){
+
+function setupOfficeContactSettings(){
  const panel=document.querySelector("#officeContactSettings"),form=document.querySelector("#officeContactForm");
  if(!panel||!form)return;
  const message=panel.querySelector("#officeContactMessage"),phone=panel.querySelector("#officePhoneInput"),visible=panel.querySelector("#officePhonePublic");
