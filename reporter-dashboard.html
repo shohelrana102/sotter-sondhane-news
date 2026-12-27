@@ -36,7 +36,7 @@ button:disabled{opacity:.6}
 <section id="resetPanel" class="panel" hidden><h2>নতুন পাসওয়ার্ড সেট করুন</h2><form id="resetForm"><label>নতুন পাসওয়ার্ড<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><button type="submit">পাসওয়ার্ড পরিবর্তন করুন</button></form><p id="resetMessage" role="status"></p></section>
 <section id="portal" hidden>
 <section class="panel">
-<div class="profile"><img id="profilePhoto" alt="সাংবাদিকের ছবি"><div><h2 id="profileName"></h2><p id="profilePost"></p><p id="profileContact" class="muted"></p></div></div>
+<div class="profile"><img id="profilePhoto" alt="সাংবাদিকের ছবি"><div><h2 id="profileName"></h2><p id="profilePost"></p><p id="profileContact" class="muted"></p><p id="officeContactRep" class="muted" hidden></p></div></div>
 <p id="profileAddress"></p><p id="profileCollectionArea"></p><label>নতুন প্রোফাইল ছবি<input id="newProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="saveProfilePhoto" type="button">প্রোফাইল ছবি পরিবর্তন করুন</button><p id="profileMessage" role="status"></p><button id="logout" type="button">লগআউট</button>
 </section>
 <section class="panel" id="representativeSafetyDesk"><h2>🛡️ সাংবাদিক সুরক্ষা সহায়তা</h2><p>হুমকি, হয়রানি বা আইনি/ডিজিটাল নিরাপত্তা সমস্যায় পড়লে সুরক্ষা ডেস্কে গোপনীয়তা-সচেতনভাবে সহায়তার অনুরোধ পাঠান।</p><a href="journalist-protection.html">সুরক্ষা ডেস্কে আবেদন করুন</a></section>
@@ -182,4 +182,4 @@ document.querySelector("#newsForm").addEventListener("submit",async e=>{
  catch(err){newsMessage.textContent=err.message;newsMessage.style.color=err.message.includes("কপি নিউজ")?"#c40000":"";}finally{b.disabled=false;}
 });
 (async()=>{if(!db){loginMessage.textContent="Supabase সেটিংস পাওয়া যায়নি।";return;}const {data}=await db.auth.getSession();if(data.session)await loadPortal();})();
-</script></body></html>
+</script><script>fetch("/api/office-contact").then(r=>r.ok?r.json():null).then(data=>{const el=document.getElementById("officeContactRep");if(!el||!data?.visible||!data.office_phone)return;const a=document.createElement("a");a.href="tel:"+data.office_phone.replace(/[^+0-9]/g,"");a.textContent="অফিসিয়াল অফিস নম্বর: "+data.office_phone;el.append(a);el.hidden=false;}).catch(()=>{});</script></body></html>
