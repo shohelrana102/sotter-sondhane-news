@@ -72,7 +72,7 @@ async function enter() {
   loadReporters();
   loadAdmin();
   setupLiveControls();
-  setupAutoPublishControls();
+  setupAutoPublishControls();\n  setupOfficeContactSettings();
 }
 
 // লগইন অবস্থা
@@ -868,4 +868,23 @@ function setupAutoPublishControls() {
   panel.querySelector("#enableAutoPublish").addEventListener("click", () => configure(true));
   panel.querySelector("#disableAutoPublish").addEventListener("click", () => configure(false));
   refresh();
+}
+
+\nfunction setupOfficeContactSettings(){
+ const panel=document.querySelector("#officeContactSettings"),form=document.querySelector("#officeContactForm");
+ if(!panel||!form)return;
+ const message=panel.querySelector("#officeContactMessage"),phone=panel.querySelector("#officePhoneInput"),visible=panel.querySelector("#officePhonePublic");
+ const request=async(method,body)=>{
+  const {data,error}=await db.auth.getSession();
+  if(error||!data.session?.access_token)throw new Error("অ্যাডমিন লগইন করুন।");
+  const response=await fetch("/api/office-contact",{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},...(body?{body:JSON.stringify(body)}:{})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"অনুরোধ সম্পন্ন হয়নি।");return result;
+ };
+ request("GET").then(result=>{const s=result.settings||{};phone.value=s.office_phone||"";visible.checked=s.office_phone_public===true;}).catch(error=>{message.textContent=error.message;});
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;message.textContent="সংরক্ষণ হচ্ছে...";
+  try{const result=await request("POST",{office_phone:phone.value,office_phone_public:visible.checked});message.textContent=result.message||"সংরক্ষণ হয়েছে।";message.className="success";}
+  catch(error){message.textContent=error.message;message.className="error";}
+  finally{button.disabled=false;}
+ });
 }
