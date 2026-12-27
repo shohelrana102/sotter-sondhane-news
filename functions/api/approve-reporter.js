@@ -22,9 +22,9 @@ export async function onRequest({ request, env }) {
   if (request.method !== "POST") return reply({ error: "শুধু POST অনুরোধ গ্রহণযোগ্য।" }, 405);
 
   try {
-    const supabaseUrl = env.SUPABASE_URL || "https://juitlxjvqzmuzumlphos.supabase.co";
+    const supabaseUrl = env.SUPABASE_URL;
     const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-    const anonKey = request.headers.get("apikey") || env.SUPABASE_ANON_KEY;
+    const anonKey = env.SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !serviceKey || !anonKey) {
       return reply({ error: "Cloudflare-এর Supabase ভেরিয়েবল পাওয়া যায়নি।" }, 500);
@@ -106,6 +106,7 @@ export async function onRequest({ request, env }) {
             full_name: application.full_name || "",
             phone: application.phone || "",
             address: application.address || "",
+            news_collection_area: application.news_collection_area || "",
             reporter_post: application.reporter_post || "",
             citizenship_country: application.citizenship_country || "",
             is_expatriate: application.is_expatriate === true,
@@ -140,6 +141,7 @@ export async function onRequest({ request, env }) {
           email,
           phone: application.phone || "",
           address: application.address || "",
+          news_collection_area: application.news_collection_area || "",
           reporter_post: application.reporter_post || "",
           citizenship_country: application.citizenship_country || "",
           is_expatriate: application.is_expatriate === true,

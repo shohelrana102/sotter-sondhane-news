@@ -12,6 +12,7 @@ input,button{width:100%;padding:13px;margin:10px 0;box-sizing:border-box}
 button{background:#087b43;color:white;border:0;border-radius:6px;font-size:16px}
 #msg{overflow-wrap:anywhere}
 </style>
+  <link rel="stylesheet" href="dashboard-design.css">
 </head>
 <body>
 <div class="box">
@@ -28,14 +29,16 @@ button{background:#087b43;color:white;border:0;border-radius:6px;font-size:16px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
-const db=supabase.createClient(
-  window.PORTAL_CONFIG.SUPABASE_URL,
-  window.PORTAL_CONFIG.SUPABASE_ANON_KEY
-);
+const cfg=window.PORTAL_CONFIG||{};
+const db=window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY
+  ? window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY)
+  : null;
 const msg=document.getElementById("msg");
+if(!db)msg.textContent="লগইন সেবা এখন প্রস্তুত নয়। Supabase কনফিগারেশন যাচাই করুন।";
 
 document.getElementById("forgot").addEventListener("click",async function(e){
   e.preventDefault();
+  if(!db){msg.textContent="লগইন সেবা এখন প্রস্তুত নয়।";return;}
   const email=document.getElementById("email").value.trim();
   if(!email){msg.textContent="আগে আপনার ইমেইল লিখুন।";return;}
   msg.textContent="রিসেট লিংক পাঠানো হচ্ছে...";
@@ -47,6 +50,7 @@ document.getElementById("forgot").addEventListener("click",async function(e){
 
 document.getElementById("loginForm").addEventListener("submit",async function(e){
   e.preventDefault();
+  if(!db){msg.textContent="লগইন সেবা এখন প্রস্তুত নয়।";return;}
   msg.textContent="লগইন হচ্ছে...";
   const {error}=await db.auth.signInWithPassword({
     email:document.getElementById("email").value.trim(),
